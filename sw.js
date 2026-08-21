@@ -35,6 +35,7 @@ const PRECACHE = [
   './data/stats.json',
   './data/id-map.json',
   './data/chunks/explore-l12.json',  // Khối 12 (phổ biến nhất - 4010 đề)
+  './data/chunks/topic-l12.json',    // Topic index khối 12
   './assets/donate-qr.webp',
 ];
 
