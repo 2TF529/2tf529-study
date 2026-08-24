@@ -1,4 +1,4 @@
-// supabase.js — Supabase client: Auth (Google login) + lưu lịch sử thi
+// supabase.js — Supabase client: Auth + lưu lịch sử thi
 // Project: 2tf529-study | Region: ap-southeast-1 (Singapore)
 
 const SUPABASE_URL = 'https://eeufhhlokhymbbprbfqe.supabase.co';
@@ -52,11 +52,82 @@ function getUser() {
   return session?.user || null;
 }
 
-// ── Auth: Đăng nhập Google ────────────────────────────────────────────────────
+function rememberUsername(username, email) {
+  if (!username || !email) return;
+  try {
+    const map = JSON.parse(localStorage.getItem('account_username_map') || '{}');
+    map[username.trim().toLocaleLowerCase('vi')] = email.trim().toLowerCase();
+    localStorage.setItem('account_username_map', JSON.stringify(map));
+  } catch {}
+}
 
-async function loginWithGoogle() {
-  const redirectTo = window.location.origin + '/lich-su.html';
-  const authUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+function resolveLoginEmail(identifier) {
+  const value = (identifier || '').trim();
+  if (value.includes('@')) return value.toLowerCase();
+  try {
+    const map = JSON.parse(localStorage.getItem('account_username_map') || '{}');
+    return map[value.toLocaleLowerCase('vi')] || '';
+  } catch { return ''; }
+}
+
+async function signUpWithPassword({ username, email, password, graduationYear, firstChoice }) {
+  const payload = await supabaseFetch('/auth/v1/signup', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email.trim().toLowerCase(),
+      password,
+      data: {
+        username: username.trim(),
+        full_name: username.trim(),
+        graduation_year: String(graduationYear || ''),
+        first_choice: (firstChoice || '').trim(),
+      },
+    }),
+  });
+  rememberUsername(username, email);
+  if (payload?.access_token) {
+    payload.expires_at = Math.floor(Date.now() / 1000) + (payload.expires_in || 3600);
+    saveSession(payload);
+  }
+  return payload;
+}
+
+async function signInWithPassword(identifier, password) {
+  const email = resolveLoginEmail(identifier);
+  if (!email) throw new Error('Không tìm thấy tên đăng nhập trên thiết bị này. Hãy dùng Gmail để đăng nhập.');
+  const payload = await supabaseFetch('/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+  payload.expires_at = Math.floor(Date.now() / 1000) + (payload.expires_in || 3600);
+  saveSession(payload);
+  const name = payload.user?.user_metadata?.username || payload.user?.user_metadata?.full_name;
+  rememberUsername(name, email);
+  return payload;
+}
+
+async function updateProfile(data) {
+  const session = getSession();
+  if (!session) throw new Error('Bạn chưa đăng nhập.');
+  const user = await supabaseFetch('/auth/v1/user', {
+    method: 'PUT',
+    body: JSON.stringify({ data }),
+  });
+  session.user = user;
+  saveSession(session);
+  rememberUsername(data.username || data.full_name, user.email);
+  updateAuthUI();
+  return user;
+}
+
+// ── Auth: Đăng nhập OAuth ─────────────────────────────────────────────────────
+
+async function loginWithOAuth(provider) {
+  if (!['discord', 'github'].includes(provider)) {
+    throw new Error('Nhà cung cấp đăng nhập không được hỗ trợ.');
+  }
+  const redirectTo = window.location.origin + '/tai-khoan.html';
+  const authUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(redirectTo)}`;
   window.location.href = authUrl;
 }
 
@@ -71,7 +142,7 @@ async function logout() {
   updateAuthUI();
 }
 
-// ── Xử lý callback URL sau khi Google redirect về ────────────────────────────
+// ── Xử lý callback URL sau khi OAuth redirect về ─────────────────────────────
 // Supabase gửi access_token trong URL hash (#access_token=...&refresh_token=...)
 
 async function handleAuthCallback() {
@@ -183,7 +254,7 @@ function updateAuthUI() {
 // ── Khởi tạo ─────────────────────────────────────────────────────────────────
 
 async function initSupabase() {
-  // Xử lý redirect callback từ Google OAuth
+  // Xử lý redirect callback từ Discord/GitHub OAuth
   await handleAuthCallback();
   // Cập nhật UI
   updateAuthUI();
@@ -193,10 +264,13 @@ async function initSupabase() {
 window.supabase = {
   getUser,
   getSession,
-  loginWithGoogle,
+  loginWithOAuth,
   logout,
   saveExamResult,
   fetchCloudHistory,
+  signUpWithPassword,
+  signInWithPassword,
+  updateProfile,
   updateAuthUI,
   initSupabase,
 };
