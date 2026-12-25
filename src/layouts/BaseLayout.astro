@@ -28,7 +28,7 @@ const {
   activeNav,
 } = Astro.props;
 
-const v = '20260919-30'; // version bust cho CSS/JS
+const v = '20261225-1';
 ---
 
 <!DOCTYPE html>
@@ -89,6 +89,7 @@ const v = '20260919-30'; // version bust cho CSS/JS
     <a href="/dashboard.html"><span>🏠</span><b>Dashboard</b></a>
     <a href="/explore.html" class={activeNav === 'explore' ? 'active' : ''}><span>📚</span><b>Tìm đề</b></a>
     <a href="/on-tap.html" class={activeNav === 'on-tap' ? 'active' : ''}><span>✏️</span><b>Ôn tập</b></a>
+    <a href="/physics-space/index.html"><span>🔬</span><b>Phòng thí nghiệm</b></a>
     <a href="/lich-su.html" class={activeNav === 'lich-su' ? 'active' : ''}><span>📋</span><b>Lịch sử</b></a>
     <a href="/tai-khoan.html"><span>👤</span><b>Hồ sơ</b></a>
   </nav>
@@ -110,11 +111,21 @@ const v = '20260919-30'; // version bust cho CSS/JS
     <a href="/index.html" class={`nav-link${activeNav === 'home' ? ' active' : ''}`}>Trang chủ</a>
     <a href="/explore.html" class={`nav-link${activeNav === 'explore' ? ' active' : ''}`}>Tìm đề thi</a>
     <a href="/on-tap.html" class={`nav-link${activeNav === 'on-tap' ? ' active' : ''}`}>Ôn theo dạng</a>
+    <a href="/physics-space/index.html" class="nav-link">Phòng thí nghiệm</a>
     <a href="/lich-su.html" class={`nav-link${activeNav === 'lich-su' ? ' active' : ''}`}>Lịch sử</a>
     <a href="/ung-ho.html" class={`nav-link${activeNav === 'ung-ho' ? ' active' : ''}`}>Ủng hộ</a>
     <a id="account-nav-link" href="/tai-khoan.html" class={`nav-link account-nav-link${activeNav === 'tai-khoan' ? ' active' : ''}`}>Tài khoản</a>
   </div>
   <div class="nav-controls">
+    <details class="study-tools" id="study-tools">
+      <summary>Công cụ</summary>
+      <div class="study-tools-panel">
+        <button type="button" class="btn secondary" data-tool="calculator">Máy tính</button>
+        <button type="button" class="btn secondary" data-tool="whiteboard">Bảng nháp</button>
+        <button type="button" class="btn secondary" data-tool="periodic-table">Bảng tuần hoàn</button>
+        <span id="study-tools-status" role="status"></span>
+      </div>
+    </details>
     <select id="palette-select" class="palette-select" aria-label="Chọn tông màu">
       <option value="1">🔵 Xanh dương - be ấm</option>
       <option value="2">🟢 Xanh lá - cam đất</option>
@@ -143,11 +154,7 @@ const v = '20260919-30'; // version bust cho CSS/JS
 <script is:inline src={`/js/supabase.js?v=${v}`} defer></script>
 <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
 
-<!-- Floating tools (defer) -->
-<script is:inline src={`/js/calculator.js?v=${v}`} defer></script>
-<script is:inline src={`/js/whiteboard.js?v=${v}`} defer></script>
-<script is:inline src={`/js/periodic-table.js?v=${v}`} defer></script>
-<script is:inline src={`/js/translate.js?v=${v}`} defer></script>
+<script is:inline src={`/js/study-tools.js?v=${v}`} defer></script>
 
 <!-- Page-specific scripts -->
 {pageScripts.map(src => (

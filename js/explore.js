@@ -3,53 +3,101 @@
 let taxonomy = null;
 let allExams = [];
 let activeGroup = "";
-let visibleLimit = 40;
+let page = 0;
 const PAGE_SIZE = 40;
 let keywordTimer = null;
+let catalogRequest;
+let loadedScope = null;
+let topicRequest;
+let catalogTopics = new Map();
 
 const LANGUAGE_EXAM_TYPES = ["ielts", "toeic", "hsk", "topik", "jlpt", "vstep", "aptis"];
 
 function qs(id) { return document.getElementById(id); }
 
+function searchText(value) {
+  return String(value).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+}
+
+function resetTopics() {
+  const select = qs("f-topic");
+  if (!select) return;
+  topicRequest?.abort();
+  topicRequest = null;
+  catalogTopics = new Map();
+  select.replaceChildren(new Option("Chủ đề", ""));
+  select.disabled = !qs("f-grade").value || !qs("f-subject").value;
+  if (select.disabled) select.options[0].textContent = "Chủ đề (chọn lớp và môn)";
+}
+
+async function loadTopics() {
+  const select = qs("f-topic");
+  if (topicRequest || select.disabled || catalogTopics.size) return;
+  const request = new AbortController();
+  topicRequest = request;
+  try {
+    const rows = await StudyData.topics(qs("f-grade").value, qs("f-subject").value, request.signal);
+    if (request.signal.aborted) return;
+    for (const row of rows) {
+      if (!catalogTopics.has(row.chuong)) catalogTopics.set(row.chuong, new Set());
+      catalogTopics.get(row.chuong).add(row.examId);
+    }
+    select.options[0].textContent = catalogTopics.size ? "Tất cả chủ đề" : "Chưa có đề gắn chủ đề";
+    for (const label of [...catalogTopics.keys()].sort((a, b) => a.localeCompare(b, "vi"))) {
+      select.add(new Option(label, label));
+    }
+  } catch {
+    if (!request.signal.aborted) select.options[0].textContent = "Chưa tải được chủ đề";
+  } finally {
+    if (topicRequest === request) topicRequest = null;
+  }
+}
+
+async function loadCatalog() {
+  const grade = qs("f-grade").value;
+  const type = qs("f-type").value;
+  const activeGrade = activeGroup === "ngoai-ngu" || LANGUAGE_EXAM_TYPES.includes(type) ? "" : grade;
+  const subject = qs("f-subject").value;
+  const scope = `${activeGrade}:${subject}`;
+  catalogRequest?.abort();
+  catalogRequest = null;
+  if (scope === loadedScope) {
+    render();
+    return;
+  }
+  const request = new AbortController();
+  catalogRequest = request;
+  qs("exam-list").innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div>';
+  qs("result-count").textContent = "";
+  try {
+    const rows = [];
+    const grades = activeGrade ? [activeGrade] : Object.keys(taxonomy.grades);
+    const keys = subject ? grades.map(key => `${key}-${subject}`) : grades;
+    for (let i = 0; i < keys.length; i += 2) {
+      const batch = await Promise.all(keys.slice(i, i + 2).map(key => StudyData.catalog(key, request.signal)));
+      batch.forEach(chunk => rows.push(...chunk));
+    }
+    if (request.signal.aborted) return;
+    allExams = rows.map(e => ({
+      id: e[0], grade: e[1], subjectSlug: e[2], examType: e[3], year: e[4],
+      code: e[5], title: e[6], duration: e[7], questionCount: e[8], answerSource: e[9], file: e[10]
+    }));
+    loadedScope = scope;
+    catalogRequest = null;
+    render();
+  } catch {
+    if (request.signal.aborted) return;
+    catalogRequest = null;
+    loadedScope = null;
+    qs("exam-list").innerHTML = '<div class="empty-state">Không tải được danh mục. <button type="button" class="btn secondary" id="retry-catalog">Thử lại</button></div>';
+    qs("retry-catalog").addEventListener("click", loadCatalog);
+  }
+}
+
 async function init() {
   const params = new URLSearchParams(window.location.search);
-  const urlGrade = params.get("grade") || "";
   activeGroup = params.get("group") || "";
-
-  // Chiến lược tải thông minh:
-  // - Nếu URL có ?grade=l12 → chỉ tải chunk l12 (~854KB thay vì 2MB)
-  // - Nếu không có grade filter → tải tất cả 4 chunks song song
-  const CHUNKS = ["l9", "l10", "l11", "l12"];
-  const VALID_GRADES = new Set(CHUNKS);
-
-  async function loadChunk(grade) {
-    const url = `data/chunks/explore-${grade}.json`;
-    const res = await fetch(url);
-    return res.json();
-  }
-
-  async function loadExams(grade) {
-    let raw = [];
-    if (grade && VALID_GRADES.has(grade)) {
-      // Tải 1 chunk theo grade → cực nhanh
-      raw = await loadChunk(grade);
-    } else {
-      // Không có grade → tải tất cả song song, gộp lại
-      const chunks = await Promise.all(CHUNKS.map(loadChunk));
-      raw = chunks.flat();
-    }
-    return raw.map(e => ({
-      id: e[0], grade: e[1], subjectSlug: e[2], examType: e[3], year: e[4],
-      code: e[5], title: e[6], duration: e[7], questionCount: e[8], answerSource: e[9]
-    }));
-  }
-
-  const [taxRes, exams] = await Promise.all([
-    fetch("data/taxonomy.json").then(r => r.json()),
-    loadExams(urlGrade)
-  ]);
-  taxonomy = taxRes;
-  allExams = exams;
+  taxonomy = await StudyData.taxonomy();
 
   fillSelect("f-grade", taxonomy.grades);
   const examTypeOptions = activeGroup === "ngoai-ngu"
@@ -65,29 +113,25 @@ async function init() {
   if (params.get("type")) qs("f-type").value = params.get("type");
   if (params.get("answer")) qs("f-answer").value = params.get("answer");
   if (params.get("q")) qs("f-keyword").value = params.get("q");
+  if (params.get("year") && qs("f-year")) qs("f-year").value = params.get("year");
 
-  // Khi đổi grade filter → tải lại chunk tương ứng (không cần reload trang)
-  qs("f-grade").addEventListener("change", async () => {
-    const newGrade = qs("f-grade").value;
-    visibleLimit = PAGE_SIZE;
-    if (newGrade && VALID_GRADES.has(newGrade) && allExams[0]?.grade !== newGrade) {
-      // Nếu chuyển sang grade khác và chunk chưa được load → reload
-      qs("exam-list").innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>';
-      allExams = await loadExams(newGrade);
-    }
-    render();
-  });
-
-  ["f-subject", "f-type", "f-answer", "f-sort"].forEach(id => {
+  ["f-grade", "f-subject", "f-type"].forEach(id => qs(id).addEventListener("change", () => {
+    page = 0;
+    if (id !== "f-type") resetTopics();
+    loadCatalog();
+  }));
+  resetTopics();
+  qs("f-topic")?.addEventListener("focus", loadTopics);
+  ["f-year", "f-answer", "f-sort", "f-topic"].forEach(id => {
     const el = qs(id);
-    if (el) el.addEventListener("change", () => { visibleLimit = PAGE_SIZE; render(); });
+    if (el) el.addEventListener("change", () => { page = 0; render(); });
   });
   qs("f-keyword").addEventListener("input", () => {
     clearTimeout(keywordTimer);
-    keywordTimer = setTimeout(() => { visibleLimit = PAGE_SIZE; render(); }, 160);
+    keywordTimer = setTimeout(() => { page = 0; render(); }, 160);
   });
 
-  render();
+  await loadCatalog();
 }
 
 function fillSelect(id, dict) {
@@ -109,30 +153,35 @@ function subjectColor(slug) {
 }
 
 function render() {
+  if (catalogRequest || loadedScope === null) return;
   const grade = qs("f-grade").value;
   const subject = qs("f-subject").value;
   const type = qs("f-type").value;
   const answer = qs("f-answer") ? qs("f-answer").value : "";
-  const keyword = qs("f-keyword").value.trim().toLowerCase();
+  const keyword = searchText(qs("f-keyword").value.trim());
+  const year = qs("f-year")?.value;
+  const topicMatches = catalogTopics.get(qs("f-topic")?.value);
   const sort = qs("f-sort").value;
   const ignoreGrade = activeGroup === "ngoai-ngu" || LANGUAGE_EXAM_TYPES.includes(type);
 
-  const ANSWER_PRIORITY = { official: 0, ai: 1, partial: 2, missing: 3 };
+  const ANSWER_PRIORITY = { official: 0, source: 1, ai: 2, partial: 3, missing: 4 };
   const getRank = src => ANSWER_PRIORITY[src] !== undefined ? ANSWER_PRIORITY[src] : 9;
 
-  // Lọc hoàn toàn ở client - với vài chục nghìn đề vẫn chạy dưới 10ms
   let filtered = allExams.filter(e => {
     if (activeGroup === "ngoai-ngu" && !LANGUAGE_EXAM_TYPES.includes(e.examType)) return false;
-    if (grade && !ignoreGrade && e.grade !== grade) return false;
+    if (grade && !ignoreGrade && (e.grade || "unclassified") !== grade) return false;
     if (subject && e.subjectSlug !== subject) return false;
     if (type && e.examType !== type) return false;
+    if (year && String(e.year) !== year) return false;
+    if (topicMatches && !topicMatches.has(e.id)) return false;
     if (answer) {
       if (answer === "official" && e.answerSource !== "official") return false;
       if (answer === "ai" && e.answerSource !== "ai") return false;
-      if (answer === "has_answer" && !["official", "ai"].includes(e.answerSource)) return false;
+      if (answer === "source" && e.answerSource !== "source") return false;
+      if (answer === "has_answer" && !["official", "source", "ai"].includes(e.answerSource)) return false;
       if (answer === "missing" && !["missing", "partial"].includes(e.answerSource)) return false;
     }
-    if (keyword && !e.title.toLowerCase().includes(keyword)) return false;
+    if (keyword && !searchText(`${e.title} ${e.code || ""}`).includes(keyword)) return false;
     return true;
   });
 
@@ -155,22 +204,25 @@ function render() {
   if (filtered.length === 0) {
     listEl.innerHTML = `<div class="empty-state">Không có đề thi nào khớp bộ lọc.<br>Thử bỏ bớt điều kiện lọc ở trên.<br><button class="btn secondary" id="reset-filters" style="margin-top:12px;">Xóa bộ lọc</button></div>`;
     qs("reset-filters").addEventListener("click", () => {
-      ["f-grade", "f-subject", "f-type", "f-answer"].forEach(id => {
+      ["f-grade", "f-subject", "f-type", "f-answer", "f-year"].forEach(id => {
         if (qs(id)) qs(id).value = "";
       });
       qs("f-keyword").value = "";
-      visibleLimit = PAGE_SIZE;
-      render();
+      resetTopics();
+      page = 0;
+      loadCatalog();
     });
     return;
   }
 
-  const visible = filtered.slice(0, visibleLimit);
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  page = Math.min(page, totalPages - 1);
+  const visible = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const fragment = document.createDocumentFragment();
   visible.forEach(e => {
     const gradeLabel = LANGUAGE_EXAM_TYPES.includes(e.examType)
       ? "Mọi lớp"
-      : (taxonomy.grades[e.grade] || e.grade);
+      : (taxonomy.grades[e.grade] || e.grade || "Chưa rõ lớp");
     const subjectLabel = taxonomy.subjects[e.subjectSlug] || e.subjectSlug;
     const typeLabel = taxonomy.examTypes[e.examType] || e.examType;
     const { color, tint } = subjectColor(e.subjectSlug);
@@ -181,6 +233,8 @@ function render() {
     item.style.setProperty("--subject-color-tint", tint);
     const answerBadge = e.answerSource === "official"
       ? `<span class="answer-badge official">✓ Đáp án chuẩn</span>`
+      : e.answerSource === "source"
+        ? '<span class="answer-badge">Có đáp án từ nguồn</span>'
       : e.answerSource === "partial"
         ? `<span class="answer-badge partial">Đáp án chuẩn một phần</span>`
       : e.answerSource === "missing"
@@ -188,33 +242,45 @@ function render() {
         : `<span class="answer-badge ai">⚠ Đáp án AI - chưa kiểm chứng</span>`;
     item.innerHTML = `
       <div>
-        <div class="exam-title">${e.title}</div>
+        <div class="exam-title"></div>
         <div class="meta">
           <span class="subject-tag">${subjectLabel}</span>
           <span class="sep">·</span>${gradeLabel}
           <span class="sep">·</span>${typeLabel}
-          <span class="sep">·</span>Năm ${e.year}${e.code ? " · " + e.code : ""}
-          <span class="sep">·</span><span class="mono">${e.questionCount} câu · ${e.duration} phút</span>
+          <span class="sep">·</span>${e.year ? "Năm " + e.year : "Chưa rõ năm"}
+          <span class="sep">·</span><span class="mono">${e.questionCount} câu${e.duration ? " · " + Number(e.duration.toFixed(2)) + " phút" : ""}</span>
           <span class="sep">·</span>${answerBadge}
         </div>
       </div>
-      <a class="btn" href="thi.html?id=${e.id}">Bắt đầu thi</a>
+      <a class="btn" href="thi.html?id=${encodeURIComponent(e.id)}${e.file ? "&amp;file=" + encodeURIComponent(e.file) : ""}">Bắt đầu thi</a>
     `;
+    item.querySelector(".exam-title").textContent = e.title;
+    if (e.code) item.querySelector(".exam-title").append(` · ${e.code}`);
     fragment.appendChild(item);
   });
   listEl.appendChild(fragment);
 
-  if (visible.length < filtered.length) {
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "btn secondary load-more";
-    more.textContent = `Xem thêm ${Math.min(PAGE_SIZE, filtered.length - visible.length)} đề`;
-    more.addEventListener("click", () => {
-      visibleLimit += PAGE_SIZE;
-      render();
-    });
-    listEl.appendChild(more);
+  if (totalPages > 1) {
+    const navigation = document.createElement("div");
+    navigation.className = "load-more";
+    for (const [offset, label] of [[-1, "Trang trước"], [1, "Trang sau"]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn secondary";
+      button.textContent = label;
+      button.disabled = page + offset < 0 || page + offset >= totalPages;
+      button.addEventListener("click", () => {
+        page += offset;
+        render();
+        qs("result-count").scrollIntoView({ block: "start" });
+      });
+      navigation.append(button);
+    }
+    listEl.appendChild(navigation);
+    qs("result-count").textContent += ` · Trang ${page + 1}/${totalPages}`;
   }
 }
 
-init();
+init().catch(() => {
+  qs("exam-list").textContent = "Không tải được danh mục. Vui lòng tải lại trang.";
+});

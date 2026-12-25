@@ -68,6 +68,7 @@ function render() {
     const sColor = scoreColor(h.score);
     const answerBadge = h.answerSource === "official"
       ? '<span class="answer-badge official">✓ Đáp án chuẩn</span>'
+      : h.answerSource === "source" ? '<span class="answer-badge">Có đáp án từ nguồn</span>'
       : (h.answerSource === "partial"
           ? '<span class="answer-badge partial">Đáp án chuẩn một phần</span>'
       : (h.answerSource === "missing"
@@ -118,6 +119,7 @@ function clearHistory() {
 }
 
 async function init() {
+  StudyLearning.renderLibrary(document.getElementById("study-library"));
   try {
     const res = await fetch("data/taxonomy.json");
     taxonomy = await res.json();

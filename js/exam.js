@@ -9,11 +9,14 @@ let examMeta = null;
 let examData = null;
 let isPractice = false;
 let currentIndex = 0;
-let answers = {};      // { questionId: answer }
+let answers = Object.create(null);
 let flagged = new Set();
 let timeLeft = 0;
 let timerInterval = null;
 let submitted = false;
+let deadline = 0;
+let draftKey;
+let questionIds;
 const LANGUAGE_EXAM_TYPES = ["ielts", "toeic", "hsk", "topik", "jlpt", "vstep", "aptis"];
 
 // typesetMath — Dùng KaTeX (nhanh hơn MathJax 10x, chỉ ~150KB)
@@ -80,13 +83,82 @@ function hasQuestionAnswer(q) {
 
 function renderAnswerNotice() {}
 
+const QUESTION_TAGS = new Set("A ABBR B BLOCKQUOTE BR CAPTION CODE COL COLGROUP DD DEL DIV DL DT EM FIGCAPTION FIGURE H1 H2 H3 H4 H5 H6 HR I IMG INS KBD LI MARK OL P PRE Q S SMALL SPAN STRONG SUB SUP TABLE TBODY TD TFOOT TH THEAD TR U UL".split(" "));
+const QUESTION_ATTRIBUTES = new Set("alt title colspan rowspan width height start dir lang".split(" "));
+
+function questionMarkup(value) {
+  const template = document.createElement("template");
+  template.innerHTML = String(value ?? "");
+  for (const element of template.content.querySelectorAll("*")) {
+    if (!QUESTION_TAGS.has(element.tagName)) {
+      if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "TEMPLATE", "SVG", "MATH"].includes(element.tagName.toUpperCase())) {
+        element.remove();
+      } else {
+        element.replaceWith(...element.childNodes);
+      }
+      continue;
+    }
+    for (const { name, value } of [...element.attributes]) {
+      if (QUESTION_ATTRIBUTES.has(name)) continue;
+      if (name === "class" && value.split(/\s+/).every(token => ["question-figure", "table-responsive"].includes(token))) continue;
+      if ((name === "src" && element.tagName === "IMG") || (name === "href" && element.tagName === "A")) {
+        try {
+          const url = new URL(value, document.baseURI);
+          const secureUrl = url.protocol === "https:" || (url.protocol === "http:" && url.origin === location.origin);
+          if (!url.username && !url.password && secureUrl) continue;
+        } catch { /* Remove invalid URLs. */ }
+      }
+      element.removeAttribute(name);
+    }
+    if (element.tagName === "IMG") {
+      element.loading = "lazy";
+      element.decoding = "async";
+      element.addEventListener("error", () => {
+        const note = document.createElement("span");
+        note.textContent = element.alt ? `Ảnh chưa tải được (${element.alt}).` : "Ảnh chưa tải được.";
+        element.replaceWith(note);
+      }, { once: true });
+    }
+  }
+  return template.content;
+}
+
+function restoreDraft() {
+  const examId = examMeta?.id || examData.id;
+  draftKey = `2tf529:exam-draft:${examId}`;
+  questionIds = JSON.stringify(examData.questions.map(q => q.id));
+  const duration = Number(examData.duration ?? examMeta?.duration);
+  deadline = examData.source && !examData.durationSeconds && !isPractice
+    ? null
+    : Date.now() + (Number.isFinite(duration) && duration > 0 ? duration : 60) * 60000;
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey));
+    if (draft?.questionIds === questionIds && (Number.isFinite(draft.deadline) || draft.deadline === null)) {
+      deadline = draft.deadline;
+      answers = Object.assign(Object.create(null), draft.answers);
+      flagged = new Set(draft.flagged);
+      currentIndex = Math.max(0, Math.min(examData.questions.length - 1, draft.currentIndex | 0));
+    }
+  } catch { /* A missing or invalid draft does not prevent a new attempt. */ }
+  saveDraft();
+}
+
+function saveDraft() {
+  if (submitted) return;
+  try {
+    localStorage.setItem(draftKey, JSON.stringify({
+      questionIds, deadline, answers, flagged: [...flagged], currentIndex,
+      item: isPractice ? null : { id: examData.id, file: examData.file, title: examData.title }
+    }));
+  } catch { /* The attempt remains usable when storage is unavailable. */ }
+}
+
 async function init() {
   const params = new URLSearchParams(window.location.search);
   isPractice = params.get("practice") === "1";
 
   try {
-    const taxRes = await fetch("data/taxonomy.json");
-    taxonomy = await taxRes.json();
+    taxonomy = await StudyData.taxonomy();
 
     let gradeLabel, subjectLabel, typeLabel;
 
@@ -111,44 +183,13 @@ async function init() {
         return;
       }
 
-      let filePath = params.get("file");
-      if (!filePath) {
-        try {
-          const mapRes = await fetch("data/id-map.json", { cache: "no-store" });
-          const idMap = await mapRes.json();
-          filePath = idMap[examId];
-        } catch (e) {}
-      }
-
-      if (!filePath) {
-        const indexRes = await fetch("data/index.json", { cache: "no-store" });
-        const indexList = await indexRes.json();
-        examMeta = indexList.find(e => e.id === examId);
-        if (examMeta) filePath = examMeta.file;
-      }
-
-      if (!filePath) {
+      examData = await StudyData.exam(examId, params.get("file"));
+      if (!examData) {
         document.getElementById("exam-loading").innerHTML = "<p>Không tìm thấy đề thi này trong hệ thống.</p>";
         return;
       }
-
-      const dataRes = await fetch(filePath, { cache: "no-store" });
-      if (!dataRes.ok) {
-        throw new Error(`HTTP ${dataRes.status} khi tải ${filePath}`);
-      }
-      examData = await dataRes.json();
-      if (!examMeta) {
-        examMeta = {
-          id: examData.id || examId,
-          grade: examData.grade,
-          subjectSlug: examData.subjectSlug,
-          examType: examData.examType,
-          duration: examData.duration || 60,
-          title: examData.title
-        };
-      }
-
-      gradeLabel = taxonomy.grades[examData.grade || examMeta.grade] || examData.grade || examMeta.grade;
+      examMeta = examData;
+      gradeLabel = taxonomy.grades[examData.grade] || examData.grade || "Chưa rõ lớp";
       subjectLabel = taxonomy.subjects[examData.subjectSlug || examMeta.subjectSlug] || examData.subjectSlug || examMeta.subjectSlug;
       typeLabel = taxonomy.examTypes[examData.examType || examMeta.examType] || examData.examType || examMeta.examType;
     }
@@ -163,19 +204,23 @@ async function init() {
     document.getElementById("exam-type-badge").textContent = `${gradeLabel} · ${typeLabel}`;
     document.getElementById("candidate-subject").textContent = subjectLabel;
 
-    timeLeft = (examData.duration || (examMeta && examMeta.duration) || 60) * 60;
-    startTimer();
+    if (!Array.isArray(examData.questions) || !examData.questions.length) {
+      throw new Error("Đề thi không có câu hỏi");
+    }
+    restoreDraft();
 
     document.getElementById("exam-loading").style.display = "none";
     document.getElementById("exam-body").style.display = "grid";
 
     buildGrid();
-    renderQuestion(0);
+    renderQuestion(currentIndex);
+    if (!isPractice) setupLibraryActions();
 
     document.getElementById("prev-btn").addEventListener("click", () => goTo(currentIndex - 1));
     document.getElementById("next-btn").addEventListener("click", () => goTo(currentIndex + 1));
     document.getElementById("flag-btn").addEventListener("click", toggleFlag);
     document.getElementById("submit-btn").addEventListener("click", confirmSubmit);
+    startTimer();
 
   } catch (err) {
     console.error("Lỗi khởi tạo đề thi:", err);
@@ -183,17 +228,58 @@ async function init() {
   }
 }
 
-function startTimer() {
-  updateTimerDisplay();
-  timerInterval = setInterval(() => {
-    if (submitted) { clearInterval(timerInterval); return; }
-    timeLeft--;
-    updateTimerDisplay();
-    if (timeLeft <= 0) {
-      clearInterval(timerInterval);
-      doSubmit(true);
+function setupLibraryActions() {
+  const panel = document.getElementById("exam-library-actions");
+  if (!panel) return;
+  const item = { id: examData.id, file: examData.file, title: examData.title };
+  const favorite = document.getElementById("favorite-exam");
+  const pin = document.getElementById("pin-exam");
+  const status = document.getElementById("exam-library-status");
+  function sync() {
+    const state = StudyLearning.read();
+    const liked = Object.hasOwn(state.favorites || {}, item.id);
+    const pinned = Object.hasOwn(state.pinned || {}, item.id);
+    favorite.setAttribute("aria-pressed", String(liked));
+    favorite.textContent = liked ? "Bỏ yêu thích" : "Yêu thích";
+    pin.setAttribute("aria-pressed", String(pinned));
+    pin.textContent = pinned ? "Xóa bản ngoại tuyến" : "Lưu ngoại tuyến";
+  }
+  favorite.onclick = () => {
+    try { StudyLearning.toggleFavorite(item); sync(); status.textContent = ""; }
+    catch (error) { status.textContent = error.message; }
+  };
+  pin.onclick = async () => {
+    pin.disabled = true;
+    const enable = pin.getAttribute("aria-pressed") !== "true";
+    try {
+      await StudyLearning.setPinned(item, enable);
+      sync();
+      status.textContent = enable ? "Đã lưu câu hỏi. Ảnh CDN và công thức cần kết nối khi chưa có trong bộ nhớ đệm." : "Đã xóa bản ngoại tuyến.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      pin.disabled = false;
     }
-  }, 1000);
+  };
+  sync();
+  panel.hidden = false;
+}
+
+function tickTimer() {
+  if (submitted) return;
+  timeLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  updateTimerDisplay();
+  if (timeLeft === 0) doSubmit(true);
+}
+
+function startTimer() {
+  if (deadline === null) {
+    document.getElementById("timer").textContent = "Không giới hạn";
+    return;
+  }
+  timerInterval = setInterval(tickTimer, 1000);
+  document.addEventListener("visibilitychange", tickTimer);
+  tickTimer();
 }
 
 function updateTimerDisplay() {
@@ -253,6 +339,7 @@ function toggleFlag() {
   const q = examData.questions[currentIndex];
   if (flagged.has(q.id)) flagged.delete(q.id);
   else flagged.add(q.id);
+  saveDraft();
   refreshGrid();
   updateFlagBtn();
 }
@@ -265,15 +352,19 @@ function updateFlagBtn() {
 
 function renderQuestion(idx) {
   currentIndex = idx;
+  saveDraft();
   const q = examData.questions[idx];
 
   document.getElementById("question-number").textContent = `Câu ${idx + 1}/${examData.questions.length}`;
-  document.getElementById("question-content").innerHTML = q.content;
+  document.getElementById("question-content").replaceChildren(questionMarkup(q.content));
 
   // Đoạn văn dùng chung (nếu có)
   const passageSlot = document.getElementById("passage-slot");
   if (q.passageId && examData.passages && examData.passages[q.passageId]) {
-    passageSlot.innerHTML = `<div class="passage-box">${examData.passages[q.passageId]}</div>`;
+    const passage = document.createElement("div");
+    passage.className = "passage-box";
+    passage.append(questionMarkup(examData.passages[q.passageId]));
+    passageSlot.replaceChildren(passage);
   } else {
     passageSlot.innerHTML = "";
   }
@@ -288,9 +379,15 @@ function renderQuestion(idx) {
       const letter = opt.trim().charAt(0); // "A. ..." -> "A"
       const label = document.createElement("label");
       const checked = answers[q.id] === letter ? "checked" : "";
-      label.innerHTML = `<input type="radio" name="q${q.id}" value="${letter}" ${checked}> ${opt}`;
-      label.querySelector("input").addEventListener("change", () => {
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = `q${q.id}`;
+      radio.value = letter;
+      radio.checked = Boolean(checked);
+      label.append(radio, " ", questionMarkup(opt));
+      radio.addEventListener("change", () => {
         answers[q.id] = letter;
+        saveDraft();
         refreshGrid();
       });
       wrap.appendChild(label);
@@ -306,14 +403,20 @@ function renderQuestion(idx) {
       const tr = document.createElement("tr");
       const tdStmt = document.createElement("td");
       tdStmt.style.textAlign = "left";
-      tdStmt.innerHTML = stmt;
+      tdStmt.append(questionMarkup(stmt));
       tr.appendChild(tdStmt);
       ["D", "S"].forEach(val => {
         const td = document.createElement("td");
         const checked = answers[q.id][sIdx] === val ? "checked" : "";
-        td.innerHTML = `<input type="radio" name="q${q.id}s${sIdx}" value="${val}" ${checked}>`;
-        td.querySelector("input").addEventListener("change", () => {
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `q${q.id}s${sIdx}`;
+        radio.value = val;
+        radio.checked = Boolean(checked);
+        td.append(radio);
+        radio.addEventListener("change", () => {
           answers[q.id][sIdx] = val;
+          saveDraft();
           refreshGrid();
         });
         tr.appendChild(td);
@@ -334,6 +437,7 @@ function renderQuestion(idx) {
     input.value = answers[q.id] || "";
     input.addEventListener("input", () => {
       answers[q.id] = input.value;
+      saveDraft();
       refreshGrid();
     });
     area.appendChild(input);
@@ -341,7 +445,7 @@ function renderQuestion(idx) {
 
   updateFlagBtn();
   refreshGrid();
-  typesetMath();
+  typesetMath(document.querySelector(".question-panel"));
   setupImageZoom();
 
   document.getElementById("prev-btn").disabled = idx === 0;
@@ -398,7 +502,7 @@ function confirmSubmit() {
 }
 
 function normalize(str) {
-  return (str || "").toString().trim().toLowerCase().replace(/\s+/g, " ");
+  return String(str ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function scoreQuestion(q) {
@@ -409,7 +513,7 @@ function scoreQuestion(q) {
     return a === qAns ? 1 : 0;
   }
   if (q.type === "short_answer") {
-    return normalize(a) === normalize(qAns) ? 1 : 0;
+    return isAnswered(q) && normalize(a) === normalize(qAns) ? 1 : 0;
   }
   if (q.type === "true_false") {
     if (!Array.isArray(a) || !Array.isArray(qAns)) return 0;
@@ -421,8 +525,11 @@ function scoreQuestion(q) {
 }
 
 function doSubmit(auto) {
+  if (submitted) return;
   submitted = true;
   clearInterval(timerInterval);
+  document.removeEventListener("visibilitychange", tickTimer);
+  timeLeft = deadline === null ? 0 : Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 
   const total = examData.questions.length;
   const missingAnswer = isMissingAnswer();
@@ -440,6 +547,13 @@ function doSubmit(auto) {
 
   const scoreOn10 = missingAnswer || !gradableTotal ? null : (sumScore / gradableTotal) * 10;
   const answeredCount = examData.questions.filter(isAnswered).length;
+
+  try {
+    StudyLearning.record(details.map(d => ({
+      examId: d.q.originExamId || examData.id, questionId: d.q.originQuestionId ?? d.q.id,
+      score: d.score, answered: d.answered
+    })));
+  } catch { /* Progress storage must not prevent submission. */ }
 
   try {
     const history = JSON.parse(localStorage.getItem("examHistory") || "[]");
@@ -487,6 +601,7 @@ function doSubmit(auto) {
     history.unshift(entry);
     if (history.length > 200) history.length = 200;
     localStorage.setItem("examHistory", JSON.stringify(history));
+    localStorage.removeItem(draftKey);
     localStorage.setItem("examStats", JSON.stringify(stats));
 
     if (window.supabase && typeof window.supabase.saveExamResult === 'function') {
@@ -557,6 +672,19 @@ function doSubmit(auto) {
     const pct = d.score === null ? "Chưa có đáp án" : (d.score === 1 ? "Đúng" : (d.score === 0 ? "Sai" : `Đúng ${Math.round(d.score*100)}%`));
     div.innerHTML = `<span>Câu ${d.idx + 1}</span><span class="${cls}">${pct}</span>`;
     listEl.appendChild(div);
+    if (d.q.explanation) {
+      const review = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = `Lời giải câu ${d.idx + 1}`;
+      review.append(title);
+      review.addEventListener("toggle", () => {
+        if (review.open && review.childNodes.length === 1) {
+          review.append(questionMarkup(d.q.explanation));
+          typesetMath(review);
+        }
+      });
+      listEl.appendChild(review);
+    }
   });
 
   window.scrollTo(0, 0);

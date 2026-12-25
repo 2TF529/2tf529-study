@@ -1,158 +1,99 @@
-/* Service Worker — 2TF529
-   Phiên bản: v31 (2026-08-24)
-   Chiến lược cache:
-     - HTML: Network-first (luôn fresh), fallback cache khi offline
-     - CSS/JS: Cache-first (versioned immutable), cực nhanh từ lần 2
-     - JSON index (stats/id-map/explore-index/topic-index): SWR — tức thì từ cache, cập nhật nền
-     - JSON đề thi: Cache-first, cực nhanh sau lần đầu
-     - External (CDN, translate, desmos): Bỏ qua — không can thiệp
-*/
-const CACHE = 'stu-static-v48';
-
-// Files được precache lúc SW install — shell tối thiểu để app chạy offline
+/* 2TF529 service worker */
+const PREFIX = '2tf529-';
+const VERSION = '20261225-1';
+const SHELL = PREFIX + 'shell-' + VERSION;
+const DATA = PREFIX + 'data-' + VERSION;
+const MEDIA = PREFIX + 'media-' + VERSION;
+const PINNED = '2tf529-pinned-exams-v1';
 const PRECACHE = [
-  './',
-  './index.html',
-  './explore.html',
-  './on-tap.html',
-  './thi.html',
-  './lich-su.html',
-  './ung-ho.html',
-  './tai-khoan.html',
-  './dashboard.html',
-  './css/style.css?v=20260825-28',
-  './js/theme.js?v=20260824-12',
-  './js/home.js?v=20260825-1',
-  './js/explore.js?v=20260821-2',
-  './js/ontap.js?v=20260821-1',
-  './js/exam.js?v=20260824-22',
-  './js/history.js?v=20260824-22',
-  './js/calculator.js?v=20260824-12',
-  './js/whiteboard.js?v=20260824-12',
-  './js/periodic-table.js?v=20260824-18',
-  './js/translate.js?v=20260824-12',
-  './js/sw-register.js?v=20260824-12',
-  './js/security.js?v=20260824-12',
-  './js/shield.js?v=20260824-21',
-  './js/supabase.js?v=20260825-27',
-  './js/account.js?v=20260825-27',
-  './data/taxonomy.json',
-  './data/random-study-links.txt',
-  './data/stats.json',
-  './data/id-map.json',
-  './data/chunks/explore-l12.json',  // Khối 12 (phổ biến nhất - 4010 đề)
-  './data/chunks/topic-l12.json',    // Topic index khối 12
-  './assets/donate-qr.webp',
+  './index.html', './explore.html', './on-tap.html', './thi.html', './lich-su.html',
+  './css/style.css?v=20261225-1', './js/theme.js?v=20261225-1',
+  './js/explore.js?v=20261225-1', './js/ontap.js?v=20261225-1', './js/exam.js?v=20261225-1',
+  './js/history.js?v=20261225-1', './js/study-tools.js?v=20261225-1', './js/study-data.js?v=20261225-1', './js/study-learning.js?v=20261225-1',
+  './js/security.js?v=20261225-1', './js/shield.js?v=20261225-1',
+  './data/taxonomy.json?v=20261225-1'
 ];
+const limits = { [SHELL]: 80, [DATA]: 45, [MEDIA]: 80 };
+const cacheWrites = new Map();
 
-// ── INSTALL: cache shell ──
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(SHELL).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
 
-// ── ACTIVATE: xóa cache cũ ──
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  const current = new Set([...Object.keys(limits), PINNED]);
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => (key.startsWith(PREFIX) || /^stu-static-v\d+$/.test(key)) && !current.has(key))
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
-// ── Helpers ──
-
-// JSON index thay đổi thường xuyên → SWR
-function isIndexData(pathname) {
-  return /\/data\/(index|explore-index|topic-index|stats|id-map|taxonomy)\.json$/.test(pathname);
+function store(name, cache, request, response) {
+  const operation = (cacheWrites.get(name) || Promise.resolve()).then(async () => {
+    await cache.delete(request);
+    await cache.put(request, response);
+    const keys = await cache.keys();
+    const protectedUrls = name === SHELL ? new Set(PRECACHE.map(path => new URL(path, self.location).href)) : new Set();
+    const removable = keys.filter(key => !protectedUrls.has(key.url));
+    await Promise.all(removable.slice(0, Math.max(0, keys.length - limits[name])).map(key => cache.delete(key)));
+  }).catch(() => {});
+  cacheWrites.set(name, operation);
+  return operation;
 }
 
-// CSS/JS versioned → cache-first (immutable 1 năm)
-async function cacheFirst(request) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
-  const res = await fetch(request);
-  if (res.ok) {
-    const cache = await caches.open(CACHE);
-    cache.put(request, res.clone());
+function offline(type) {
+  if (type === 'json') {
+    return new Response(JSON.stringify({ error: 'offline' }), {
+      status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
   }
-  return res;
+  return new Response(type === 'page' ? 'Trang này chưa có sẵn khi ngoại tuyến.' : '', {
+    status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
 }
 
-// JSON index → stale-while-revalidate (tức thì từ cache, update nền)
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(request);
-  const networkPromise = fetch(request).then((res) => {
-    if (res.ok) cache.put(request, res.clone());
-    return res;
-  }).catch(() => cached);
-  return cached || networkPromise;
-}
-
-// HTML + JSON đề thi → network-first (fresh từ Cloudflare CDN), fallback cache
-async function networkFirst(request) {
-  const cache = await caches.open(CACHE);
-  try {
-    const res = await fetch(request);
-    if (res.ok) cache.put(request, res.clone());
-    return res;
-  } catch (_) {
-    const cached = await cache.match(request);
+async function respond(request, key, name, type, cacheFirst) {
+  const cache = await caches.open(name);
+  if (cacheFirst) {
+    const cached = await cache.match(key);
     if (cached) return cached;
-    // Fallback offline page
-    return caches.match('./index.html');
+  }
+  try {
+    const response = await fetch(request);
+    const contentType = response.headers.get('Content-Type') || '';
+    const validType = type === 'json' ? /\bjson\b/i.test(contentType) :
+      type === 'page' ? /^text\/html\b/i.test(contentType) :
+      type === 'media' ? /^(?:image|font)\//i.test(contentType) : !/^text\/html\b/i.test(contentType);
+    if (response.ok && validType && response.type !== 'opaque' && !/\bno-store\b/i.test(response.headers.get('Cache-Control') || '')) {
+      await store(name, cache, key, response.clone());
+    }
+    return type === 'json' && response.ok && !validType
+      ? new Response('{"error":"invalid_content_type"}', { status: 502, headers: { 'Content-Type': 'application/json' } })
+      : response;
+  } catch {
+    const pinned = type === 'json' && await caches.open(PINNED);
+    return (pinned && await pinned.match(key)) || (await cache.match(key)) || offline(type);
   }
 }
 
-// ── FETCH: route theo loại tài nguyên ──
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  // Không can thiệp request cross-origin (CDN, translate, desmos...)
-  if (url.origin !== self.location.origin) return;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
 
   const path = url.pathname;
-
-  // SW tự cập nhật — không cache
-  if (path.endsWith('sw.js')) return;
-
-  // Khi phát triển trên máy: luôn lấy CSS/JS mới để tránh giao diện cũ do cache.
-  // Production chỉ cache-first khi URL có version; file không version dùng network-first.
-  if (/\.(css|js)(\?.*)?$/.test(path)) {
-    const isLocal = ['localhost', '127.0.0.1'].includes(url.hostname);
-    event.respondWith((isLocal || !url.searchParams.has('v')) ? networkFirst(req) : cacheFirst(req));
-    return;
-  }
-
-  // JSON index thay đổi sau mỗi lần thêm đề → network-first.
-  // Không trả bản cũ trước vì id-map cũ có thể trỏ tới file đã đổi.
-  if (isIndexData(path)) {
-    event.respondWith(networkFirst(req));
-    return;
-  }
-
-  // JSON đề thi → network-first, chỉ dùng cache khi thực sự offline.
-  if (path.includes('/data/')) {
-    event.respondWith(networkFirst(req));
-    return;
-  }
-
-  // HTML → network-first (always fresh)
-  if (path.endsWith('.html') || path.endsWith('/') || !path.includes('.')) {
-    event.respondWith(networkFirst(req));
-    return;
-  }
-
-  // Assets (ảnh, font...) → cache-first
-  if (/\.(png|jpg|jpeg|webp|avif|svg|ico|woff2?|ttf)$/.test(path)) {
-    event.respondWith(cacheFirst(req));
-    return;
+  if (request.mode === 'navigate') {
+    // The static page reads its own query parameters, including the exam ID.
+    url.search = '';
+    if (path === '/') url.pathname = '/index.html';
+    else if (/^\/(explore|on-tap|thi|lich-su|tai-khoan|dashboard|ung-ho)$/.test(path)) url.pathname += '.html';
+    event.respondWith(respond(request, url.href, SHELL, 'page', false));
+  } else if (path.startsWith('/data/') && path.endsWith('.json')) {
+    const cache = path === '/data/taxonomy.json' ? SHELL : DATA;
+    event.respondWith(respond(request, request, cache, 'json', false));
+  } else if (/\.(css|js)$/.test(path)) {
+    const immutable = url.searchParams.has('v') && !['localhost', '127.0.0.1'].includes(url.hostname);
+    event.respondWith(respond(request, request, SHELL, 'script', immutable));
+  } else if (/\.(png|jpe?g|webp|avif|svg|ico|woff2?|ttf)$/.test(path)) {
+    event.respondWith(respond(request, request, MEDIA, 'media', true));
   }
 });
