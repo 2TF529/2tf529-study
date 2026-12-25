@@ -27,6 +27,7 @@ loadStats();
 // Thông báo dịch vụ dành riêng cho khách chưa đăng nhập.
 // Chỉ hiện một lần trong mỗi tab và tự đóng sau 2 phút.
 function initGuestServicesNotice() {
+  if (location.hash === "#bang-tuan-hoan") return;
   const dismissedKey = "guest-services-notice-dismissed";
   try {
     if (sessionStorage.getItem(dismissedKey) === "1") return;

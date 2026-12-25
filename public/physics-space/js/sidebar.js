@@ -381,37 +381,9 @@
       const k = el.dataset.sbLbl;
       if (map[k]) el.textContent = map[k];
     });
-    const tr = (k, fb) => { const v = T(k); return v === k ? fb : v; };
-    const aboutIds = [
-      ['aboutTitle', 'about.title', 'Về tôi'],
-      ['aboutSub', 'about.sub', 'Tác giả & thông tin dự án PhysicsSpace'],
-      ['aboutName', 'about.name', 'Thanh Ngà was here'],
-      ['aboutBio', 'about.bio', 'Yo, mình là Thanh Ngà, sinh viên ngành Sư phạm Vật lý. Mình rất lười chép tay nên mình sẽ điện tử hóa mọi thứ, và PhysicsSpace ra đời. Nhằm hiện thực hóa mong muốn tổng hợp và hệ thống hóa kiến thức Vật lý một cách trực quan, sinh động và dễ nhớ — vừa đồng hành cùng việc học của bản thân, vừa là không gian chia sẻ hữu ích cho mọi người.'],
-      ['aboutQaTitle', 'about.qaTitle', 'Q & A'],
-      ['aboutQa1Q', 'about.qa1q', 'Web sẽ tiếp tục phát triển không?'],
-      ['aboutQa1A', 'about.qa1a', 'Có, và nó sẽ tỉ lệ thuận với lượng kiến thức của mình^^'],
-      ['aboutQa2Q', 'about.qa2q', 'Web có mục đích thương mại không?'],
-      ['aboutQa2A', 'about.qa2a', 'Hiện tại thì không. Nhưng sẽ không open source:D'],
-      ['aboutQa3Q', 'about.qa3q', 'Web được tạo ra như thế nào?'],
-      ['aboutQa3A', 'about.qa3a', 'Chủ yếu là ra lệnh cho AI, xem xét lại lỗi và sửa (một mẹo là chia module để AI không phí token, không quên context) sau đó đơn giản là deploy (host bởi Cloudflare). Mình cũng không có ý định mua domain nên địa chỉ khá xấu:v'],
-      ['aboutQa4Q', 'about.qa4q', 'Kiến thức trên Web có được kiểm chứng không?'],
-      ['aboutQa4A', 'about.qa4a', 'Được rà soát dựa trên kiến thức và tài liệu tham khảo, tuy nhiên sẽ có những sai sót nhất định. Đặc biệt là phần giai thoại và các câu chuyện xung quanh nó, do được tổng hợp từ nhiều nguồn nên không thể đảm bảo đúng 100% được.'],
-      ['aboutQa5Q', 'about.qa5q', 'Tại sao là web này?'],
-      ['aboutQa5A', 'about.qa5a', 'Giữa vô số app có cùng ý tưởng ngoài kia, bạn sẽ có nhiều chọn lựa mà không nhất thiết dừng chân tại đây. Nhưng web sẽ có những điều đặc biệt như sau:'],
-      ['aboutQa5B1', 'about.qa5b1', 'Thứ nhất, web chủ yếu sử dụng mô phỏng 2D và 2.5D nên đã rất nhẹ để render, trải nghiệm được đặt lên hàng đầu.'],
-      ['aboutQa5B2', 'about.qa5b2', 'Thứ hai, web này không chỉ tập trung vào ôn thi hay luyện đề mà còn sẽ mở rộng kiến thức rất nhiều xoay quanh chủ đề Vật Lý và các lĩnh vực có liên quan.'],
-      ['aboutQa5B3', 'about.qa5b3', 'Thứ ba, web hỗ trợ cả tiếng Anh và nhiều ngôn ngữ khác. Rất thích hợp để học Vật Lý bằng tiếng Anh.'],
-      ['aboutQa5End', 'about.qa5end', 'Ở đây, chúng ta học Vật Lý vì lựa chọn, không phải nhiệm vụ. Vậy nên nếu có cùng tần số với mình thì đây là một lựa chọn không tồi;)'],
-      ['aboutQa6Q', 'about.qa6q', 'Vì sao là màu xanh lá cây?'],
-      ['aboutQa6A', 'about.qa6a', ':>'],
-      ['aboutQa7Q', 'about.qa7q', 'Các mô phỏng đã hoàn thiện hết chưa?'],
-      ['aboutQa7A', 'about.qa7a', 'Chưa, hiện vẫn còn một số mô phỏng gặp lỗi hoặc chưa thật sự sát với thực tế. Mình sẽ tiếp tục sửa và bổ sung dần khi có thêm thời gian. Nếu bạn phát hiện lỗi hoặc có đề xuất hãy gửi feedback cho mình qua email nha._.'],
-      ['aboutContactText', 'about.contactValue', 'td.thanhnga@gmail.com']
-    ];
-    aboutIds.forEach(([id, key, fb]) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = tr(key, fb);
-    });
+    const aboutTitle = document.getElementById('aboutTitle');
+    const translatedTitle = T('about.title');
+    if (aboutTitle && translatedTitle !== 'about.title') aboutTitle.textContent = translatedTitle;
     const tag = document.getElementById('sbTagLines');
     if (tag) tag.innerHTML = T('sidebar.taglineHtml');
     const dt = document.getElementById('sbDrawerTitle');
