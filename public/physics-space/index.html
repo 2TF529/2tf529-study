@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="vi" translate="no">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.desmos.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.desmos.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0b1220">
+<title>Không Gian Vật Lý</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'bg'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23059669'%2F%3E%3Cstop%20offset%3D'52%25'%20stop-color%3D'%2310b981'%2F%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%230284c7'%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D'pl'%20x1%3D'0.2'%20y1%3D'0.1'%20x2%3D'0.85'%20y2%3D'0.9'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23ffffff'%2F%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23a7f3d0'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'16'%20fill%3D'url(%23bg)'%2F%3E%3Cg%20transform%3D'rotate(-24%2032%2032)'%3E%3Cpath%20d%3D'M8%2032%20A24%208.5%200%200%201%2056%2032'%20fill%3D'none'%20stroke%3D'%23ffffff'%20stroke-width%3D'5'%20stroke-linecap%3D'round'%20stroke-opacity%3D'0.65'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'32'%20r%3D'14.5'%20fill%3D'url(%23pl)'%2F%3E%3Cpath%20d%3D'M18.2%2027.5%20Q32%2031.5%2045.8%2027.5'%20fill%3D'none'%20stroke%3D'%23059669'%20stroke-width%3D'2.6'%20stroke-opacity%3D'0.28'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M18.8%2036.2%20Q32%2039.8%2045.2%2036.2'%20fill%3D'none'%20stroke%3D'%230284c7'%20stroke-width%3D'2.2'%20stroke-opacity%3D'0.22'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M56%2032%20A24%208.5%200%200%201%208%2032'%20fill%3D'none'%20stroke%3D'%23fef08a'%20stroke-width%3D'5'%20stroke-linecap%3D'round'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'50'%20cy%3D'15'%20r%3D'3'%20fill%3D'%23fef08a'%2F%3E%3Ccircle%20cx%3D'14'%20cy%3D'18'%20r%3D'1.8'%20fill%3D'%23ffffff'%20fill-opacity%3D'0.8'%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" media="print" onload="this.media='all'">
+<noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</noscript>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+<link rel="stylesheet" href="css/theme.css?v=20261224b">
+<link rel="stylesheet" href="css/layout.css?v=20261225e">
+<link rel="stylesheet" href="css/components.css?v=20261225a">
+<link rel="stylesheet" href="css/study-materials.css">
+<link rel="stylesheet" href="css/physicist-stories.css?v=20261225">
+<link rel="stylesheet" href="css/back-buttons.css?v=20261225a">
+<link rel="preload" as="image" href="assets/portrait_einstein.webp">
+<script>
+  document.documentElement.classList.add('ps-boot-loading');
+  try {
+    if (localStorage.getItem('vl_thpt_theme') === 'dark') {
+      document.documentElement.classList.add('ps-boot-dark');
+    }
+  } catch (_) {}
+</script>
+<style>
+  html.ps-boot-dark { background: #0b1220; color-scheme: dark; }
+  html:not(.ps-boot-dark) { background: #f2fbf8; color-scheme: light; }
+  html.ps-boot-loading,
+  html.ps-boot-loading body {
+    overflow: hidden !important;
+    height: 100% !important;
+  }
+  html.ps-boot-loading .app {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  #psPreloader {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: radial-gradient(circle at 50% 46%, #e7faf4 0%, #f3fcf9 42%, #eaf4fa 100%);
+    color: #0f2540;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  html.ps-boot-dark #psPreloader {
+    background: radial-gradient(circle at 50% 46%, #102a38 0%, #0b1423 48%, #070d18 100%);
+    color: #f1f5f9;
+  }
+  #psPreloader.is-done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .ps-pre-ring-wrap {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ps-pre-ring-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(14, 165, 233, 0.10) 55%, transparent 72%);
+    animation: psPreGlow 2.2s ease-in-out infinite;
+  }
+  html.ps-boot-dark .ps-pre-ring-wrap::before {
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.26) 0%, rgba(56, 189, 248, 0.12) 55%, transparent 72%);
+  }
+  .ps-pre-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .ps-pre-ring-outer {
+    border: 1.5px dashed rgba(5, 150, 105, 0.28);
+    animation: psPreSpin 9s linear infinite;
+  }
+  html.ps-boot-dark .ps-pre-ring-outer {
+    border-color: rgba(52, 211, 153, 0.28);
+  }
+  .ps-pre-ring-svg {
+    width: 78px;
+    height: 78px;
+    position: relative;
+    z-index: 1;
+    animation: psPreSpin 1.35s cubic-bezier(0.52, 0.18, 0.42, 0.86) infinite;
+  }
+  .ps-pre-ring-inner {
+    inset: 19px;
+    border: 1.5px solid transparent;
+    border-top-color: rgba(14, 165, 233, 0.55);
+    border-bottom-color: rgba(16, 185, 129, 0.42);
+    animation: psPreSpinRev 2.2s linear infinite;
+  }
+  .ps-pre-core {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    animation: psPrePulse 2s ease-in-out infinite;
+  }
+  .ps-pre-core::after {
+    content: "";
+    width: 34px;
+    height: 10px;
+    border: 2px solid rgba(254, 240, 138, 0.92);
+    border-radius: 50%;
+    transform: rotate(-24deg);
+    position: absolute;
+    box-shadow: 0 0 6px rgba(254, 240, 138, 0.45);
+  }
+  .ps-pre-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .ps-pre-title span {
+    color: #059669;
+    font-style: italic;
+  }
+  html.ps-boot-dark .ps-pre-title span { color: #34d399; }
+  .ps-pre-bar {
+    width: 156px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: rgba(5, 150, 105, 0.16);
+    overflow: hidden;
+    position: relative;
+  }
+  .ps-pre-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 48%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #059669, #0ea5e9);
+    animation: psPreBar 1.15s ease-in-out infinite;
+  }
+  @keyframes psPreSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes psPreSpinRev {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+  @keyframes psPrePulse {
+    0%, 100% { transform: scale(0.96); }
+    50% { transform: scale(1.06); }
+  }
+  @keyframes psPreGlow {
+    0%, 100% { opacity: 0.65; transform: scale(0.94); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+  @keyframes psPreBar {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(220%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ps-pre-ring-outer,
+    .ps-pre-ring-svg,
+    .ps-pre-ring-inner,
+    .ps-pre-core,
+    .ps-pre-ring-wrap::before,
+    .ps-pre-bar::after { animation: none; }
+  }
+</style>
+</head>
+<body class="compact-ui">
+<script>
+  if (document.documentElement.classList.contains('ps-boot-dark')) {
+    document.body.classList.add('dark');
+    document.body.dataset.theme = 'dark';
+  }
+</script>
+<div id="psPreloader" role="status" aria-live="polite" aria-label="Đang tải">
+  <div class="ps-pre-ring-wrap" aria-hidden="true">
+    <div class="ps-pre-ring ps-pre-ring-outer"></div>
+    <svg class="ps-pre-ring-svg" viewBox="0 0 80 80" fill="none">
+      <defs>
+        <linearGradient id="psPreGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#059669"/>
+          <stop offset="55%" stop-color="#10b981"/>
+          <stop offset="100%" stop-color="#0ea5e9"/>
+        </linearGradient>
+      </defs>
+      <circle cx="40" cy="40" r="33" stroke="rgba(16,185,129,0.16)" stroke-width="3.2"/>
+      <circle cx="40" cy="40" r="33" stroke="url(#psPreGrad)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="92 120"/>
+      <circle cx="40" cy="7" r="3.4" fill="#0ea5e9"/>
+    </svg>
+    <div class="ps-pre-ring ps-pre-ring-inner"></div>
+    <div class="ps-pre-core"></div>
+  </div>
+  <div class="ps-pre-title">Physics <span>Space</span></div>
+  <div class="ps-pre-bar" aria-hidden="true"></div>
+</div>
+<script>
+  (function () {
+    var startedAt = Date.now();
+    var minShowMs = 220;
+    var done = false;
+    var hiding = false;
+    var appReady = false;
+    var windowLoaded = document.readyState === 'complete';
+    var rawH = (location.hash || '').replace(/^#/, '').trim();
+    var headH = rawH.split('?')[0];
+    var hasRoute = !!(headH && headH !== 'home');
+
+    function finishHide() {
+      if (done) return;
+      done = true;
+      document.documentElement.classList.remove('ps-boot-loading');
+      var el = document.getElementById('psPreloader');
+      if (!el) {
+        document.documentElement.classList.remove('ps-boot-dark');
+        return;
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          el.classList.add('is-done');
+          setTimeout(function () {
+            el.remove();
+            document.documentElement.classList.remove('ps-boot-dark');
+          }, 380);
+        });
+      });
+    }
+
+    function waitFontsThenHide() {
+      if (done || hiding) return;
+      hiding = true;
+      var waitMs = Math.max(0, minShowMs - (Date.now() - startedAt));
+      var fontWait = (document.fonts && document.fonts.ready)
+        ? Promise.race([
+            document.fonts.ready.catch(function () {}),
+            new Promise(function (resolve) { setTimeout(resolve, 800); })
+          ])
+        : Promise.resolve();
+      Promise.all([
+        fontWait,
+        new Promise(function (resolve) { setTimeout(resolve, waitMs); })
+      ]).then(finishHide);
+    }
+
+    function maybeHide() {
+      if (done || hiding) return;
+      if (windowLoaded && appReady) waitFontsThenHide();
+    }
+
+    // Public hook called by app.js / admin.js once target route or view is initialized
+    window.__hidePreloader__ = function () {
+      appReady = true;
+      maybeHide();
+    };
+
+    if (!windowLoaded) {
+      window.addEventListener('load', function () {
+        windowLoaded = true;
+        if (!hasRoute) appReady = true;
+        maybeHide();
+      }, { once: true });
+    } else if (!hasRoute) {
+      appReady = true;
+      maybeHide();
+    }
+
+    // Safety fallback so slow/blocked external assets can never trap the user
+    setTimeout(finishHide, 5500);
+  })();
+</script>
+<div class="app">
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="sidebar sb-mockup" id="sidebar" aria-label="Điều hướng chính">
+    <div class="brand sb-mock-brand">
+      <div class="brand-dot" style="background:transparent;box-shadow:none;"><svg viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="plAtomA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="52%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="plAtomB" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d9488"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke-linecap="round">
+            <ellipse cx="32" cy="32" rx="23" ry="9.5" stroke="url(#plAtomA)" stroke-width="3.6" transform="rotate(0 32 32)"/>
+            <ellipse cx="32" cy="32" rx="23" ry="9.5" stroke="url(#plAtomB)" stroke-width="3.6" transform="rotate(60 32 32)"/>
+            <ellipse cx="32" cy="32" rx="23" ry="9.5" stroke="url(#plAtomA)" stroke-width="3.6" transform="rotate(-60 32 32)"/>
+          </g>
+          <circle cx="32" cy="32" r="5" fill="url(#plAtomA)"/>
+          <circle cx="32" cy="32" r="2.1" fill="#ecfdf5"/>
+          <circle cx="54" cy="32" r="2.8" fill="#10b981" stroke="#fff" stroke-width="1"/>
+          <circle cx="20.6" cy="12.6" r="2.6" fill="#0ea5e9" stroke="#fff" stroke-width="1"/>
+        </svg></div>
+      <h1 class="sb-mock-title" id="sbMockTitle">Vật Lý<span>Lab</span></h1>
+      <span class="sb-mock-sub-hidden" style="display:none;"><i class="brand-live-dot"></i></span>
+      <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng danh sách" style="display:none;">×</button>
+    </div>
+
+    <div class="ps-stats-bar" id="psStatsBar" aria-label="Online &amp; Views">
+      <span class="ps-stat-item ps-stat-online" title="Online">
+        <span class="ps-live-dot" aria-hidden="true"></span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c1.5-3.4 4-5 7-5s5.5 1.6 7 5"/></svg>
+        <span id="psOnlineCount">--</span>
+      </span>
+      <span class="ps-stat-item ps-stat-views" title="Views">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        <span id="psViewsCount">--</span>
+      </span>
+    </div>
+
+    <nav class="sb-mock-nav" aria-label="Menu">
+      <button type="button" class="sb-nav-item active" id="sbNavHome" data-sb-nav="home">
+        <svg class="sb-ico sb-ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.5 10.1a1 1 0 0 0 .6 1.8H6v7.1a1 1 0 0 0 1 1h3.5v-5.2a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V20H17a1 1 0 0 0 1-1v-7.1h1.9a1 1 0 0 0 .6-1.8L12 3.2Z"/></svg>
+        <span data-sb-lbl="home">Trang chủ</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavSims" data-sb-nav="sims">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6.5 4.5 19.5 12 6.5 19.5 6.5 4.5"/></svg>
+        <span data-sb-lbl="sims">Mô phỏng</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavMap" data-sb-nav="map">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.8 4.8 4.5 5.4v12.8c3.3-.6 5.8-.2 7.5 1.1 1.7-1.3 4.2-1.7 7.5-1.1V5.4c-3.3-.6-5.8-.2-7.5 1.1Z"/><path d="M12 6.5v12.8"/></svg>
+        <span data-sb-lbl="map">Sơ đồ học</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavStudy" data-sb-nav="study">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
+        <span data-sb-lbl="study">Học liệu</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavFormulas" data-sb-nav="formulas" title="Sơ đồ tư duy Công thức Vật Lý kèm chú thích từng thành phần">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5H7l6 7-6 7h11"/></svg>
+        <span data-sb-lbl="formulas">Công thức</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavConstants" data-sb-nav="constants" title="Bảng tra cứu Hằng số Vật lý (CODATA / SI 2019)">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M7 13c1.5-2.2 3.5-3 5.5-3 2.5 0 4.5 1.7 4.5 4.5V20"/></svg>
+        <span data-sb-lbl="constants">Hằng số</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavStories" data-sb-nav="stories" title="Tuyển tập giai thoại dài về các nhà Vật lý">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H12v16H4.5A2.5 2.5 0 0 1 2 17.5v-11Z"/><path d="M22 6.5A2.5 2.5 0 0 0 19.5 4H12v16h7.5a2.5 2.5 0 0 0 2.5-2.5v-11Z"/></svg>
+        <span data-sb-lbl="stories">Giai thoại</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavSet" data-sb-nav="set">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v5.2M12 7.6h.01"/></svg>
+        <span data-sb-lbl="set">Cài đặt</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="sbNavAbout" data-sb-nav="about">
+        <svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.2c1.6-3.3 4.2-4.8 7-4.8s5.4 1.5 7 4.8"/></svg>
+        <span data-sb-lbl="about">Về tôi</span>
+      </button>
+    </nav>
+
+    <div class="sb-mock-divider" aria-hidden="true"></div>
+
+    <div class="sb-mock-art" aria-hidden="true">
+      <svg viewBox="0 0 220 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="105" cy="90" rx="84" ry="28" transform="rotate(-22 105 90)" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.6"/>
+        <ellipse cx="108" cy="94" rx="86" ry="30" transform="rotate(14 108 94)" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1.5"/>
+        <ellipse cx="104" cy="90" rx="68" ry="22" transform="rotate(42 104 90)" stroke="#2dd4bf" stroke-opacity="0.38" stroke-width="1.4"/>
+        <circle cx="164" cy="24" r="3.8" fill="#14b8a6" fill-opacity="0.72"/>
+        <circle cx="62" cy="126" r="3.6" fill="#6366f1" fill-opacity="0.62"/>
+      </svg>
+    </div>
+
+    <div class="sb-mock-tagline" id="sbOrbitText">
+      <span class="sb-sparkle">✦</span>
+      <div id="sbTagLines">Khám phá.<br>Học hỏi.<br>Kiến tạo.</div>
+    </div>
+  </aside>
+
+  <!-- Slide-out 86-Simulation Catalog Drawer (preserves every original search/filter/simList ID!) -->
+  <div class="sb-catalog-drawer" id="sbCatalogDrawer" aria-hidden="true">
+    <div class="sb-drawer-head">
+      <div class="sb-drawer-head-left">
+        <strong id="sbDrawerTitle">Danh mục 137 mô phỏng</strong>
+      </div>
+      <div class="sb-drawer-head-actions">
+        <button type="button" class="sb-drawer-mode-btn" id="sbDrawerModeBtn" title="Quay lại menu điều hướng" aria-label="Quay lại menu điều hướng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <button type="button" class="sb-drawer-close" id="sbDrawerClose" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sb-drawer-body">
+      <div class="search-wrap" style="margin:0 0 8px;">
+        <input type="text" id="sbDrawerSearchInput" class="search-input" placeholder="Tìm nhanh mô phỏng, công thức..." style="width:100%;border-radius:999px;padding:8px 14px;font-size:13px;">
+      </div>
+      <div class="sb-drawer-pills" id="sbDrawerPills" aria-label="Lọc theo chương trình"></div>
+      <div class="sim-list" id="simList"></div>
+    </div>
+  </div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="btn btn-icon menu-btn" id="menuBtn" title="Danh sách mô phỏng">☰</button>
+        <div class="top-icon-wrap">
+          <div class="top-icon-tile" id="topIcon" data-g="0"></div>
+          <span class="top-num-badge" id="topNumBadge" data-g="0" title="Số thứ tự mô phỏng đang mở">0</span>
+        </div>
+        <div class="top-title-wrap">
+          <div class="top-title" id="topTitle">Đồ thị chuyển động đồng bộ</div>
+          <div class="top-sub" id="topSub">Vật lý 10 · Động học</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary" id="playBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-0.15em;margin-right:4px;"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>Tạm dừng</button>
+        <button class="btn" id="resetBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;margin-right:4px;"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><polyline points="4,7 4,12 9,12"/></svg>Đặt lại</button>
+        <button class="btn btn-icon btn-theme-quick" id="quickThemeBtn" type="button" title="Chuyển sang giao diện tối" aria-label="Chuyển sang giao diện tối" aria-pressed="false">
+          <svg class="qt-svg qt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="qt-svg qt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+          </svg>
+        </button>
+        <button class="btn btn-icon" id="settingsBtn" title="Cài đặt (Giao diện, Gọn chữ, Trình chiếu, Âm thanh)" aria-label="Cài đặt"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button class="btn btn-icon home-back-btn" id="homeTopBtn" type="button" title="Quay về Trang chủ (Alt + ←)" aria-label="Quay về Trang chủ">Trang chủ</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="stage-wrap">
+        <div class="canvas-box" id="canvasBox">
+          <canvas id="simCanvas"></canvas>
+          <div class="present-title-badge" id="presentTitleBadge">Mô phỏng</div>
+          <div class="present-hint" id="presentHint">Lăn chuột: phóng to tại con trỏ · Chuột phải kéo: di chuyển · Phím Space: chạy/dừng · Esc: thoát</div>
+          <div class="wm-overlay" id="wmOverlay" aria-hidden="true" style="display:none"></div>
+          <div class="intro-view" id="introView">
+            <div class="intro-hero intro-banner ref-hero">
+              <div class="hero-carousel-track" id="heroCarouselTrack" aria-hidden="true">
+                <div class="hero-carousel-slide" style="background-image: url('assets/hero_slide_1.webp?v=20261225a');"></div>
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_electromagnetism.webp?v=3');"></div>
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_optics_mechanics.webp?v=3');"></div>
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_astronomy.webp?v=3');"></div>
+              </div>
+              <div class="hero-carousel-track hero-carousel-track-dark" id="heroCarouselTrackDark" aria-hidden="true">
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_dark_hero.webp?v=3');"></div>
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_dark_blackhole.webp?v=3');"></div>
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_dark_cosmos.webp?v=3');"></div>
+                <div class="hero-carousel-slide" style="background-image: url('assets/banner_dark_quantum.webp?v=3');"></div>
+              </div>
+              <div class="ref-hero-scrim"></div>
+              <div class="intro-banner-inner">
+                <span class="ref-badge">Nền tảng Vật Lý · 137 Mô phỏng · Sơ đồ tư duy lộ trình</span>
+                <h2 class="ref-title ref-title-has-img" aria-label="Physics Space"><img class="ref-title-img" src="assets/physics_space_logo.webp" alt="Physics Space" width="1154" height="294"><svg class="ref-title-dark-svg" viewBox="0 0 600 154" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="psDarkSpaceGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#10b981"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient><linearGradient id="psDarkOrbitGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.15"/><stop offset="50%" stop-color="#fbbf24" stop-opacity="0.95"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.25"/></linearGradient></defs><path d="M188 128 C 238 148, 328 134, 386 92" stroke="url(#psDarkOrbitGrad)" stroke-width="3.2" stroke-linecap="round"/><path d="M232 42 C 292 8, 376 12, 412 46" stroke="url(#psDarkOrbitGrad)" stroke-width="3.2" stroke-linecap="round"/><circle cx="336" cy="20" r="8" fill="#fbbf24"/><text x="6" y="106" fill="#f8fafc" font-family="'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.5">Physics</text><text x="316" y="106" fill="url(#psDarkSpaceGrad)" font-family="'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="78" font-weight="700" font-style="italic" letter-spacing="-2">Space</text></svg></h2>
+                <p><a href="/on-tap.html?subject=li">Ôn tập Vật lý trên 2TF529</a> · PhysicsSpace của Thanh Ngà, tích hợp với sự cho phép của tác giả.</p>
+                <p>Tên mô phỏng, điều hướng và hướng dẫn Khí lí tưởng dùng nhãn tiếng Việt do 2TF529 biên soạn. Một số điều khiển chuyên biệt dùng nhãn tạm.</p>
+                <div class="intro-hero-actions">
+                  <button class="ref-cta" data-jump="0"><svg class="mm-btn-ico cta-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg><span>Thí nghiệm mô phỏng</span></button>
+                  <button class="ref-cta ref-cta-alt" id="heroOpenMindmap" type="button"><svg class="mm-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6.5" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M9.9 10.4L6.7 7.9M14.1 10.4l3.2-2.5M9.9 13.6l-3.2 2.5M14.1 13.6l3.2 2.5"/></svg><span>Sơ đồ tư duy lộ trình</span></button>
+                </div>
+              </div>
+              <div class="hero-carousel-dots" id="heroCarouselDots" role="tablist" aria-label="Chọn hình nền banner">
+                <button type="button" class="hero-dot active" data-slide="0" role="tab" aria-selected="true" aria-label="Banner 1"></button>
+                <button type="button" class="hero-dot" data-slide="1" role="tab" aria-selected="false" aria-label="Banner 2"></button>
+                <button type="button" class="hero-dot" data-slide="2" role="tab" aria-selected="false" aria-label="Banner 3"></button>
+                <button type="button" class="hero-dot" data-slide="3" role="tab" aria-selected="false" aria-label="Banner 4"></button>
+              </div>
+            </div>
+
+            <section class="intro-top-split" aria-label="Chọn khối học và danh ngôn vật lý">
+              <div class="intro-split-left" id="quickAccessSec">
+                <div class="ref-sec-head">
+                  <h3><svg class="sec-head-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Chọn cấp / khối học</h3>
+                  <button class="ref-link" id="ilResetBtn" type="button">Xem tất cả (87) →</button>
+                </div>
+                <div class="ref-quick-grid ref-quick-3x2">
+                  <button class="ref-qcard q-green" type="button" data-il-grade="KHTN" title="Lọc 15 bài Nền tảng KHTN">
+                    <div class="rq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6m-5 0v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg></div>
+                    <div class="rq-txt"><strong>Nền tảng KHTN</strong><span>15 bài cơ bản</span></div>
+                    <div class="rq-art" aria-hidden="true"></div>
+                    <span class="rq-arr">→</span>
+                  </button>
+                  <button class="ref-qcard q-amber" type="button" data-il-grade="10" title="Lọc 21 bài Vật lý 10">
+                    <div class="rq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c4-8 10-8 18-2"/><circle cx="17" cy="9" r="2.2" fill="currentColor"/><path d="M3 19h18"/></svg></div>
+                    <div class="rq-txt"><strong>Vật lý 10</strong><span>21 bài Cơ học</span></div>
+                    <div class="rq-art" aria-hidden="true"></div>
+                    <span class="rq-arr">→</span>
+                  </button>
+                  <button class="ref-qcard q-purple" type="button" data-il-grade="11" title="Lọc 18 bài Vật lý 11">
+                    <div class="rq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0c1-2.4 2-3 4-3"/></svg></div>
+                    <div class="rq-txt"><strong>Vật lý 11</strong><span>18 bài Sóng · Điện</span></div>
+                    <div class="rq-art" aria-hidden="true"></div>
+                    <span class="rq-arr">→</span>
+                  </button>
+                  <button class="ref-qcard q-sky" type="button" data-il-grade="12" title="Lọc 16 bài Vật lý 12">
+                    <div class="rq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/></svg></div>
+                    <div class="rq-txt"><strong>Vật lý 12</strong><span>16 bài Nhiệt · Từ · HN</span></div>
+                    <div class="rq-art" aria-hidden="true"></div>
+                    <span class="rq-arr">→</span>
+                  </button>
+                  <button class="ref-qcard q-teal" type="button" data-il-grade="CD" title="Lọc 5 bài Chuyên đề lựa chọn">
+                    <div class="rq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
+                    <div class="rq-txt"><strong>Chuyên đề</strong><span>5 bài lựa chọn</span></div>
+                    <div class="rq-art" aria-hidden="true"></div>
+                    <span class="rq-arr">→</span>
+                  </button>
+                  <button class="ref-qcard q-rose" type="button" data-il-grade="DH" title="Lọc 12 bài Đại học">
+                    <div class="rq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg></div>
+                    <div class="rq-txt"><strong>Đại học</strong><span>12 bài · Bernoulli · Bragg</span></div>
+                    <div class="rq-art" aria-hidden="true"></div>
+                    <span class="rq-arr">→</span>
+                  </button>
+                </div>
+
+                <section class="related-fields-sec" id="relatedFieldsSec" aria-label="Lĩnh vực liên quan">
+                  <div class="ref-sec-head">
+                    <h3><svg class="sec-head-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Lĩnh vực liên quan</h3>
+                  </div>
+                  <div class="rf-grid">
+                    <button class="rf-card rf-math" type="button" id="rfOpenMath" title="Mở máy tính đồ thị hàm số">
+                      <div class="rf-thumb"><img src="assets/rf_math.webp?v=20261225a" alt="Toán học - Máy tính đồ thị"></div>
+                      <div class="rf-body">
+                        <div class="rf-tag-row">
+                          <span class="rf-title">Toán học</span>
+                          <span class="rf-pill">Máy tính đồ thị</span>
+                        </div>
+                        <div class="rf-desc">Vẽ nhiều hàm <i>y</i> = <i>f</i>(<i>x</i>), hiển thị công thức toán, thanh trượt tham số &amp; dò tọa độ.</div>
+                      </div>
+                      <span class="rf-arr" aria-hidden="true">→</span>
+                    </button>
+                    <button class="rf-card rf-chem" type="button" id="rfOpenChem" title="Mở không gian liên môn Hóa học – Vật lý">
+                      <div class="rf-thumb"><img src="assets/rf_chem.webp?v=20261225a" alt="Hóa học - Liên môn Hóa Lý"></div>
+                      <div class="rf-body">
+                        <div class="rf-tag-row">
+                          <span class="rf-title">Hóa học</span>
+                          <span class="rf-pill">Bảng tuần hoàn</span>
+                        </div>
+                        <div class="rf-desc">Điện phân, Pin Galvani, khí lý tưởng, đồng vị &amp; tra cứu nhanh hằng số Hóa–Lý.</div>
+                      </div>
+                      <span class="rf-arr" aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </section>
+              </div>
+
+              <div class="intro-split-right">
+              <aside class="hq-square-card" id="heroQuoteCard" aria-label="Danh ngôn vật lý">
+                <div class="hq-sq-top">
+                  <span class="hq-tag" id="hqTag">Thuyết tương đối</span>
+                  <div class="hq-controls">
+                    <span class="hq-idx" id="hqIdx">1/10</span>
+                    <button type="button" class="hq-btn" id="hqPrev" title="Câu trước" aria-label="Câu trước">‹</button>
+                    <button type="button" class="hq-btn" id="hqNext" title="Câu tiếp theo" aria-label="Câu tiếp theo">›</button>
+                  </div>
+                </div>
+                <div class="hq-portrait-wrap" id="hqPortrait" aria-hidden="true"></div>
+                <blockquote class="hq-text" id="hqText">Trí tưởng tượng còn quan trọng hơn cả kiến thức, vì kiến thức có giới hạn còn trí tưởng tượng bao trùm cả thế giới.</blockquote>
+                <div class="hq-sq-foot">
+                  <div class="hq-author-info">
+                    <strong id="hqAuthor">Albert Einstein</strong>
+                    <span id="hqYears">1879 – 1955</span>
+                  </div>
+                  <span class="hq-mark" aria-hidden="true">”</span>
+                </div>
+              </aside>
+              </div>
+            </section>
+
+            <section class="classic-showcase" id="classicShowcase" aria-label="Bài toán kinh điển nổi bật">
+              <div class="classic-sc-head">
+                <div class="classic-sc-title-wrap">
+                  <span class="classic-sc-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Bài toán kinh điển
+                  </span>
+                </div>
+                <div class="classic-sc-nav">
+                  <button type="button" class="classic-sc-btn" id="classicPrevBtn" aria-label="Cuộn sang trái">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="classic-sc-btn" id="classicNextBtn" aria-label="Cuộn sang phải">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="classic-sc-viewport" id="classicViewport">
+                <div class="classic-sc-track" id="classicTrack">
+                  <button type="button" class="classic-card" data-sim-id="ship_buoyancy">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Archimedes · Chất lưu</span>
+                      <strong>Thuyền thép nổi trên nước</strong>
+                      <span>Khoang rỗng &amp; giới hạn tải trọng</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="archimedes_crown">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Archimedes · Cân bằng</span>
+                      <strong>Thí nghiệm vương miện vàng</strong>
+                      <span>Phát hiện pha bạc bằng lực đẩy</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="hot_air_balloon">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Nhiệt · Khí lý tưởng</span>
+                      <strong>Khinh khí cầu cất cánh</strong>
+                      <span>Đốt nóng khí, giảm khối lượng riêng</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="hydraulic_car">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Pascal · Áp suất</span>
+                      <strong>Máy nén thủy lực nâng xe</strong>
+                      <span>Khuếch đại lực theo tỉ lệ diện tích</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="atwood">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Động lực học · Ròng rọc</span>
+                      <strong>Hệ hai vật qua ròng rọc (Atwood)</strong>
+                      <span>Gia tốc a &amp; lực căng dây T</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="two_body_incline">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Động lực học · Ma sát</span>
+                      <strong>Hai vật trên mặt phẳng nghiêng</strong>
+                      <span>Cân bằng, ma sát &amp; lực căng dây</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="banked_turn">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Chuyển động tròn</span>
+                      <strong>Xe qua khúc cua nghiêng</strong>
+                      <span>Góc nghiêng an toàn &amp; lực hướng tâm</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="pendulum_grav">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Dao động · Hấp dẫn</span>
+                      <strong>Con lắc đơn ở các hành tinh</strong>
+                      <span>Chu kỳ T phụ thuộc gia tốc g</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="carnot">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Nhiệt động lực học</span>
+                      <strong>Chu trình Carnot (4 giai đoạn)</strong>
+                      <span>Đẳng nhiệt, đoạn nhiệt &amp; hiệu suất</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="bar_rollers">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <span class="classic-card-adv">Nâng cao</span>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Cơ học · Ma sát trượt</span>
+                      <strong>Thanh trên hai con lăn</strong>
+                      <span>Ma sát trượt tạo dao động điều hòa</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="disk_monkey">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <span class="classic-card-adv">Nâng cao</span>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Cơ học · Chuyển động quay</span>
+                      <strong>Hệ đĩa quay – Vật &amp; Chú khỉ</strong>
+                      <span>Chuyển động quay, căng dây &amp; cân bằng</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="roly_poly">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <span class="classic-card-adv">Nâng cao</span>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Dao động · Năng lượng</span>
+                      <strong>Dao động con lật đật</strong>
+                      <span>Phương pháp năng lượng &amp; Lagrangian</span>
+                    </div>
+                  </button>
+                  <button type="button" class="classic-card" data-sim-id="physical_pendulum">
+                    <canvas class="classic-card-canvas" aria-hidden="true"></canvas>
+                    <span class="classic-card-adv">Nâng cao</span>
+                    <div class="classic-card-overlay">
+                      <span class="classic-card-tag">Dao động · Vật rắn</span>
+                      <strong>Con lắc vật lý (Miếng bìa vuông)</strong>
+                      <span>Định lý Steiner &amp; mô-men khôi phục</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="ref-sec" id="lessonCatalogSec">
+              <div class="p0-search-hub" id="p0SearchHub" aria-label="Tìm kiếm và lọc mô phỏng">
+  <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm mô phỏng, chủ đề, công thức...">
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Xóa nhanh tìm kiếm" title="Xóa nhanh (Esc)" hidden>×</button>
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-grade="all">Tất cả (87)</button>
+        <button class="pill" data-grade="KHTN">KHTN</button>
+        <button class="pill" data-grade="10">Lớp 10</button>
+        <button class="pill" data-grade="11">Lớp 11</button>
+        <button class="pill" data-grade="12">Lớp 12</button>
+        <button class="pill" data-grade="CD">Chuyên đề</button>
+        <button class="pill" data-grade="DH">Đại học</button>
+      </div>
+      <div class="cat-pills" id="catPills" title="Phân loại theo chủ đề Vật lý">
+        <button class="cat-pill active" data-cat="all">Mọi chủ đề</button>
+        <button class="cat-pill" data-cat="co">Cơ</button>
+        <button class="cat-pill" data-cat="nhiet">Nhiệt</button>
+        <button class="cat-pill" data-cat="dien">Điện–Từ</button>
+        <button class="cat-pill" data-cat="quang">Quang</button>
+        <button class="cat-pill" data-cat="hatnhan">Hạt nhân</button>
+        <button class="cat-pill" data-cat="hiendai">Hiện đại</button>
+      </div>
+      <div class="cat-pills kind-pills" id="kindPills" title="Phân loại theo dạng bài học">
+        <button class="cat-pill active" data-kind="all">Mọi dạng (87)</button>
+        <button class="cat-pill" data-kind="concept">Khái niệm nền tảng (78)</button>
+        <button class="cat-pill" data-kind="classic">Bài toán kinh điển (8)</button>
+        <button class="cat-pill" data-kind="exp">Đang phát triển (0)</button>
+      </div>
+    </div>
+<div class="il-toolbar" aria-label="Danh mục và sắp xếp bài học">
+                <div class="il-status">
+                  <span class="il-status-dot"></span>
+                  <span class="il-active-label" id="ilActiveLabel">Danh mục: Tất cả bài học</span>
+                  <span class="il-count" id="ilCount">87 bài</span>
+                </div>
+                <div class="il-sort-wrap">
+                  <button class="il-clear-btn" id="ilClearFilterBtn" type="button" hidden>Bỏ lọc ×</button>
+                  <select class="il-sort il-sort-native" id="ilSortSelect" title="Sắp xếp lưới bài học" aria-hidden="true" tabindex="-1">
+                    <option value="topic">Theo chủ đề</option>
+                    <option value="grade">Theo khối lớp</option>
+                    <option value="title_asc">Tên bài (A → Z)</option>
+                    <option value="title_desc">Tên bài (Z → A)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="intro-lesson-grid" id="introLessonGrid"></div>
+            </section>
+
+            <section class="ps-tips-sec" id="psTipsSec" aria-label="Mẹo sử dụng Physics Space">
+              <div class="ps-tips-bar">
+                <span class="ps-tips-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"/></svg>
+                  Mẹo hay
+                </span>
+                <p class="ps-tips-text" id="psTipsText"></p>
+                <div class="ps-tips-nav">
+                  <button type="button" class="ps-tips-btn" id="psTipsPrev" aria-label="Mẹo trước">‹</button>
+                  <span class="ps-tips-count" id="psTipsCount">1 / 30</span>
+                  <button type="button" class="ps-tips-btn" id="psTipsNext" aria-label="Mẹo tiếp theo">›</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="ps-ext-sec" id="psExtSec" aria-label="Dự án liên kết khác">
+              <div class="ps-ext-head">
+                <div class="ps-ext-head-left">
+                  <span class="ps-ext-head-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  </span>
+                  <div class="ps-ext-head-text">
+                    <div class="ps-ext-title-row">
+                      <h3 class="ps-ext-title">Dự án liên kết khác</h3>
+                      <span class="ps-ext-pill">Liên kết ngoài</span>
+                    </div>
+                    <p class="ps-ext-sub">Các công cụ độc lập giới thiệu thêm — không thuộc và không được quản lý bởi PhysicsSpace.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="ps-ext-grid">
+                <a class="ps-ext-card is-calc" href="https://radixiscalc.pages.dev" target="_blank" rel="noopener noreferrer" data-ext-link data-ext-name="Radixis Calc — Máy tính giống 99% Fx Casio 580">
+                  <div class="ps-ext-ico" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                  </div>
+                  <div class="ps-ext-info">
+                    <div class="ps-ext-name-row">
+                      <strong>Radixis Calc</strong>
+                      <span class="ps-ext-badge is-free">Miễn phí hoàn toàn</span>
+                    </div>
+                    <span class="ps-ext-desc">Máy tính giống 99% Fx Casio 580</span>
+                    <span class="ps-ext-domain">radixiscalc.pages.dev</span>
+                  </div>
+                  <span class="ps-ext-arrow" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </span>
+                </a>
+                <a class="ps-ext-card is-lythu" href="https://lythu.com" target="_blank" rel="noopener noreferrer" data-ext-link data-ext-name="Lý Thú — Học Vật lý lớp 6–12 bằng thí nghiệm ảo 3D">
+                  <div class="ps-ext-ico" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/></svg>
+                  </div>
+                  <div class="ps-ext-info">
+                    <div class="ps-ext-name-row">
+                      <strong>Lý Thú</strong>
+                      <span class="ps-ext-badge is-commercial">Có yếu tố thương mại</span>
+                    </div>
+                    <span class="ps-ext-desc">Học Vật lý lớp 6–12 bằng thí nghiệm ảo 3D</span>
+                    <span class="ps-ext-domain">lythu.com</span>
+                  </div>
+                  <span class="ps-ext-arrow" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </span>
+                </a>
+              </div>
+            </section>
+          </div></div>
+
+          <div class="mindmap-view" id="mindmapView" aria-label="Sơ đồ tư duy và lộ trình học Vật Lý">
+            <canvas id="mindmapCanvas"></canvas>
+            <div class="mm-hud-top">
+              <div class="mm-hud-main">
+                <div class="mm-hud-left">
+                  <div class="mm-search-wrap">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" id="mmSearchInput" placeholder="Tìm nhánh, khái niệm, định luật..." autocomplete="off">
+                  </div>
+                </div>
+                <div class="mm-branch-pills" id="mmBranchPills"></div>
+                <div class="mm-zoom-controls">
+                  <button class="mm-btn" id="mmExpandAllBtn" type="button" title="Mở rộng toàn bộ nhánh">Mở hết</button>
+                  <button class="mm-btn" id="mmCollapseBtn" type="button" title="Thu gọn chỉ giữ các nhánh chính">Thu gọn</button>
+                  <button class="mm-btn mm-ico" id="mmZoomOutBtn" type="button" title="Thu nhỏ">−</button>
+                  <span class="mm-zoom-lbl" id="mmZoomLbl">100%</span>
+                  <button class="mm-btn mm-ico" id="mmZoomInBtn" type="button" title="Phóng to">+</button>
+                  <button class="mm-btn" id="mmCenterBtn" type="button" title="Căn giữa sơ đồ">⌖ Căn giữa</button>
+                </div>
+              </div>
+              <button class="mm-btn mm-back" id="mmCloseBtn" type="button">Quay lại</button>
+            </div>
+            <div class="mm-hint-bar">Kéo nền để di chuyển · Cuộn chuột để phóng to/thu nhỏ · Nhấn vào nhánh chính để mở/thu · Nhấn nút bất kỳ để xem kiến thức &amp; mở mô phỏng</div>
+            <aside class="mm-detail-card" id="mmDetailCard" hidden>
+              <div class="mm-dc-head">
+                <span class="mm-dc-badge" id="mmDcBadge">Nhánh</span>
+                <button class="mm-dc-close" id="mmDcClose" type="button" title="Đóng">×</button>
+              </div>
+              <h4 class="mm-dc-title" id="mmDcTitle">Vật Lý</h4>
+              <div class="mm-dc-illus" id="mmDcIllus" hidden></div>
+              <div class="mm-dc-stats" id="mmDcStats" hidden></div>
+              <p class="mm-dc-desc" id="mmDcDesc"></p>
+              <div class="mm-dc-formula" id="mmDcFormula" hidden></div>
+              <div class="mm-dc-meta" id="mmDcMeta"></div>
+              <div class="mm-dc-sims" id="mmDcSims"></div>
+            </aside>
+          </div>
+
+          <div class="study-view" id="studyMaterialsView" aria-label="Học liệu Vật Lý: khái niệm, công thức LaTeX và chứng minh đầy đủ">
+            <header class="sm-header">
+              <div class="sm-head-row">
+                <div class="sm-head-left">
+                  <div class="sm-title-block">
+                    <h2>Học liệu Vật Lý &amp; Chứng minh</h2>
+                    <small>Tổng hợp kiến thức, công thức LaTeX &amp; chứng minh chặt chẽ từ Sơ đồ tư duy và 137 mô phỏng</small>
+                  </div>
+                </div>
+                <div class="sm-head-controls">
+                  <div class="sm-search-wrap">
+                    <span class="sm-search-ico" aria-hidden="true">⌕</span>
+                    <input type="search" class="sm-search-input" id="smSearchInput" placeholder="Tìm khái niệm, công thức, định luật..." autocomplete="off">
+                  </div>
+                  <select class="sm-select" id="smLevelSelect" aria-label="Lọc theo cấp học">
+                    <option value="all">Tất cả cấp</option>
+                    <option value="KHTN">KHTN (THCS)</option>
+                    <option value="Lớp 10">Lớp 10</option>
+                    <option value="Lớp 11">Lớp 11</option>
+                    <option value="Lớp 12">Lớp 12</option>
+                    <option value="Chuyên đề">Chuyên đề</option>
+                    <option value="Đại học">Đại học</option>
+                  </select>
+                  <button class="sm-act-btn" id="smExpandAllBtn" type="button" title="Mở toàn bộ chứng minh">Mở hết</button>
+                  <button class="sm-act-btn" id="smCollapseAllBtn" type="button" title="Thu gọn toàn bộ chứng minh">Thu gọn</button>
+                  <button class="sm-act-btn" id="smOpenMapBtn" type="button" title="Chuyển sang Sơ đồ tư duy">↗ Sơ đồ tư duy</button>
+                  <button class="sm-back-btn" id="smCloseBtn" type="button">Quay lại</button>
+                </div>
+              </div>
+              <div class="sm-pills-row" id="smBranchPills" role="tablist" aria-label="Lọc theo nhánh kiến thức"></div>
+            </header>
+            <div class="sm-scroll" id="smScroll">
+              <div class="sm-summary-bar" id="smSummaryBar"></div>
+              <div class="sm-toc-strip" id="smTocStrip"></div>
+              <div class="sm-container" id="smContainer"></div>
+            </div>
+          </div>
+
+          <div class="stories-view" id="physicistStoriesView" aria-hidden="true" aria-label="Giai thoại các nhà Vật lý">
+            <header class="ps-header">
+              <div class="ps-head-left">
+                <div class="ps-title-block">
+                  <h2>Giai thoại Vật lý</h2>
+                </div>
+              </div>
+              <div class="ps-head-controls">
+                <button class="ps-act-btn ps-shelf-toggle" id="psShelfToggleBtn" type="button">☰ Danh sách</button>
+                <div class="ps-view-group" role="group" aria-label="Chế độ hiển thị danh sách">
+                  <button class="ps-view-btn active" id="psViewSidebarBtn" type="button" title="Chế độ Sidebar">☰ Sidebar</button>
+                  <button class="ps-view-btn" id="psViewGridBtn" type="button" title="Chế độ Lưới">⊞ Lưới</button>
+                </div>
+                <div class="ps-font-group" role="group" aria-label="Điều chỉnh cỡ chữ">
+                  <button class="ps-font-btn" id="psFontDecBtn" type="button" title="Thu nhỏ chữ">A−</button>
+                  <span class="ps-font-sep" aria-hidden="true"></span>
+                  <button class="ps-font-btn" id="psFontIncBtn" type="button" title="Phóng to chữ">A+</button>
+                </div>
+                <button class="ps-back-btn" id="psCloseBtn" type="button">Quay lại</button>
+              </div>
+            </header>
+            <div class="ps-progress-track" aria-hidden="true">
+              <div class="ps-progress-fill" id="psProgressFill"></div>
+            </div>
+            <div class="ps-body">
+              <aside class="ps-shelf" id="psShelf" aria-label="Danh sách giai thoại">
+                <div class="ps-shelf-tools">
+                  <div class="ps-search-wrap">
+                    <span class="ps-search-ico" aria-hidden="true">⌕</span>
+                    <input type="search" class="ps-search-input" id="psSearchInput" placeholder="Tìm nhà vật lý, câu chuyện..." autocomplete="off">
+                  </div>
+                  <div class="ps-era-pills" id="psEraPills" role="tablist" aria-label="Lọc theo thời kỳ"></div>
+                  <div class="ps-shelf-meta" id="psShelfMeta"></div>
+                </div>
+                <div class="ps-story-list" id="psStoryList"></div>
+              </aside>
+              <main class="ps-reader" id="psReader">
+                <article class="ps-article" id="psArticle"></article>
+              </main>
+            </div>
+          </div>
+
+        <div class="stage-controls-row" id="stageControlsRow">
+        <div class="timeline-bar" id="timelineBar" aria-label="Thanh thời gian mô phỏng">
+          <button class="tl-btn tl-play" id="tlPlayBtn" title="Chạy / Tạm dừng" aria-label="Chạy / Tạm dừng"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg></button>
+          <button class="tl-btn tl-restart" id="tlRestartBtn" type="button" title="Chạy lại từ đầu (t = 0)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+          <button class="tl-btn tl-step-back" id="tlBackBtn" title="Lùi 0.1 giây">−0.1s</button>
+          <button class="tl-btn tl-step-fwd" id="tlFwdBtn" title="Tiến 0.1 giây">+0.1s</button>
+          <span class="tl-time-badge" id="tlTimeBadge">t = 0.00 s</span>
+          <div class="tl-track-wrap">
+            <input type="range" class="tl-slider" id="tlSlider" min="0" max="12" step="0.02" value="0">
+            <div class="tl-ticks">
+              <span>0s</span><span>3s</span><span>6s</span><span>9s</span><span>12s</span>
+            </div>
+          </div>
+          <select class="tl-speed" id="tlSpeed" title="Tốc độ phát">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <button class="tl-btn tl-replay" id="tlReplayBtn" type="button" title="Tự phát lại khi hết thời gian (Tắt)" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m17 2 4 4-4 4"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <path d="m7 22-4-4 4-4"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="canvas-tools" id="canvasTools" aria-label="Công cụ trình chiếu và phóng to">
+          <button class="ct-btn" id="zoomOutBtn" type="button" title="Thu nhỏ (−)">−</button>
+          <button class="ct-btn ct-pct" id="zoomResetBtn" type="button" title="Đặt lại 100% (0)">100%</button>
+          <button class="ct-btn" id="zoomInBtn" type="button" title="Phóng to (+)">+</button>
+          <span class="ct-sep" aria-hidden="true"></span>
+          <button class="ct-btn" id="presentToggleBtn" type="button" title="Chế độ trình chiếu (F)" aria-label="Chế độ trình chiếu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,9 4,4 9,4"/><polyline points="20,9 20,4 15,4"/><polyline points="4,15 4,20 9,20"/><polyline points="20,15 20,20 15,20"/></svg></button>
+        </div>
+        </div>
+
+        <div class="status-strip">
+          <span id="statusText">Đang sẵn sàng.</span>
+          <span class="hint-chip" id="hintChip">Phiên bản 2.0</span>
+        </div>
+      </section>
+      <aside class="panel" id="controlPanel"></aside>
+    </div>
+  </main>
+</div>
+
+<!-- Settings Modal -->
+<div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-head">
+      <div class="settings-head-left">
+        <span class="settings-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <div>
+          <h3 id="settingsTitle">Cài đặt phòng thí nghiệm</h3>
+          <small>Tự động lưu trên trình duyệt này</small>
+        </div>
+      </div>
+      <button class="settings-close" id="settingsCloseBtn" aria-label="Đóng cài đặt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+    </div>
+
+    <div class="settings-body">
+      <div class="set-group">
+        <div class="set-row">
+          <div>
+            <strong>Ngôn ngữ / Language</strong>
+            <small>Tiếng Việt mặc định theo chương trình · English mặc định theo chủ đề</small>
+          </div>
+          <select class="set-select" id="setLangSelect" aria-label="Ngôn ngữ">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="zh" disabled>中文 (简体) (Sắp có)</option>
+            <option value="es" disabled>Español (Sắp có)</option>
+            <option value="hi" disabled>हिन्दी (Sắp có)</option>
+            <option value="ar" disabled>العربية (Sắp có)</option>
+            <option value="fr" disabled>Français (Sắp có)</option>
+            <option value="pt" disabled>Português (Sắp có)</option>
+            <option value="ja" disabled>日本語 (Sắp có)</option>
+            <option value="ko" disabled>한국어 (Sắp có)</option>
+          </select>
+        </div>
+        <div class="set-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px;">
+          <div style="flex:1;min-width:190px;">
+            <strong id="setCurriculumTitle">Kích hoạt giao diện THPT 2018 (VN)</strong>
+            <small id="setCurriculumDesc">Bổ sung phân chia bài học theo khối lớp GDPT 2018 của Việt Nam (giữ nguyên đánh số 1.1, 1.2…)</small>
+          </div>
+          <label class="sw"><input type="checkbox" id="setCurriculumToggle" aria-label="Kích hoạt giao diện THPT 2018"><span></span></label>
+          <select class="set-select" id="setGroupModeSelect" aria-hidden="true" tabindex="-1" style="display:none;">
+            <option value="curriculum">Chương trình THPT 2018 VN (Lớp / ĐH)</option>
+            <option value="topic">Chủ đề (Topics)</option>
+          </select>
+          <div id="setCurriculumNotice" hidden style="width:100%;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.38);color:#b45309;"></div>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="set-row">
+          <div>
+            <strong>Âm thanh tương tác</strong>
+            <small>Hiệu ứng âm nhẹ khi bấm nút, chuyển bài, kéo thanh trượt</small>
+          </div>
+          <label class="sw"><input type="checkbox" id="setSoundOn" checked><span></span></label>
+        </div>
+        <div class="set-row-sub" id="setVolRow">
+          <span>Âm lượng</span>
+          <input type="range" id="setSoundVol" min="0" max="100" step="5" value="45">
+          <span class="set-val" id="setSoundVolVal">45%</span>
+          <button class="btn set-test-btn" id="setSoundTest">♪ Thử</button>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="set-row">
+          <div>
+            <strong>Hiệu ứng chuyển động (Animation)</strong>
+            <small>Hiệu ứng gợn sóng khi bấm, chuyển cảnh mượt, nút sáng nhịp</small>
+          </div>
+          <label class="sw"><input type="checkbox" id="setAnimOn" checked><span></span></label>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="set-row">
+          <div>
+            <strong>Chế độ gọn chữ</strong>
+            <small>Ẩn bớt mô tả dài, giữ nội dung cốt lõi khi trình chiếu</small>
+          </div>
+          <label class="sw"><input type="checkbox" id="setCompactOn"><span></span></label>
+        </div>
+        <div class="set-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div>
+            <strong>Giao diện tối</strong>
+            <small>Dịu mắt khi học ban đêm hoặc chiếu máy chiếu</small>
+          </div>
+          <label class="sw"><input type="checkbox" id="setDarkOn"><span></span></label>
+        </div>
+        <div class="set-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div>
+            <strong>Chế độ trình chiếu</strong>
+            <small>Phóng giữa khung mô phỏng (phím tắt: F)</small>
+          </div>
+          <button class="btn btn-present" id="presentBtn" type="button" title="Trình chiếu tấm mô phỏng ở giữa (phím tắt: F)">⛶ <span>Trình chiếu</span></button>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="set-row">
+          <div>
+            <strong>Toàn màn hình</strong>
+            <small>Mở rộng ứng dụng lấp đầy toàn bộ màn hình</small>
+          </div>
+          <label class="sw"><input type="checkbox" id="setFullscreenOn"><span></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-foot">
+      <button class="btn" id="setResetDefaults"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;margin-right:4px;"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><polyline points="4,7 4,12 9,12"/></svg>Mặc định</button>
+      <button class="btn btn-primary" id="setDoneBtn">Xong</button>
+    </div>
+  </div>
+</div>
+
+<!-- About Me Modal -->
+<div class="settings-backdrop" id="aboutBackdrop" aria-hidden="true">
+  <div class="settings-modal about-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <svg class="about-atom-wm" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g class="atom-orbits">
+        <ellipse cx="180" cy="180" rx="146" ry="54" transform="rotate(-30 180 180)"/>
+        <ellipse cx="180" cy="180" rx="146" ry="54" transform="rotate(30 180 180)"/>
+        <ellipse cx="180" cy="180" rx="146" ry="54" transform="rotate(90 180 180)"/>
+      </g>
+      <circle class="atom-shell" cx="180" cy="180" r="158"/>
+      <g class="atom-nucleus">
+        <circle cx="171" cy="172" r="14"/>
+        <circle cx="190" cy="174" r="13"/>
+        <circle cx="180" cy="190" r="13.5"/>
+        <circle cx="169" cy="187" r="11"/>
+        <circle cx="191" cy="188" r="11"/>
+        <circle cx="180" cy="166" r="11"/>
+      </g>
+      <g class="atom-electrons">
+        <circle cx="306" cy="107" r="9"/>
+        <circle cx="306" cy="253" r="9"/>
+        <circle cx="180" cy="34" r="9"/>
+      </g>
+    </svg>
+    <div class="settings-head">
+      <div class="settings-head-left">
+        <span class="settings-ico" aria-hidden="true">👋</span>
+        <div>
+          <h3 id="aboutTitle">Về tôi</h3>
+          <small id="aboutSub">Tác giả &amp; thông tin dự án PhysicsSpace</small>
+        </div>
+      </div>
+      <button type="button" class="settings-close" id="aboutCloseBtn" aria-label="Đóng"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+    </div>
+
+    <div class="settings-body about-letter-body">
+      <div class="about-doodles" aria-hidden="true">
+        <svg class="about-doodle d-atom" viewBox="0 0 64 64" fill="none">
+          <ellipse cx="32" cy="32" rx="26" ry="10" stroke="currentColor" stroke-width="2.4" transform="rotate(-28 32 32)"/>
+          <ellipse cx="32" cy="32" rx="26" ry="10" stroke="currentColor" stroke-width="2.4" transform="rotate(28 32 32)"/>
+          <ellipse cx="32" cy="32" rx="26" ry="10" stroke="currentColor" stroke-width="2.4" transform="rotate(90 32 32)"/>
+          <circle cx="32" cy="32" r="4.5" fill="currentColor"/>
+          <circle cx="53" cy="20" r="2.6" fill="currentColor"/>
+        </svg>
+        <svg class="about-doodle d-wave" viewBox="0 0 68 32" fill="none">
+          <path d="M2 16 C10 2, 18 2, 26 16 S42 30, 50 16 S62 2, 66 12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="26" cy="16" r="2.6" fill="currentColor"/>
+          <circle cx="50" cy="16" r="2.6" fill="currentColor"/>
+        </svg>
+        <svg class="about-doodle d-prism" viewBox="0 0 64 56" fill="none">
+          <polygon points="28,8 48,46 8,46" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.1"/>
+          <line x1="2" y1="28" x2="18" y2="28" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="39" y1="27" x2="60" y2="18" stroke="#ef4444" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="40" y1="31" x2="61" y2="28" stroke="#10b981" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="42" y1="35" x2="60" y2="39" stroke="#3b82f6" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <svg class="about-doodle d-pendulum" viewBox="0 0 48 64" fill="none">
+          <line x1="8" y1="6" x2="40" y2="6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <line x1="24" y1="6" x2="36" y2="42" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="24" y1="6" x2="24" y2="45" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.5"/>
+          <circle cx="36" cy="45" r="7.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M12 46 Q24 56 36 48" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.55"/>
+        </svg>
+        <svg class="about-doodle d-magnet" viewBox="0 0 56 56" fill="none">
+          <path d="M14 14 V30 A14 14 0 0 0 42 30 V14" stroke="currentColor" stroke-width="7.5" stroke-linecap="butt"/>
+          <line x1="14" y1="12" x2="14" y2="20" stroke="#ef4444" stroke-width="7.5"/>
+          <line x1="42" y1="12" x2="42" y2="20" stroke="#3b82f6" stroke-width="7.5"/>
+          <path d="M22 10 Q28 18 34 10" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5" opacity="0.55"/>
+        </svg>
+        <svg class="about-doodle d-bolt" viewBox="0 0 44 56" fill="none">
+          <polygon points="26,4 8,30 22,30 16,52 36,24 22,24" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+        <svg class="about-doodle d-planet" viewBox="0 0 64 48" fill="none">
+          <circle cx="32" cy="24" r="11" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3"/>
+          <ellipse cx="32" cy="24" rx="26" ry="7.5" stroke="currentColor" stroke-width="2.1" transform="rotate(-18 32 24)"/>
+          <circle cx="52" cy="11" r="2.6" fill="currentColor"/>
+        </svg>
+        <svg class="about-doodle d-spark" viewBox="0 0 32 32" fill="none">
+          <path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <article class="about-letter">
+        <div class="about-letter-ribbon" aria-hidden="true"></div>
+
+        <div class="about-letter-head">
+          <span class="about-stamp-chip" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
+            </svg>
+          </span>
+          <span class="about-letter-tag">PhysicsSpace</span>
+        </div>
+
+        <p class="about-letter-intro" id="aboutBio">Yo, mình là Thanh Ngà, sinh viên ngành Sư phạm Vật lý. Mình rất lười chép tay nên mình sẽ điện tử hóa mọi thứ, và PhysicsSpace ra đời. Nhằm hiện thực hóa mong muốn tổng hợp và hệ thống hóa kiến thức Vật lý một cách trực quan, sinh động và dễ nhớ — vừa đồng hành cùng việc học của bản thân, vừa là không gian chia sẻ hữu ích cho mọi người.</p>
+
+        <section class="about-letter-qa" aria-label="Q &amp; A">
+          <div class="about-qa-title" id="aboutQaTitle">Q &amp; A</div>
+
+          <div class="about-letter-item accent-emerald">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa1Q">Web sẽ tiếp tục phát triển không?</div>
+            </div>
+            <div class="about-qa-a" id="aboutQa1A">Có, và nó sẽ tỉ lệ thuận với lượng kiến thức của mình^^</div>
+          </div>
+
+          <div class="about-letter-item accent-sky">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa2Q">Web có mục đích thương mại không?</div>
+            </div>
+            <div class="about-qa-a" id="aboutQa2A">Hiện tại thì không. Nhưng sẽ không open source:D</div>
+          </div>
+
+          <div class="about-letter-item accent-violet">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa3Q">Web được tạo ra như thế nào?</div>
+            </div>
+            <div class="about-qa-a" id="aboutQa3A">Chủ yếu là ra lệnh cho AI, xem xét lại lỗi và sửa (một mẹo là chia module để AI không phí token, không quên context) sau đó đơn giản là deploy (host bởi Cloudflare). Mình cũng không có ý định mua domain nên địa chỉ khá xấu:v</div>
+          </div>
+
+          <div class="about-letter-item accent-amber">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa4Q">Kiến thức trên Web có được kiểm chứng không?</div>
+            </div>
+            <div class="about-qa-a" id="aboutQa4A">Được rà soát dựa trên kiến thức và tài liệu tham khảo, tuy nhiên sẽ có những sai sót nhất định. Đặc biệt là phần giai thoại và các câu chuyện xung quanh nó, do được tổng hợp từ nhiều nguồn nên không thể đảm bảo đúng 100% được.</div>
+          </div>
+
+          <div class="about-letter-item accent-teal">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 20 2 20"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa5Q">Tại sao là web này?</div>
+            </div>
+            <div class="about-qa-a" id="aboutQa5A">Giữa vô số app có cùng ý tưởng ngoài kia, bạn sẽ có nhiều chọn lựa mà không nhất thiết dừng chân tại đây. Nhưng web sẽ có những điều đặc biệt như sau:</div>
+            <ul class="about-why-list">
+              <li id="aboutQa5B1">Thứ nhất, web chủ yếu sử dụng mô phỏng 2D và 2.5D nên đã rất nhẹ để render, trải nghiệm được đặt lên hàng đầu.</li>
+              <li id="aboutQa5B2">Thứ hai, web này không chỉ tập trung vào ôn thi hay luyện đề mà còn sẽ mở rộng kiến thức rất nhiều xoay quanh chủ đề Vật Lý và các lĩnh vực có liên quan.</li>
+              <li id="aboutQa5B3">Thứ ba, web hỗ trợ cả tiếng Anh và nhiều ngôn ngữ khác. Rất thích hợp để học Vật Lý bằng tiếng Anh.</li>
+            </ul>
+            <p class="about-why-close" id="aboutQa5End">Ở đây, chúng ta học Vật Lý vì lựa chọn, không phải nhiệm vụ. Vậy nên nếu có cùng tần số với mình thì đây là một lựa chọn không tồi;)</p>
+          </div>
+
+          <div class="about-letter-item accent-green">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa6Q">Vì sao là màu xanh lá cây?</div>
+            </div>
+            <div class="about-qa-a"><span class="about-qa-smile" id="aboutQa6A">:&gt;</span></div>
+          </div>
+
+          <div class="about-letter-item accent-rose">
+            <div class="about-qa-row">
+              <span class="about-qa-ico" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.2 19a2 2 0 0 0 1.72 3h12.16a2 2 0 0 0 1.72-3L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
+              </span>
+              <div class="about-qa-q" id="aboutQa7Q">Các mô phỏng đã hoàn thiện hết chưa?</div>
+            </div>
+            <div class="about-qa-a" id="aboutQa7A">Chưa, hiện vẫn còn một số mô phỏng gặp lỗi hoặc chưa thật sự sát với thực tế. Mình sẽ tiếp tục sửa và bổ sung dần khi có thêm thời gian. Nếu bạn phát hiện lỗi hoặc có đề xuất hãy gửi feedback cho mình qua email nha._.</div>
+          </div>
+        </section>
+
+        <footer class="about-letter-sign">
+          <a class="about-mail-link" id="aboutContactVal" href="mailto:td.thanhnga@gmail.com">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg>
+            <span id="aboutContactText">td.thanhnga@gmail.com</span>
+          </a>
+          <div class="about-sign-right">
+            <strong id="aboutName">Thanh Ngà was here</strong>
+          </div>
+        </footer>
+      </article>
+    </div>
+  </div>
+</div>
+
+<!-- External Link Warning Modal -->
+<div class="settings-backdrop ps-ext-backdrop" id="psExtBackdrop" aria-hidden="true">
+  <div class="settings-modal ps-ext-modal" role="dialog" aria-modal="true" aria-labelledby="psExtTitle">
+    <div class="settings-head">
+      <div class="settings-head-left">
+        <span class="settings-ico ps-ext-warn-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <div>
+          <h3 id="psExtTitle">Bạn đang rời khỏi PhysicsSpace</h3>
+          <small>Cảnh báo chuyển sang liên kết bên ngoài</small>
+        </div>
+      </div>
+      <button type="button" class="settings-close" id="psExtCloseBtn" aria-label="Đóng"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+    </div>
+    <div class="settings-body">
+      <p class="ps-ext-warn-text">Bạn đang rời khỏi <strong>PhysicsSpace</strong> để mở một trang web bên ngoài. Mọi nội dung và thao tác của bạn trên trang web đó đều <strong>không được quản lý bởi PhysicsSpace</strong>.</p>
+      <div class="ps-ext-target-box">
+        <strong id="psExtTargetName"></strong>
+        <span id="psExtTargetUrl"></span>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <button type="button" class="btn" id="psExtCancelBtn">Ở lại</button>
+      <button type="button" class="btn btn-primary ps-ext-go-btn" id="psExtGoBtn">Tiếp tục truy cập ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- The shared source references this panel through a missing language template. -->
+<div class="rf-modal" id="desmosModal">
+  <section class="rf-dialog" role="dialog" aria-label="Đồ thị và công thức">
+    <header class="rf-head">
+      <div>
+        <strong class="rf-head-title">Đồ thị và công thức</strong>
+        <p class="rf-head-sub">Nhập biểu thức để vẽ đồ thị.</p>
+      </div>
+      <button type="button" id="dsCloseBtn" class="rf-back-btn">Quay lại</button>
+    </header>
+    <div class="ds-body">
+      <aside class="ds-sidebar">
+        <label for="dsPresetSelect">Biểu thức mẫu</label>
+        <select id="dsPresetSelect" class="rf-preset-select"><option value="">Chọn mẫu</option></select>
+        <div id="dsExprList"></div>
+        <div><button type="button" class="btn" id="dsAddExprBtn">Thêm biểu thức</button></div>
+        <div id="dsSliders"></div>
+      </aside>
+      <div class="ds-right-col">
+        <div class="ds-stage" id="dsStage">
+          <canvas class="ds-canvas" id="dsCanvas" aria-label="Đồ thị hàm số"></canvas>
+          <div class="ds-tools">
+            <button type="button" id="dsZoomIn" class="ds-tool-btn" aria-label="Phóng to">+</button>
+            <button type="button" id="dsZoomOut" class="ds-tool-btn" aria-label="Thu nhỏ">−</button>
+            <button type="button" id="dsHome" class="ds-tool-btn">Căn giữa</button>
+            <button type="button" id="dsToggleGrid" class="ds-tool-btn">Lưới</button>
+            <button type="button" id="dsPointDropBtn" class="ds-tool-btn">Đặt điểm</button>
+            <button type="button" id="dsKeyPtsBtn" class="ds-tool-btn">Điểm đặc biệt</button>
+            <button type="button" id="dsExportPngBtn" class="ds-tool-btn">Tải ảnh</button>
+            <button type="button" id="dsSettingsBtn" class="ds-tool-btn">Cài đặt</button>
+          </div>
+          <div id="dsStatus" class="ds-status" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="js/core/curriculum-config.js?v=20261224a"></script>
+<script src="js/core/perf-utils.js?v=20261227"></script>
+<script src="js/core/icon-kit.js?v=20261227"></script>
+<script src="js/i18n.js?v=20261224b"></script>
+<script src="js/utils.js?v=20261225a"></script>
+<script src="js/core/draw-kit.js?v=20261227"></script>
+<script src="js/core/time-series-plot.js?v=20261225b"></script>
+<script src="js/core/math-i18n.js?v=20261227"></script>
+<script src="js/core/sim-registry.js?v=20261227"></script>
+
+<script src="js/latex.js?v=20261224a"></script>
+<script src="js/ui.js?v=20261225a"></script>
+<script src="js/sims/foundations.js?v=20261224a"></script>
+<script src="js/sims/mechanics.js?v=20261223c"></script>
+<script src="js/sims/waves_electro.js?v=20261223c"></script>
+<script src="js/sims/ac_gen_renderer/ac_gen_math.js?v=20261225t_bak"></script>
+<script src="js/sims/ac_gen_renderer/ac_gen_coil.js?v=20261225t_bak"></script>
+<script src="js/sims/ac_gen_renderer/ac_gen_sliprings.js?v=20261225t_bak"></script>
+<script src="js/sims/ac_gen_renderer/ac_gen_scene.js?v=20261225t_bak"></script>
+<script src="js/sims/ac_gen_renderer/ac_gen_renderer.js?v=20261225x"></script>
+<script src="js/sims/thermo_modern.js?v=20261225w"></script>
+<script src="js/sims/special_topics.js?v=20261223b"></script>
+<script src="js/sims/advanced.js?v=20261225c"></script>
+<script src="js/sims/ac_gen_3d_orbit.js?v=20261225d"></script>
+<script src="js/sims/experimental.js?v=20261231f"></script>
+<script src="js/sims/topic-loader.js?v=20261228"></script>
+
+<script src="js/app.js?v=20261225c"></script>
+
+<script src="js/settings.js?v=20261225b"></script>
+<script src="js/external-projects.js?v=20261225a"></script>
+<script src="js/shortcuts.js"></script>
+
+<script src="js/mindmap.js?v=20261224h"></script>
+<script src="js/study-materials-i18n.js?v=20261226"></script>
+<script src="js/study-diagrams.js"></script>
+<script src="js/study-diagrams-i18n.js?v=20261226"></script>
+<script src="js/study-materials.js?v=20261225b"></script>
+<script src="js/physicist-stories-i18n.js?v=20261225a"></script>
+<script src="js/i18n-lazy.js?v=20261225a"></script>
+<script src="js/physicist-stories.js?v=20261225b"></script>
+<script src="js/electro-series.js"></script>
+
+
+<script src="js/canvas-controls.js"></script>
+
+
+<script src="js/search-controls.js"></script>
+<script src="js/periodic-table.js"></script>
+<script src="js/core/math-text-io.js?v=20261225"></script>
+<script src="js/core/math-presets-extra.js?v=20261225"></script>
+<script src="js/related-fields.js?v=20261225e"></script>
+<script src="js/math-formulas.js?v=20261224a" defer></script>
+
+
+<script src="js/sidebar.js?v=20261224a"></script>
+<script src="js/grade-cards-canvas.js?v=20261226" defer></script>
+<script src="js/classic-cards-canvas.js?v=20261224a" defer></script>
+<script src="js/back-nav.js"></script>
+<script src="js/physics-constants.js?v=20261224h"></script>
+<script src="js/formulas-data.js?v=20261223"></script>
+<script src="js/formulas-i18n.js?v=20261226"></script>
+<script src="js/formulas-proofs.js?v=20261225"></script>
+<script src="js/formulas-proofs-i18n.js?v=20261226"></script>
+<script src="js/physics-formulas.js?v=20261226"></script>
+</body>
+</html>

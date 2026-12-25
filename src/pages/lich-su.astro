@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const v = '20260824-22';
+const v = '20261225-1';
 ---
 
 <BaseLayout
   title="Lịch sử làm bài — 2TF529"
   description="Xem lại lịch sử các bài thi đã làm, điểm số, số câu đúng/sai."
   noindex={true}
-  pageScripts={[`/js/history.js?v=${v}`]}
+  pageScripts={[`/js/study-learning.js?v=${v}`, `/js/history.js?v=${v}`]}
   activeNav="lich-su"
 >
   <slot slot="header-title"><h1>Giao diện thi trên máy tính</h1></slot>
@@ -15,6 +15,7 @@ const v = '20260824-22';
 
   <div class="container">
     <div class="page-title">Lịch sử làm bài</div>
+    <div id="study-library"></div>
 
 
 

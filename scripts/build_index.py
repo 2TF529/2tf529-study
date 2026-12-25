@@ -17,10 +17,12 @@ Chạy xong sẽ báo có bao nhiêu đề / bao nhiêu câu được gắn nhã
 (nếu có) kèm đường dẫn file sai để sửa trước khi deploy. Nên chạy script này trong
 GitHub Actions (CI) để tự động chặn deploy khi có đề bị lỗi định dạng.
 """
+import argparse
 import json
 import os
 import sys
 import re
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
@@ -53,7 +55,7 @@ def find_exam_files():
     for dirpath, dirnames, filenames in os.walk(DATA_DIR):
         # Bỏ qua thư mục mẫu - không phải đề thật
         # `_template` và `chunks` chứa schema/index sinh tự động, không phải đề thi.
-        dirnames[:] = [d for d in dirnames if d not in {"_template", "chunks"}]
+        dirnames[:] = [d for d in dirnames if d not in {"_template", "chunks", "imported"}]
         for fn in filenames:
             if not fn.endswith(".json"):
                 continue
@@ -99,8 +101,44 @@ def validate_question(q, errors, prefix, allow_missing_answer=False):
             errors.append(f"{qp}: thiếu 'answer'")
 
 
+def write_chunks(taxonomy, explore, topics, paths):
+    directory = Path(DATA_DIR, "chunks")
+    directory.mkdir(exist_ok=True)
+    grades = [grade for grade in taxonomy["grades"] if grade != "unclassified"]
+    for name, rows, grade_field, subject_field in (
+            ("explore", explore, 1, 2), ("topic", topics, "grade", "subjectSlug")):
+        partitions = {grade: [] for grade in grades}
+        partitions.update({f"{grade}-{subject}": [] for grade in grades for subject in taxonomy["subjects"]})
+        for row in rows:
+            grade = row[grade_field]
+            subject = row[subject_field]
+            item = [*row[:10], paths[row[0]]] if name == "explore" else row
+            partitions[grade].append(item)
+            partitions[f"{grade}-{subject}"].append(item)
+        for partition, entries in partitions.items():
+            path = directory / f"{name}-{partition}.json"
+            content = json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
+            if path.exists() and path.read_text(encoding="utf-8") == content:
+                continue
+            temporary = path.with_suffix(".tmp")
+            temporary.write_text(content, encoding="utf-8")
+            temporary.replace(path)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--chunks-only", action="store_true", help="Use the existing canonical indexes")
+    args = parser.parse_args()
     taxonomy = load_taxonomy()
+    if args.chunks_only:
+        with open(os.path.join(DATA_DIR, "explore-index.json"), encoding="utf-8") as f:
+            explore = json.load(f)
+        with open(TOPIC_INDEX_PATH, encoding="utf-8") as f:
+            topics = json.load(f)
+        with open(os.path.join(DATA_DIR, "id-map.json"), encoding="utf-8") as f:
+            paths = json.load(f)
+        write_chunks(taxonomy, explore, topics, paths)
+        return
     files = find_exam_files()
     errors = []
     index_entries = []
@@ -232,10 +270,14 @@ def main():
     with open(TOPIC_INDEX_PATH, "w", encoding="utf-8") as f:
         json.dump(topic_entries, f, ensure_ascii=False, indent=2)
 
+    write_chunks(taxonomy, explore_entries, topic_entries, id_map)
+
+    imported_path = Path(DATA_DIR, "imported", "manifest.json")
+    imported = json.loads(imported_path.read_text(encoding="utf-8")) if imported_path.is_file() else {}
     stats = {
-        "examCount": len(index_entries),
-        "questionCount": sum(entry["questionCount"] for entry in index_entries),
-        "subjectCount": len({entry["subjectSlug"] for entry in index_entries}),
+        "examCount": len(index_entries) + imported.get("exams", 0),
+        "questionCount": sum(entry["questionCount"] for entry in index_entries) + imported.get("questions", 0),
+        "subjectCount": len({entry["subjectSlug"] for entry in index_entries} | set(imported.get("subjects", []))),
     }
     with open(STATS_PATH, "w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, separators=(",", ":"))

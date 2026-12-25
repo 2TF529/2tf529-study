@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const v = '20260821-2';
+const v = '20261225-1';
 ---
 
 <BaseLayout
@@ -9,7 +9,7 @@ const v = '20260821-2';
   canonical="https://2tf529.id.vn/on-tap.html"
   ogTitle="Ôn tập theo dạng + chương — 2TF529"
   ogDesc="Ôn luyện theo từng dạng bài, chương học. Tùy chọn số câu và thời gian. Miễn phí."
-  pageScripts={[`/js/ontap.js?v=${v}`]}
+  pageScripts={[`/js/study-data.js?v=${v}`, `/js/study-learning.js?v=${v}`, `/js/ontap.js?v=${v}`]}
   activeNav="on-tap"
 >
   <slot slot="header-title"><h1>Giao diện thi trên máy tính</h1></slot>
@@ -22,9 +22,16 @@ const v = '20260821-2';
       <select id="f-grade"><option value="">-- Khối lớp --</option></select>
       <select id="f-subject"><option value="">-- Môn học --</option></select>
       <select id="f-chuong" disabled><option value="">-- Chương / chủ đề --</option></select>
+      <select id="f-rotation" aria-label="Ưu tiên câu luyện tập">
+        <option value="">Ngẫu nhiên</option>
+        <option value="wrong">Câu đã làm sai</option>
+        <option value="unseen">Câu chưa làm</option>
+        <option value="weak">Ưu tiên chủ đề còn yếu</option>
+      </select>
     </div>
 
     <div id="dang-chips" class="dang-chips"></div>
+    <a href="/physics-space/index.html#sim=gas" id="topic-simulation" hidden>Mô phỏng chất khí</a>
 
     <div id="setup-panel" class="setup-panel" style="display:none;">
       <div class="setup-row">
