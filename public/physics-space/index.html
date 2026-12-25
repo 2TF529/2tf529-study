@@ -19,7 +19,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.__onKatexReady && window.__onKatexReady()"></script>
 <link rel="stylesheet" href="css/theme.css?v=20261224b">
 <link rel="stylesheet" href="css/layout.css?v=20261225e">
-<link rel="stylesheet" href="css/components.css?v=20261225a">
+<link rel="stylesheet" href="css/components.css?v=20261225-2">
 <link rel="stylesheet" href="css/study-materials.css">
 <link rel="stylesheet" href="css/physicist-stories.css?v=20261225">
 <link rel="stylesheet" href="css/back-buttons.css?v=20261225a">
@@ -477,8 +477,6 @@
               <div class="intro-banner-inner">
                 <span class="ref-badge">Nền tảng Vật Lý · 137 Mô phỏng · Sơ đồ tư duy lộ trình</span>
                 <h2 class="ref-title ref-title-has-img" aria-label="Physics Space"><img class="ref-title-img" src="assets/physics_space_logo.webp" alt="Physics Space" width="1154" height="294"><svg class="ref-title-dark-svg" viewBox="0 0 600 154" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="psDarkSpaceGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#10b981"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient><linearGradient id="psDarkOrbitGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.15"/><stop offset="50%" stop-color="#fbbf24" stop-opacity="0.95"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.25"/></linearGradient></defs><path d="M188 128 C 238 148, 328 134, 386 92" stroke="url(#psDarkOrbitGrad)" stroke-width="3.2" stroke-linecap="round"/><path d="M232 42 C 292 8, 376 12, 412 46" stroke="url(#psDarkOrbitGrad)" stroke-width="3.2" stroke-linecap="round"/><circle cx="336" cy="20" r="8" fill="#fbbf24"/><text x="6" y="106" fill="#f8fafc" font-family="'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.5">Physics</text><text x="316" y="106" fill="url(#psDarkSpaceGrad)" font-family="'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="78" font-weight="700" font-style="italic" letter-spacing="-2">Space</text></svg></h2>
-                <p><a href="/on-tap.html?subject=li">Ôn tập Vật lý trên 2TF529</a> · PhysicsSpace của Thanh Ngà, tích hợp với sự cho phép của tác giả.</p>
-                <p>Tên mô phỏng, điều hướng và hướng dẫn Khí lí tưởng dùng nhãn tiếng Việt do 2TF529 biên soạn. Một số điều khiển chuyên biệt dùng nhãn tạm.</p>
                 <div class="intro-hero-actions">
                   <button class="ref-cta" data-jump="0"><svg class="mm-btn-ico cta-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg><span>Thí nghiệm mô phỏng</span></button>
                   <button class="ref-cta ref-cta-alt" id="heroOpenMindmap" type="button"><svg class="mm-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6.5" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="5" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/><path d="M9.9 10.4L6.7 7.9M14.1 10.4l3.2-2.5M9.9 13.6l-3.2 2.5M14.1 13.6l3.2 2.5"/></svg><span>Sơ đồ tư duy lộ trình</span></button>
@@ -553,17 +551,17 @@
                       </div>
                       <span class="rf-arr" aria-hidden="true">→</span>
                     </button>
-                    <button class="rf-card rf-chem" type="button" id="rfOpenChem" title="Mở không gian liên môn Hóa học – Vật lý">
+                    <a class="rf-card rf-chem" id="rfOpenChem" href="/index.html#bang-tuan-hoan" title="Mở bảng tuần hoàn trên 2TF529">
                       <div class="rf-thumb"><img src="assets/rf_chem.webp?v=20261225a" alt="Hóa học - Liên môn Hóa Lý"></div>
                       <div class="rf-body">
                         <div class="rf-tag-row">
                           <span class="rf-title">Hóa học</span>
                           <span class="rf-pill">Bảng tuần hoàn</span>
                         </div>
-                        <div class="rf-desc">Điện phân, Pin Galvani, khí lý tưởng, đồng vị &amp; tra cứu nhanh hằng số Hóa–Lý.</div>
+
                       </div>
                       <span class="rf-arr" aria-hidden="true">→</span>
-                    </button>
+                    </a>
                   </div>
                 </section>
               </div>
@@ -787,56 +785,6 @@
               </div>
             </section>
 
-            <section class="ps-ext-sec" id="psExtSec" aria-label="Dự án liên kết khác">
-              <div class="ps-ext-head">
-                <div class="ps-ext-head-left">
-                  <span class="ps-ext-head-ico" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                  </span>
-                  <div class="ps-ext-head-text">
-                    <div class="ps-ext-title-row">
-                      <h3 class="ps-ext-title">Dự án liên kết khác</h3>
-                      <span class="ps-ext-pill">Liên kết ngoài</span>
-                    </div>
-                    <p class="ps-ext-sub">Các công cụ độc lập giới thiệu thêm — không thuộc và không được quản lý bởi PhysicsSpace.</p>
-                  </div>
-                </div>
-              </div>
-              <div class="ps-ext-grid">
-                <a class="ps-ext-card is-calc" href="https://radixiscalc.pages.dev" target="_blank" rel="noopener noreferrer" data-ext-link data-ext-name="Radixis Calc — Máy tính giống 99% Fx Casio 580">
-                  <div class="ps-ext-ico" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-                  </div>
-                  <div class="ps-ext-info">
-                    <div class="ps-ext-name-row">
-                      <strong>Radixis Calc</strong>
-                      <span class="ps-ext-badge is-free">Miễn phí hoàn toàn</span>
-                    </div>
-                    <span class="ps-ext-desc">Máy tính giống 99% Fx Casio 580</span>
-                    <span class="ps-ext-domain">radixiscalc.pages.dev</span>
-                  </div>
-                  <span class="ps-ext-arrow" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </span>
-                </a>
-                <a class="ps-ext-card is-lythu" href="https://lythu.com" target="_blank" rel="noopener noreferrer" data-ext-link data-ext-name="Lý Thú — Học Vật lý lớp 6–12 bằng thí nghiệm ảo 3D">
-                  <div class="ps-ext-ico" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/></svg>
-                  </div>
-                  <div class="ps-ext-info">
-                    <div class="ps-ext-name-row">
-                      <strong>Lý Thú</strong>
-                      <span class="ps-ext-badge is-commercial">Có yếu tố thương mại</span>
-                    </div>
-                    <span class="ps-ext-desc">Học Vật lý lớp 6–12 bằng thí nghiệm ảo 3D</span>
-                    <span class="ps-ext-domain">lythu.com</span>
-                  </div>
-                  <span class="ps-ext-arrow" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </span>
-                </a>
-              </div>
-            </section>
           </div></div>
 
           <div class="mindmap-view" id="mindmapView" aria-label="Sơ đồ tư duy và lộ trình học Vật Lý">
@@ -1127,221 +1075,14 @@
 
 <!-- About Me Modal -->
 <div class="settings-backdrop" id="aboutBackdrop" aria-hidden="true">
-  <div class="settings-modal about-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-    <svg class="about-atom-wm" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g class="atom-orbits">
-        <ellipse cx="180" cy="180" rx="146" ry="54" transform="rotate(-30 180 180)"/>
-        <ellipse cx="180" cy="180" rx="146" ry="54" transform="rotate(30 180 180)"/>
-        <ellipse cx="180" cy="180" rx="146" ry="54" transform="rotate(90 180 180)"/>
-      </g>
-      <circle class="atom-shell" cx="180" cy="180" r="158"/>
-      <g class="atom-nucleus">
-        <circle cx="171" cy="172" r="14"/>
-        <circle cx="190" cy="174" r="13"/>
-        <circle cx="180" cy="190" r="13.5"/>
-        <circle cx="169" cy="187" r="11"/>
-        <circle cx="191" cy="188" r="11"/>
-        <circle cx="180" cy="166" r="11"/>
-      </g>
-      <g class="atom-electrons">
-        <circle cx="306" cy="107" r="9"/>
-        <circle cx="306" cy="253" r="9"/>
-        <circle cx="180" cy="34" r="9"/>
-      </g>
-    </svg>
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
     <div class="settings-head">
-      <div class="settings-head-left">
-        <span class="settings-ico" aria-hidden="true">👋</span>
-        <div>
-          <h3 id="aboutTitle">Về tôi</h3>
-          <small id="aboutSub">Tác giả &amp; thông tin dự án PhysicsSpace</small>
-        </div>
-      </div>
-      <button type="button" class="settings-close" id="aboutCloseBtn" aria-label="Đóng"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
-    </div>
-
-    <div class="settings-body about-letter-body">
-      <div class="about-doodles" aria-hidden="true">
-        <svg class="about-doodle d-atom" viewBox="0 0 64 64" fill="none">
-          <ellipse cx="32" cy="32" rx="26" ry="10" stroke="currentColor" stroke-width="2.4" transform="rotate(-28 32 32)"/>
-          <ellipse cx="32" cy="32" rx="26" ry="10" stroke="currentColor" stroke-width="2.4" transform="rotate(28 32 32)"/>
-          <ellipse cx="32" cy="32" rx="26" ry="10" stroke="currentColor" stroke-width="2.4" transform="rotate(90 32 32)"/>
-          <circle cx="32" cy="32" r="4.5" fill="currentColor"/>
-          <circle cx="53" cy="20" r="2.6" fill="currentColor"/>
-        </svg>
-        <svg class="about-doodle d-wave" viewBox="0 0 68 32" fill="none">
-          <path d="M2 16 C10 2, 18 2, 26 16 S42 30, 50 16 S62 2, 66 12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-          <circle cx="26" cy="16" r="2.6" fill="currentColor"/>
-          <circle cx="50" cy="16" r="2.6" fill="currentColor"/>
-        </svg>
-        <svg class="about-doodle d-prism" viewBox="0 0 64 56" fill="none">
-          <polygon points="28,8 48,46 8,46" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.1"/>
-          <line x1="2" y1="28" x2="18" y2="28" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="39" y1="27" x2="60" y2="18" stroke="#ef4444" stroke-width="1.9" stroke-linecap="round"/>
-          <line x1="40" y1="31" x2="61" y2="28" stroke="#10b981" stroke-width="1.9" stroke-linecap="round"/>
-          <line x1="42" y1="35" x2="60" y2="39" stroke="#3b82f6" stroke-width="1.9" stroke-linecap="round"/>
-        </svg>
-        <svg class="about-doodle d-pendulum" viewBox="0 0 48 64" fill="none">
-          <line x1="8" y1="6" x2="40" y2="6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          <line x1="24" y1="6" x2="36" y2="42" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="24" y1="6" x2="24" y2="45" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.5"/>
-          <circle cx="36" cy="45" r="7.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2.2"/>
-          <path d="M12 46 Q24 56 36 48" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.55"/>
-        </svg>
-        <svg class="about-doodle d-magnet" viewBox="0 0 56 56" fill="none">
-          <path d="M14 14 V30 A14 14 0 0 0 42 30 V14" stroke="currentColor" stroke-width="7.5" stroke-linecap="butt"/>
-          <line x1="14" y1="12" x2="14" y2="20" stroke="#ef4444" stroke-width="7.5"/>
-          <line x1="42" y1="12" x2="42" y2="20" stroke="#3b82f6" stroke-width="7.5"/>
-          <path d="M22 10 Q28 18 34 10" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5" opacity="0.55"/>
-        </svg>
-        <svg class="about-doodle d-bolt" viewBox="0 0 44 56" fill="none">
-          <polygon points="26,4 8,30 22,30 16,52 36,24 22,24" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
-        </svg>
-        <svg class="about-doodle d-planet" viewBox="0 0 64 48" fill="none">
-          <circle cx="32" cy="24" r="11" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.3"/>
-          <ellipse cx="32" cy="24" rx="26" ry="7.5" stroke="currentColor" stroke-width="2.1" transform="rotate(-18 32 24)"/>
-          <circle cx="52" cy="11" r="2.6" fill="currentColor"/>
-        </svg>
-        <svg class="about-doodle d-spark" viewBox="0 0 32 32" fill="none">
-          <path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="currentColor"/>
-        </svg>
-      </div>
-
-      <article class="about-letter">
-        <div class="about-letter-ribbon" aria-hidden="true"></div>
-
-        <div class="about-letter-head">
-          <span class="about-stamp-chip" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
-              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
-            </svg>
-          </span>
-          <span class="about-letter-tag">PhysicsSpace</span>
-        </div>
-
-        <p class="about-letter-intro" id="aboutBio">Yo, mình là Thanh Ngà, sinh viên ngành Sư phạm Vật lý. Mình rất lười chép tay nên mình sẽ điện tử hóa mọi thứ, và PhysicsSpace ra đời. Nhằm hiện thực hóa mong muốn tổng hợp và hệ thống hóa kiến thức Vật lý một cách trực quan, sinh động và dễ nhớ — vừa đồng hành cùng việc học của bản thân, vừa là không gian chia sẻ hữu ích cho mọi người.</p>
-
-        <section class="about-letter-qa" aria-label="Q &amp; A">
-          <div class="about-qa-title" id="aboutQaTitle">Q &amp; A</div>
-
-          <div class="about-letter-item accent-emerald">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa1Q">Web sẽ tiếp tục phát triển không?</div>
-            </div>
-            <div class="about-qa-a" id="aboutQa1A">Có, và nó sẽ tỉ lệ thuận với lượng kiến thức của mình^^</div>
-          </div>
-
-          <div class="about-letter-item accent-sky">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa2Q">Web có mục đích thương mại không?</div>
-            </div>
-            <div class="about-qa-a" id="aboutQa2A">Hiện tại thì không. Nhưng sẽ không open source:D</div>
-          </div>
-
-          <div class="about-letter-item accent-violet">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa3Q">Web được tạo ra như thế nào?</div>
-            </div>
-            <div class="about-qa-a" id="aboutQa3A">Chủ yếu là ra lệnh cho AI, xem xét lại lỗi và sửa (một mẹo là chia module để AI không phí token, không quên context) sau đó đơn giản là deploy (host bởi Cloudflare). Mình cũng không có ý định mua domain nên địa chỉ khá xấu:v</div>
-          </div>
-
-          <div class="about-letter-item accent-amber">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa4Q">Kiến thức trên Web có được kiểm chứng không?</div>
-            </div>
-            <div class="about-qa-a" id="aboutQa4A">Được rà soát dựa trên kiến thức và tài liệu tham khảo, tuy nhiên sẽ có những sai sót nhất định. Đặc biệt là phần giai thoại và các câu chuyện xung quanh nó, do được tổng hợp từ nhiều nguồn nên không thể đảm bảo đúng 100% được.</div>
-          </div>
-
-          <div class="about-letter-item accent-teal">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 20 2 20"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa5Q">Tại sao là web này?</div>
-            </div>
-            <div class="about-qa-a" id="aboutQa5A">Giữa vô số app có cùng ý tưởng ngoài kia, bạn sẽ có nhiều chọn lựa mà không nhất thiết dừng chân tại đây. Nhưng web sẽ có những điều đặc biệt như sau:</div>
-            <ul class="about-why-list">
-              <li id="aboutQa5B1">Thứ nhất, web chủ yếu sử dụng mô phỏng 2D và 2.5D nên đã rất nhẹ để render, trải nghiệm được đặt lên hàng đầu.</li>
-              <li id="aboutQa5B2">Thứ hai, web này không chỉ tập trung vào ôn thi hay luyện đề mà còn sẽ mở rộng kiến thức rất nhiều xoay quanh chủ đề Vật Lý và các lĩnh vực có liên quan.</li>
-              <li id="aboutQa5B3">Thứ ba, web hỗ trợ cả tiếng Anh và nhiều ngôn ngữ khác. Rất thích hợp để học Vật Lý bằng tiếng Anh.</li>
-            </ul>
-            <p class="about-why-close" id="aboutQa5End">Ở đây, chúng ta học Vật Lý vì lựa chọn, không phải nhiệm vụ. Vậy nên nếu có cùng tần số với mình thì đây là một lựa chọn không tồi;)</p>
-          </div>
-
-          <div class="about-letter-item accent-green">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa6Q">Vì sao là màu xanh lá cây?</div>
-            </div>
-            <div class="about-qa-a"><span class="about-qa-smile" id="aboutQa6A">:&gt;</span></div>
-          </div>
-
-          <div class="about-letter-item accent-rose">
-            <div class="about-qa-row">
-              <span class="about-qa-ico" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.2 19a2 2 0 0 0 1.72 3h12.16a2 2 0 0 0 1.72-3L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
-              </span>
-              <div class="about-qa-q" id="aboutQa7Q">Các mô phỏng đã hoàn thiện hết chưa?</div>
-            </div>
-            <div class="about-qa-a" id="aboutQa7A">Chưa, hiện vẫn còn một số mô phỏng gặp lỗi hoặc chưa thật sự sát với thực tế. Mình sẽ tiếp tục sửa và bổ sung dần khi có thêm thời gian. Nếu bạn phát hiện lỗi hoặc có đề xuất hãy gửi feedback cho mình qua email nha._.</div>
-          </div>
-        </section>
-
-        <footer class="about-letter-sign">
-          <a class="about-mail-link" id="aboutContactVal" href="mailto:td.thanhnga@gmail.com">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg>
-            <span id="aboutContactText">td.thanhnga@gmail.com</span>
-          </a>
-          <div class="about-sign-right">
-            <strong id="aboutName">Thanh Ngà was here</strong>
-          </div>
-        </footer>
-      </article>
-    </div>
-  </div>
-</div>
-
-<!-- External Link Warning Modal -->
-<div class="settings-backdrop ps-ext-backdrop" id="psExtBackdrop" aria-hidden="true">
-  <div class="settings-modal ps-ext-modal" role="dialog" aria-modal="true" aria-labelledby="psExtTitle">
-    <div class="settings-head">
-      <div class="settings-head-left">
-        <span class="settings-ico ps-ext-warn-ico" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </span>
-        <div>
-          <h3 id="psExtTitle">Bạn đang rời khỏi PhysicsSpace</h3>
-          <small>Cảnh báo chuyển sang liên kết bên ngoài</small>
-        </div>
-      </div>
-      <button type="button" class="settings-close" id="psExtCloseBtn" aria-label="Đóng"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+      <h3 id="aboutTitle">Về tôi</h3>
+      <button type="button" class="settings-close" id="aboutCloseBtn" aria-label="Đóng">×</button>
     </div>
     <div class="settings-body">
-      <p class="ps-ext-warn-text">Bạn đang rời khỏi <strong>PhysicsSpace</strong> để mở một trang web bên ngoài. Mọi nội dung và thao tác của bạn trên trang web đó đều <strong>không được quản lý bởi PhysicsSpace</strong>.</p>
-      <div class="ps-ext-target-box">
-        <strong id="psExtTargetName"></strong>
-        <span id="psExtTargetUrl"></span>
-      </div>
-    </div>
-    <div class="settings-foot">
-      <button type="button" class="btn" id="psExtCancelBtn">Ở lại</button>
-      <button type="button" class="btn btn-primary ps-ext-go-btn" id="psExtGoBtn">Tiếp tục truy cập ↗</button>
+      <strong>Tác giả: Thanh Ngà</strong><br>
+      <a href="mailto:td.thanhnga@gmail.com">td.thanhnga@gmail.com</a>
     </div>
   </div>
 </div>
@@ -1414,7 +1155,6 @@
 <script src="js/app.js?v=20261225c"></script>
 
 <script src="js/settings.js?v=20261225b"></script>
-<script src="js/external-projects.js?v=20261225a"></script>
 <script src="js/shortcuts.js"></script>
 
 <script src="js/mindmap.js?v=20261224h"></script>
@@ -1435,11 +1175,11 @@
 <script src="js/periodic-table.js"></script>
 <script src="js/core/math-text-io.js?v=20261225"></script>
 <script src="js/core/math-presets-extra.js?v=20261225"></script>
-<script src="js/related-fields.js?v=20261225e"></script>
+<script src="js/related-fields.js?v=20261225-2"></script>
 <script src="js/math-formulas.js?v=20261224a" defer></script>
 
 
-<script src="js/sidebar.js?v=20261224a"></script>
+<script src="js/sidebar.js?v=20261225-2"></script>
 <script src="js/grade-cards-canvas.js?v=20261226" defer></script>
 <script src="js/classic-cards-canvas.js?v=20261224a" defer></script>
 <script src="js/back-nav.js"></script>
