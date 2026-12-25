@@ -18,23 +18,21 @@ function subjectColor(slug) {
 }
 
 // ── Chunk loader — chỉ tải dữ liệu khi học sinh chọn khối lớp ──
-const TOPIC_CHUNK_GRADES = new Set(['l10', 'l12']); // grades có file chunk riêng
 let _loadedGrade = null;
+let topicRequest = null;
 
-async function ensureTopicLoaded(grade) {
-  if (_loadedGrade === grade) return; // đã có sẵn, không cần tải lại
-  _loadedGrade = grade;
-  const url = TOPIC_CHUNK_GRADES.has(grade)
-    ? `data/chunks/topic-${grade}.json`
-    : 'data/topic-index.json'; // fallback tổng nếu grade chưa có chunk
-  const res = await fetch(url);
-  topicIndex = await res.json();
+async function ensureTopicLoaded(grade, subject, request) {
+  const scope = `${grade}:${subject}`;
+  if (_loadedGrade === scope) return;
+  const rows = await StudyData.topics(grade, subject, request.signal);
+  if (request.signal.aborted) return;
+  topicIndex = rows;
+  _loadedGrade = scope;
 }
 
 async function init() {
   // Chỉ tải taxonomy lúc đầu — nhỏ, nhanh
-  const taxRes = await fetch('data/taxonomy.json');
-  taxonomy = await taxRes.json();
+  taxonomy = await StudyData.taxonomy();
 
   fillSelect('f-grade', taxonomy.grades);
   fillSelect('f-subject', taxonomy.subjects);
@@ -43,8 +41,12 @@ async function init() {
   qs('f-subject').addEventListener('change', onGradeSubjectChange);
   qs('f-chuong').addEventListener('change', onChuongChange);
   qs('start-btn').addEventListener('click', startPractice);
+  qs('f-rotation')?.addEventListener('change', updateAvailableCount);
 
-  renderEmptyHint();
+  const params = new URLSearchParams(location.search);
+  if (params.has('grade')) qs('f-grade').value = params.get('grade');
+  if (params.has('subject')) qs('f-subject').value = params.get('subject');
+  await onGradeSubjectChange();
 }
 
 function fillSelect(id, dict) {
@@ -69,6 +71,8 @@ function currentMatches() {
 }
 
 async function onGradeSubjectChange() {
+  topicRequest?.abort();
+  topicRequest = null;
   selectedChuong = null;
   selectedDang.clear();
   qs('setup-panel').style.display = 'none';
@@ -77,6 +81,7 @@ async function onGradeSubjectChange() {
   const grade = qs('f-grade').value;
   const subject = qs('f-subject').value;
   const chuongSel = qs('f-chuong');
+  chuongSel.disabled = true;
   chuongSel.innerHTML = `<option value="">-- Chương / chủ đề --</option>`;
 
   if (!grade || !subject) {
@@ -87,7 +92,18 @@ async function onGradeSubjectChange() {
 
   // Lazy-load chunk cho grade vừa chọn
   qs('topic-list').innerHTML = `<div class="skeleton-card"></div><div class="skeleton-card"></div>`;
-  await ensureTopicLoaded(grade);
+  const request = new AbortController();
+  topicRequest = request;
+  try {
+    await ensureTopicLoaded(grade, subject, request);
+    if (request.signal.aborted) return;
+  } catch {
+    if (request.signal.aborted) return;
+    qs('topic-list').innerHTML = '<div class="empty-state">Không tải được danh mục ôn tập. <button type="button" class="btn secondary" id="retry-topics">Thử lại</button></div>';
+    qs('retry-topics').addEventListener('click', onGradeSubjectChange);
+    qs('result-count').textContent = '';
+    return;
+  }
 
   const matches = currentMatches();
   if (matches.length === 0) {
@@ -98,7 +114,7 @@ async function onGradeSubjectChange() {
   }
 
   // Đếm số câu theo từng chương
-  const byChuong = {};
+  const byChuong = Object.create(null);
   matches.forEach(t => { byChuong[t.chuong] = (byChuong[t.chuong] || 0) + 1; });
 
   Object.keys(byChuong).forEach(c => {
@@ -120,7 +136,8 @@ function renderChuongCards(byChuong, subject) {
     const card = document.createElement('div');
     card.className = 'topic-card';
     card.style.setProperty('--subject-color', color);
-    card.innerHTML = `<span class="t-name">${chuong}</span><span class="t-count">${count} câu</span>`;
+    card.innerHTML = `<span class="t-name"></span><span class="t-count">${count} câu</span>`;
+    card.querySelector(".t-name").textContent = chuong;
     card.addEventListener('click', () => {
       qs('f-chuong').value = chuong;
       onChuongChange();
@@ -133,6 +150,11 @@ function renderChuongCards(byChuong, subject) {
 function onChuongChange() {
   selectedChuong = qs('f-chuong').value || null;
   selectedDang.clear();
+  const simulation = qs("topic-simulation");
+  if (simulation) {
+    const isGas = qs("f-subject").value === "li" && ["Khí lí tưởng", "II Khí lí tưởng"].includes(selectedChuong);
+    simulation.hidden = !isGas;
+  }
 
   [...qs('topic-list').children].forEach(card => {
     const nameEl = card.querySelector('.t-name');
@@ -146,7 +168,7 @@ function onChuongChange() {
   }
 
   const matches = currentMatches().filter(t => t.chuong === selectedChuong);
-  const byDang = {};
+  const byDang = Object.create(null);
   matches.forEach(t => {
     const key = t.dang || '(Chưa phân loại dạng)';
     byDang[key] = (byDang[key] || 0) + 1;
@@ -158,7 +180,8 @@ function onChuongChange() {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'dang-chip';
-    chip.innerHTML = `${dang}<span class="n">${count}</span>`;
+    chip.innerHTML = `<span class="n">${count}</span>`;
+    chip.prepend(dang);
     chip.addEventListener('click', () => {
       if (selectedDang.has(dang)) selectedDang.delete(dang);
       else selectedDang.add(dang);
@@ -174,8 +197,14 @@ function onChuongChange() {
 
 function matchedQuestions() {
   const matches = currentMatches().filter(t => t.chuong === selectedChuong);
-  if (selectedDang.size === 0) return matches;
-  return matches.filter(t => selectedDang.has(t.dang || '(Chưa phân loại dạng)'));
+  const selected = selectedDang.size ? matches.filter(t => selectedDang.has(t.dang || '(Chưa phân loại dạng)')) : matches;
+  const mode = qs('f-rotation')?.value;
+  if (mode !== 'wrong' && mode !== 'unseen') return selected;
+  const progress = StudyLearning.read().progress || {};
+  return selected.filter(q => {
+    const state = progress[`${q.examId}:${q.questionId}`];
+    return mode === 'wrong' ? state?.lastIncorrect : !state;
+  });
 }
 
 function updateAvailableCount() {
@@ -196,6 +225,23 @@ function shuffle(arr) {
 
 async function startPractice() {
   const pool = shuffle(matchedQuestions());
+  const grade = qs('f-grade').value;
+  const subject = qs('f-subject').value;
+  const chapter = selectedChuong;
+  if (qs('f-rotation')?.value === 'weak') {
+    const progress = StudyLearning.read().progress || {};
+    const totals = new Map();
+    for (const q of pool) {
+      const attempt = progress[`${q.examId}:${q.questionId}`];
+      if (!attempt?.tries) continue;
+      const score = totals.get(q.dang) || { incorrect: 0, tries: 0 };
+      score.incorrect += attempt.incorrect;
+      score.tries += attempt.tries;
+      totals.set(q.dang, score);
+    }
+    const rate = q => totals.has(q.dang) ? totals.get(q.dang).incorrect / totals.get(q.dang).tries : 0;
+    pool.sort((a, b) => rate(b) - rate(a));
+  }
   const wantCount = Math.max(1, Number(qs('f-count').value) || 20);
   const picked = pool.slice(0, wantCount);
 
@@ -214,19 +260,26 @@ async function startPractice() {
       (fileGroups[p.examFile] = fileGroups[p.examFile] || []).push(p.questionId);
     });
 
-    const fileContents = await Promise.all(
-      Object.keys(fileGroups).map(f => fetch(f).then(r => r.json()))
-    );
     const byFile = {};
-    Object.keys(fileGroups).forEach((f, i) => (byFile[f] = fileContents[i]));
+    const files = Object.keys(fileGroups);
+    for (let i = 0; i < files.length; i += 4) {
+      await Promise.all(files.slice(i, i + 4).map(async file => {
+        byFile[file] = await StudyData.json(`/${file}`);
+      }));
+    }
 
+    if (grade !== qs('f-grade').value || subject !== qs('f-subject').value || chapter !== selectedChuong) {
+      qs('start-btn').disabled = false;
+      qs('start-btn').textContent = 'Bắt đầu ôn tập';
+      return;
+    }
     const questions = [];
     const passages = {};
     picked.forEach(p => {
       const examData = byFile[p.examFile];
       const q = examData.questions.find(x => x.id === p.questionId);
       if (!q) return;
-      const newQ = { ...q, id: questions.length + 1 };
+      const newQ = { ...q, id: questions.length + 1, originExamId: p.examId, originQuestionId: q.id };
       if (q.passageId && examData.passages && examData.passages[q.passageId]) {
         const newPid = `${p.examId}-${q.passageId}`;
         passages[newPid] = examData.passages[q.passageId];

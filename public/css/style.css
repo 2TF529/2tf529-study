@@ -1680,3 +1680,11 @@ table.code-compare pre{margin:0;font-family:var(--font-mono);white-space:pre-wra
 [data-theme="light"] .member-links a,[data-theme="light"] .member-logout{color:#667085}
 [data-theme="light"] .member-links a:hover,[data-theme="light"] .member-links a.active{background:#eaf1ff;color:#2559c2}
 @media(max-width:850px){.member-sidebar{inset:auto 0 0 0;width:auto;height:64px;padding:6px 8px;flex-direction:row;align-items:center;border:0;border-top:1px solid rgba(255,255,255,.1)}.member-brand,.member-identity,.member-logout{display:none}.member-links{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.member-links a{display:grid;place-items:center;gap:1px;padding:5px 2px;font-size:10px}.member-links a span{font-size:17px}.member-links a b{font-size:9px}html.member-mode body{padding-left:0;padding-bottom:68px}}
+
+.study-tools{position:relative}
+.study-tools summary{cursor:pointer;padding:.45rem .65rem;white-space:nowrap}
+.study-tools-panel{display:grid;gap:.4rem;position:absolute;z-index:1200;right:0;top:100%;min-width:10rem;padding:.5rem;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:.5rem}
+html:has(#study-tools) :is(.calc-floating-btn,.wb-floating-btn,.pt-floating-btn){display:none}
+#exam-library-actions[hidden]{display:none}
+#exam-library-actions{flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
+#study-library li{margin:.35rem 0}

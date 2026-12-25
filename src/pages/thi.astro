@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const v = '20260919-30';
+const v = '20261225-1';
 ---
 
 <BaseLayout
   title="Làm bài thi — 2TF529"
   description="Phòng thi trực tuyến. Làm bài thi thật với đồng hồ đếm ngược, đánh dấu câu hỏi, xem kết quả ngay."
   noindex={true}
-  pageScripts={[`/js/exam.js?v=${v}`]}
+  pageScripts={[`/js/study-data.js?v=${v}`, `/js/study-learning.js?v=${v}`, `/js/exam.js?v=${v}`]}
   activeNav={undefined}
 >
   <slot slot="header-title"><h1 id="exam-title-header">Giao diện làm bài thi</h1></slot>
@@ -61,6 +61,11 @@ const v = '20260919-30';
 
   <div id="exam-body" class="exam-body" style="display:none;">
     <div class="question-panel">
+      <div class="nav-row" id="exam-library-actions" hidden>
+        <button class="btn secondary" id="favorite-exam" type="button">Yêu thích</button>
+        <button class="btn secondary" id="pin-exam" type="button">Lưu ngoại tuyến</button>
+        <span id="exam-library-status" role="status"></span>
+      </div>
       <div id="passage-slot"></div>
       <div class="question-head">
         <div class="qnum" id="question-number"></div>
