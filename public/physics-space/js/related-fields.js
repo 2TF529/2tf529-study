@@ -5685,27 +5685,6 @@
       );
     });
 
-    document.getElementById('rfOpenChem')?.addEventListener('click', () => {
-      const chemModal = document.getElementById('chemModal');
-      const tabs = chemModal ? Array.from(chemModal.querySelectorAll('[data-ch-tab]')) : [];
-      if (tabs.length <= 1) {
-        window.__openChemHub__?.();
-        return;
-      }
-      const colors = ['#0d9488', '#2563eb', '#7c3aed', '#d97706', '#e11d48'];
-      const options = tabs.map((tBtn, idx) => ({
-        label: (tBtn.textContent || '').trim(),
-        desc: 'Mở trực tiếp mục này trong Hóa học',
-        color: colors[idx % colors.length],
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>',
-        onSelect: () => {
-          window.__openChemHub__?.();
-          tBtn.click();
-        }
-      }));
-      openFeaturePicker('Hóa học', 'Bạn muốn mở tính năng nào?', options);
-    });
-
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const picker = document.getElementById('rfFeaturePicker');

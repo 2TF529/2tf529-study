@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const v = '20260825-1';
+const v = '20260825-2';
 ---
 
 <BaseLayout
@@ -96,4 +96,11 @@ const v = '20260825-1';
   </div>
 
   <p class="footer-note">Web đang trong quá trình hoàn thiện, nếu bạn thấy đề sai, thiếu đáp án hoặc có ý tưởng cải thiện, đừng ngại nhắn Ad qua Telegram/Discord — Cảm ơn mọi người đã ủng hộ nhóm! 🙏</p>
+  <script is:inline>
+    if (location.hash === '#bang-tuan-hoan') {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelector('#study-tools [data-tool="periodic-table"]')?.click();
+      }, { once: true });
+    }
+  </script>
 </BaseLayout>
