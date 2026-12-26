@@ -248,6 +248,11 @@ const SIM_LATEX = {
     __t('s.8d42e9e6'),
     'pV = \\text{const}, \\qquad \\frac{V}{T} = \\text{const}, \\qquad \\frac{p}{T} = \\text{const}'
   ],
+  piston_eq: [
+    __t('s.ps_peq_ltx_vert'),
+    __t('s.ps_peq_ltx_horiz'),
+    __t('s.ps_peq_ltx_work')
+  ],
   bfield: [
     __t('s.a70f5a04'),
     __t('s.ca28fe4f')

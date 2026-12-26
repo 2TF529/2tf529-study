@@ -1,0 +1,430 @@
+{
+  "grade": "10",
+  "textbook": "KNTT-2018",
+  "title": "Vật lí 10 — Kết nối tri thức với cuộc sống",
+  "chapters": [
+    {
+      "id": "10-c1",
+      "number": 1,
+      "title": "Chương I. Mở đầu",
+      "lessons": [
+        {
+          "id": "10-01",
+          "number": 1,
+          "title": "Làm quen với Vật lí",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["distance_disp", "graphs"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-01.json",
+          "formulas": []
+        },
+        {
+          "id": "10-02",
+          "number": 2,
+          "title": "Các quy tắc an toàn trong phòng thực hành Vật lí",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": [],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-02.json",
+          "formulas": []
+        },
+        {
+          "id": "10-03",
+          "number": 3,
+          "title": "Thực hành tính sai số trong phép đo. Ghi kết quả đo",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["freefall_tube"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-03.json",
+          "formulas": ["\\bar{A} = \\frac{A_1 + A_2 + \\dots + A_n}{n}", "A = \\bar{A} \\pm \\Delta A", "\\delta A = \\frac{\\Delta A}{\\bar{A}}\\cdot 100\\%"]
+        }
+      ]
+    },
+    {
+      "id": "10-c2",
+      "number": 2,
+      "title": "Chương II. Động học",
+      "lessons": [
+        {
+          "id": "10-04",
+          "number": 4,
+          "title": "Độ dịch chuyển và quãng đường đi được",
+          "tier": "visual",
+          "simId": "distance_disp",
+          "relatedSimIds": ["graphs"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-04.json",
+          "formulas": ["\\vec{d} = \\vec{r}_2 - \\vec{r}_1"]
+        },
+        {
+          "id": "10-05",
+          "number": 5,
+          "title": "Tốc độ và vận tốc",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["distance_disp", "graphs"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-05.json",
+          "formulas": ["v_{\\text{tb}} = \\frac{s}{t}", "\\vec{v} = \\frac{\\vec{d}}{t}"]
+        },
+        {
+          "id": "10-06",
+          "number": 6,
+          "title": "Thực hành: Đo tốc độ của vật chuyển động",
+          "tier": "core",
+          "simId": "graphs",
+          "relatedSimIds": ["distance_disp"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-06.json",
+          "formulas": ["v = \\frac{d}{\\Delta t}"]
+        },
+        {
+          "id": "10-07",
+          "number": 7,
+          "title": "Đồ thị độ dịch chuyển – thời gian",
+          "tier": "visual",
+          "simId": "graphs",
+          "relatedSimIds": ["distance_disp"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-07.json",
+          "formulas": ["v = \\frac{\\Delta d}{\\Delta t}"]
+        },
+        {
+          "id": "10-08",
+          "number": 8,
+          "title": "Chuyển động biến đổi. Gia tốc",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["graphs"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-08.json",
+          "formulas": ["\\vec{a} = \\frac{\\Delta\\vec{v}}{\\Delta t}"]
+        },
+        {
+          "id": "10-09",
+          "number": 9,
+          "title": "Chuyển động thẳng biến đổi đều",
+          "tier": "visual",
+          "simId": "graphs",
+          "relatedSimIds": ["freefall_tube"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-09.json",
+          "formulas": ["v = v_0 + at", "d = v_0 t + \\frac{1}{2}at^2", "v^2 - v_0^2 = 2ad"]
+        },
+        {
+          "id": "10-10",
+          "number": 10,
+          "title": "Sự rơi tự do",
+          "tier": "core",
+          "simId": "freefall_tube",
+          "relatedSimIds": ["drag"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-10.json",
+          "formulas": ["v = gt", "h = \\frac{1}{2}gt^2"]
+        },
+        {
+          "id": "10-11",
+          "number": 11,
+          "title": "Thực hành: Đo gia tốc rơi tự do",
+          "tier": "core",
+          "simId": "freefall_tube",
+          "relatedSimIds": ["graphs"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-11.json",
+          "formulas": ["g = \\frac{2s}{t^2}"]
+        },
+        {
+          "id": "10-12",
+          "number": 12,
+          "title": "Chuyển động ném",
+          "tier": "core",
+          "simId": "projectile",
+          "relatedSimIds": ["freefall_tube", "drag"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-12.json",
+          "formulas": ["L = v_0\\sqrt{\\frac{2H}{g}}", "R = \\frac{v_0^2\\sin 2\\alpha}{g}"]
+        }
+      ]
+    },
+    {
+      "id": "10-c3",
+      "number": 3,
+      "title": "Chương III. Động lực học",
+      "lessons": [
+        {
+          "id": "10-13",
+          "number": 13,
+          "title": "Tổng hợp và phân tích lực. Cân bằng lực",
+          "tier": "visual",
+          "simId": "force_comp",
+          "relatedSimIds": ["pull_angle"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-13.json",
+          "formulas": ["\\vec{F} = \\vec{F}_1 + \\vec{F}_2", "F^2 = F_1^2 + F_2^2 + 2F_1 F_2\\cos\\alpha"]
+        },
+        {
+          "id": "10-14",
+          "number": 14,
+          "title": "Định luật 1 Newton",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["newton1", "force_comp"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-14.json",
+          "formulas": ["\\sum \\vec{F} = \\vec{0} \\Rightarrow \\vec{a} = \\vec{0}"]
+        },
+        {
+          "id": "10-15",
+          "number": 15,
+          "title": "Định luật 2 Newton",
+          "tier": "core",
+          "simId": "atwood",
+          "relatedSimIds": ["incline", "two_body_incline"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-15.json",
+          "formulas": ["\\vec{a} = \\frac{\\vec{F}}{m}", "\\vec{F} = m\\vec{a}"]
+        },
+        {
+          "id": "10-16",
+          "number": 16,
+          "title": "Định luật 3 Newton",
+          "tier": "visual",
+          "simId": "collision",
+          "relatedSimIds": ["atwood"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-16.json",
+          "formulas": ["\\vec{F}_{AB} = -\\vec{F}_{BA}"]
+        },
+        {
+          "id": "10-17",
+          "number": 17,
+          "title": "Trọng lực và lực căng",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["atwood", "incline"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-17.json",
+          "formulas": ["\\vec{P} = m\\vec{g}"]
+        },
+        {
+          "id": "10-18",
+          "number": 18,
+          "title": "Lực ma sát",
+          "tier": "core",
+          "simId": "incline",
+          "relatedSimIds": ["pull_angle"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-18.json",
+          "formulas": ["F_{\\text{ms}} = \\mu N"]
+        },
+        {
+          "id": "10-19",
+          "number": 19,
+          "title": "Lực cản và lực nâng",
+          "tier": "visual",
+          "simId": "drag",
+          "relatedSimIds": ["archimedes", "freefall_tube"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-19.json",
+          "formulas": ["F_A = \\rho g V"]
+        },
+        {
+          "id": "10-20",
+          "number": 20,
+          "title": "Một số ví dụ về cách giải các bài toán thuộc phần động lực học",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["incline", "atwood", "two_body_incline"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-20.json",
+          "formulas": ["\\sum \\vec{F} = m\\vec{a}"]
+        },
+        {
+          "id": "10-21",
+          "number": 21,
+          "title": "Moment lực. Cân bằng của vật rắn",
+          "tier": "core",
+          "simId": "lever",
+          "relatedSimIds": ["force_comp"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-21.json",
+          "formulas": ["M = Fd", "\\sum M_{\\text{thuận}} = \\sum M_{\\text{ngược}}"]
+        },
+        {
+          "id": "10-22",
+          "number": 22,
+          "title": "Thực hành: Tổng hợp lực",
+          "tier": "core",
+          "simId": "force_comp",
+          "relatedSimIds": ["lever"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-22.json",
+          "formulas": ["\\vec{F} = \\vec{F}_1 + \\vec{F}_2"]
+        }
+      ]
+    },
+    {
+      "id": "10-c4",
+      "number": 4,
+      "title": "Chương IV. Năng lượng, công, công suất",
+      "lessons": [
+        {
+          "id": "10-23",
+          "number": 23,
+          "title": "Năng lượng. Công cơ học",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["energy", "pull_angle"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-23.json",
+          "formulas": ["A = Fs\\cos\\alpha"]
+        },
+        {
+          "id": "10-24",
+          "number": 24,
+          "title": "Công suất",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["power_winch", "energy"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-24.json",
+          "formulas": ["\\mathcal{P} = \\frac{A}{t} = Fv"]
+        },
+        {
+          "id": "10-25",
+          "number": 25,
+          "title": "Động năng, thế năng",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["energy"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-25.json",
+          "formulas": ["W_đ = \\frac{1}{2}mv^2", "W_t = mgh"]
+        },
+        {
+          "id": "10-26",
+          "number": 26,
+          "title": "Cơ năng và định luật bảo toàn cơ năng",
+          "tier": "core",
+          "simId": "energy",
+          "relatedSimIds": ["projectile"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-26.json",
+          "formulas": ["W = W_đ + W_t = \\text{const}"]
+        },
+        {
+          "id": "10-27",
+          "number": 27,
+          "title": "Hiệu suất",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["energy_cycle", "energy"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-27.json",
+          "formulas": ["H = \\frac{W_{\\text{có ích}}}{W_{\\text{toàn phần}}}\\cdot 100\\%"]
+        }
+      ]
+    },
+    {
+      "id": "10-c5",
+      "number": 5,
+      "title": "Chương V. Động lượng",
+      "lessons": [
+        {
+          "id": "10-28",
+          "number": 28,
+          "title": "Động lượng",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["impulse", "collision"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-28.json",
+          "formulas": ["\\vec{p} = m\\vec{v}", "\\vec{F}\\Delta t = \\Delta\\vec{p}"]
+        },
+        {
+          "id": "10-29",
+          "number": 29,
+          "title": "Định luật bảo toàn động lượng",
+          "tier": "core",
+          "simId": "collision",
+          "relatedSimIds": ["impulse", "collision_2d"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-29.json",
+          "formulas": ["m_1\\vec{v}_1 + m_2\\vec{v}_2 = m_1\\vec{v}_1' + m_2\\vec{v}_2'"]
+        },
+        {
+          "id": "10-30",
+          "number": 30,
+          "title": "Thực hành: Xác định động lượng của vật trước và sau va chạm",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["collision", "impulse"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-30.json",
+          "formulas": ["\\vec{p}_{\\text{trước}} = \\vec{p}_{\\text{sau}}"]
+        }
+      ]
+    },
+    {
+      "id": "10-c6",
+      "number": 6,
+      "title": "Chương VI. Chuyển động tròn đều",
+      "lessons": [
+        {
+          "id": "10-31",
+          "number": 31,
+          "title": "Động học của chuyển động tròn đều",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["circular"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-31.json",
+          "formulas": ["\\omega = \\frac{\\Delta\\theta}{\\Delta t} = \\frac{2\\pi}{T}", "v = \\omega r"]
+        },
+        {
+          "id": "10-32",
+          "number": 32,
+          "title": "Lực hướng tâm và gia tốc hướng tâm",
+          "tier": "visual",
+          "simId": "circular",
+          "relatedSimIds": ["banked_turn"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-32.json",
+          "formulas": ["a_{\\text{ht}} = \\frac{v^2}{r} = \\omega^2 r", "F_{\\text{ht}} = m\\frac{v^2}{r}"]
+        }
+      ]
+    },
+    {
+      "id": "10-c7",
+      "number": 7,
+      "title": "Chương VII. Biến dạng của vật rắn. Áp suất chất lỏng",
+      "lessons": [
+        {
+          "id": "10-33",
+          "number": 33,
+          "title": "Biến dạng của vật rắn",
+          "tier": "core",
+          "simId": "hooke",
+          "relatedSimIds": ["elastic_stress"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-33.json",
+          "formulas": ["F_{\\text{đh}} = k|\\Delta\\ell|"]
+        },
+        {
+          "id": "10-34",
+          "number": 34,
+          "title": "Khối lượng riêng. Áp suất chất lỏng",
+          "tier": "visual",
+          "simId": "pressure",
+          "relatedSimIds": ["archimedes", "hydraulic_car"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g10/bai-34.json",
+          "formulas": ["\\rho = \\frac{m}{V}", "p = p_0 + \\rho g h"]
+        }
+      ]
+    }
+  ]
+}

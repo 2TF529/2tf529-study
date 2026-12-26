@@ -242,11 +242,19 @@
   });
 
   document.getElementById('sbNavStudy')?.addEventListener('click', () => {
+    closeStudyIfOpen();
     closeStoriesIfOpen();
+    document.body.classList.remove('sb-catalog-mode');
     toggleDrawer(false);
     closeMobileSidebar();
     setActiveNav('study');
-    if (typeof window.__openStudyMaterials__ === 'function') window.__openStudyMaterials__();
+    if (!isOnIntro()) {
+      document.getElementById('homeTopBtn')?.click();
+    }
+    setTimeout(() => {
+      const target = document.getElementById('quickAccessSec');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   });
 
   document.getElementById('sbNavStories')?.addEventListener('click', () => {

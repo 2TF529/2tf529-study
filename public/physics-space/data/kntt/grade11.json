@@ -1,0 +1,321 @@
+{
+  "grade": "11",
+  "textbook": "KNTT-2018",
+  "title": "Vật lí 11 — Kết nối tri thức với cuộc sống",
+  "chapters": [
+    {
+      "id": "11-c1",
+      "number": 1,
+      "title": "Chương I. Dao động",
+      "lessons": [
+        {
+          "id": "11-01",
+          "number": 1,
+          "title": "Dao động điều hoà",
+          "tier": "visual",
+          "simId": "shm",
+          "relatedSimIds": ["pendulum_grav"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-01.json",
+          "formulas": ["x = A\\cos(\\omega t + \\varphi)", "T = \\frac{2\\pi}{\\omega} = \\frac{1}{f}"]
+        },
+        {
+          "id": "11-02",
+          "number": 2,
+          "title": "Mô tả dao động điều hoà",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["shm", "phase_diff"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-02.json",
+          "formulas": ["\\omega = \\frac{2\\pi}{T} = 2\\pi f", "\\Delta\\varphi = \\varphi_2 - \\varphi_1"]
+        },
+        {
+          "id": "11-03",
+          "number": 3,
+          "title": "Vận tốc, gia tốc trong dao động điều hoà",
+          "tier": "visual",
+          "simId": "phase_diff",
+          "relatedSimIds": ["shm"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-03.json",
+          "formulas": ["v = -\\omega A\\sin(\\omega t + \\varphi)", "a = -\\omega^2 x"]
+        },
+        {
+          "id": "11-04",
+          "number": 4,
+          "title": "Bài tập về dao động điều hoà",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["shm", "phase_diff"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-04.json",
+          "formulas": ["A^2 = x^2 + \\frac{v^2}{\\omega^2}"]
+        },
+        {
+          "id": "11-05",
+          "number": 5,
+          "title": "Động năng. Thế năng. Sự chuyển hoá năng lượng trong dao động điều hoà",
+          "tier": "visual",
+          "simId": "shm_energy",
+          "relatedSimIds": ["shm", "pendulum_grav"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-05.json",
+          "formulas": ["W_đ = \\frac{1}{2}mv^2", "W_t = \\frac{1}{2}kx^2", "W = \\frac{1}{2}kA^2"]
+        },
+        {
+          "id": "11-06",
+          "number": 6,
+          "title": "Dao động tắt dần. Dao động cưỡng bức. Hiện tượng cộng hưởng",
+          "tier": "core",
+          "simId": "resonance",
+          "relatedSimIds": ["shm_energy"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-06.json",
+          "formulas": ["f_{\\text{cb}} = f_0"]
+        },
+        {
+          "id": "11-07",
+          "number": 7,
+          "title": "Bài tập về sự chuyển hoá năng lượng trong dao động điều hoà",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["shm_energy", "resonance"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-07.json",
+          "formulas": ["W = W_đ + W_t = \\frac{1}{2}m\\omega^2 A^2"]
+        }
+      ]
+    },
+    {
+      "id": "11-c2",
+      "number": 2,
+      "title": "Chương II. Sóng",
+      "lessons": [
+        {
+          "id": "11-08",
+          "number": 8,
+          "title": "Mô tả sóng",
+          "tier": "visual",
+          "simId": "wave_type",
+          "relatedSimIds": ["wave_phase"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-08.json",
+          "formulas": ["\\lambda = vT = \\frac{v}{f}"]
+        },
+        {
+          "id": "11-09",
+          "number": 9,
+          "title": "Sóng ngang. Sóng dọc. Sự truyền năng lượng của sóng cơ",
+          "tier": "visual",
+          "simId": "wave_type",
+          "relatedSimIds": ["wave_phase"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-09.json",
+          "formulas": ["I = \\frac{\\mathcal{P}}{4\\pi r^2}"]
+        },
+        {
+          "id": "11-10",
+          "number": 10,
+          "title": "Thực hành: Đo tần số của sóng âm",
+          "tier": "core",
+          "simId": "wave_phase",
+          "relatedSimIds": ["wave_type"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-10.json",
+          "formulas": ["f = \\frac{1}{T}"]
+        },
+        {
+          "id": "11-11",
+          "number": 11,
+          "title": "Sóng điện từ",
+          "tier": "visual",
+          "simId": "em_wave",
+          "relatedSimIds": ["wave_type"],
+          "has3dPlanned": true,
+          "theoryFile": "data/theory/g11/bai-11.json",
+          "formulas": ["\\lambda = cT = \\frac{c}{f}", "c \\approx 3\\times 10^8\\,\\text{m/s}"]
+        },
+        {
+          "id": "11-12",
+          "number": 12,
+          "title": "Giao thoa sóng",
+          "tier": "core",
+          "simId": "interference",
+          "relatedSimIds": ["standing"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-12.json",
+          "formulas": ["d_2 - d_1 = k\\lambda", "i = \\frac{\\lambda D}{a}"]
+        },
+        {
+          "id": "11-13",
+          "number": 13,
+          "title": "Sóng dừng",
+          "tier": "core",
+          "simId": "standing",
+          "relatedSimIds": ["interference"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-13.json",
+          "formulas": ["\\ell = k\\frac{\\lambda}{2}", "\\ell = (2k+1)\\frac{\\lambda}{4}"]
+        },
+        {
+          "id": "11-14",
+          "number": 14,
+          "title": "Bài tập về sóng",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["interference", "standing", "wave_type"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-14.json",
+          "formulas": ["v = \\lambda f", "i = \\frac{\\lambda D}{a}"]
+        },
+        {
+          "id": "11-15",
+          "number": 15,
+          "title": "Thực hành: Đo tốc độ truyền âm",
+          "tier": "core",
+          "simId": "standing",
+          "relatedSimIds": ["wave_phase"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-15.json",
+          "formulas": ["v = \\lambda f = 2\\,\\Delta\\ell\\,f"]
+        }
+      ]
+    },
+    {
+      "id": "11-c3",
+      "number": 3,
+      "title": "Chương III. Điện trường",
+      "lessons": [
+        {
+          "id": "11-16",
+          "number": 16,
+          "title": "Lực tương tác giữa hai điện tích",
+          "tier": "visual",
+          "simId": "coulomb",
+          "relatedSimIds": ["efield"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-16.json",
+          "formulas": ["F = k\\frac{|q_1 q_2|}{\\varepsilon r^2}"]
+        },
+        {
+          "id": "11-17",
+          "number": 17,
+          "title": "Khái niệm điện trường",
+          "tier": "visual",
+          "simId": "efield",
+          "relatedSimIds": ["coulomb", "charge_in_e"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-17.json",
+          "formulas": ["\\vec{E} = \\frac{\\vec{F}}{q}", "E = k\\frac{|Q|}{\\varepsilon r^2}"]
+        },
+        {
+          "id": "11-18",
+          "number": 18,
+          "title": "Điện trường đều",
+          "tier": "visual",
+          "simId": "charge_in_e",
+          "relatedSimIds": ["efield", "capacitor"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-18.json",
+          "formulas": ["E = \\frac{U}{d}"]
+        },
+        {
+          "id": "11-19",
+          "number": 19,
+          "title": "Thế năng điện",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["charge_in_e", "efield"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-19.json",
+          "formulas": ["A_{MN} = qEd", "W_M = qV_M"]
+        },
+        {
+          "id": "11-20",
+          "number": 20,
+          "title": "Điện thế",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["efield", "capacitor"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-20.json",
+          "formulas": ["V_M = \\frac{W_M}{q}", "U_{MN} = V_M - V_N = \\frac{A_{MN}}{q}"]
+        },
+        {
+          "id": "11-21",
+          "number": 21,
+          "title": "Tụ điện",
+          "tier": "visual",
+          "simId": "capacitor",
+          "relatedSimIds": ["charge_in_e"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-21.json",
+          "formulas": ["C = \\frac{Q}{U}", "W = \\frac{1}{2}CU^2 = \\frac{Q^2}{2C}"]
+        }
+      ]
+    },
+    {
+      "id": "11-c4",
+      "number": 4,
+      "title": "Chương IV. Dòng điện. Mạch điện",
+      "lessons": [
+        {
+          "id": "11-22",
+          "number": 22,
+          "title": "Cường độ dòng điện",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["ohm", "dc_circuit"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-22.json",
+          "formulas": ["I = \\frac{\\Delta q}{\\Delta t} = Snve"]
+        },
+        {
+          "id": "11-23",
+          "number": 23,
+          "title": "Điện trở. Định luật Ohm",
+          "tier": "core",
+          "simId": "ohm",
+          "relatedSimIds": ["vi_curve", "dc_circuit"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-23.json",
+          "formulas": ["I = \\frac{U}{R}", "R = \\rho\\frac{\\ell}{S}"]
+        },
+        {
+          "id": "11-24",
+          "number": 24,
+          "title": "Nguồn điện",
+          "tier": "visual",
+          "simId": "emf_internal",
+          "relatedSimIds": ["dc_circuit", "ohm"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-24.json",
+          "formulas": ["\\mathscr{E} = \\frac{A}{q}", "U = \\mathscr{E} - Ir", "I = \\frac{\\mathscr{E}}{R + r}"]
+        },
+        {
+          "id": "11-25",
+          "number": 25,
+          "title": "Năng lượng và công suất điện",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["ohm", "emf_internal"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-25.json",
+          "formulas": ["A = UIt", "\\mathcal{P} = UI = I^2 R = \\frac{U^2}{R}"]
+        },
+        {
+          "id": "11-26",
+          "number": 26,
+          "title": "Thực hành: Đo suất điện động và điện trở trong của pin điện hoá",
+          "tier": "core",
+          "simId": "emf_internal",
+          "relatedSimIds": ["ohm", "vi_curve"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g11/bai-26.json",
+          "formulas": ["U = \\mathscr{E} - Ir"]
+        }
+      ]
+    }
+  ]
+}

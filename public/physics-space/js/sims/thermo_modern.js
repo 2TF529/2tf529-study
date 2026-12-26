@@ -810,6 +810,968 @@ const SIMS_THERMO_MODERN = [
       }
     },
     {
+      id: 'piston_eq',
+      grade: '12',
+      topic: __t('s.ps_peq_topic'),
+      title: __t('s.ps_peq_title'),
+      hint: __t('s.ps_peq_hint'),
+      formulas: [
+        __t('s.ps_peq_f1'),
+        __t('s.ps_peq_f2'),
+        __t('s.ps_peq_f3'),
+        __t('s.ps_peq_f4')
+      ],
+      guide: __t('s.ps_peq_guide'),
+      create(api) {
+        const g = 9.8, R = 8.314;
+        const hMin = 0.14, hMax = 1.45;
+        let mode = 'vertical'; // 'vertical' | 'horizontal'
+        let mWeight = 12, mPiston = 2.0, S_cm2 = 40;
+        let p0 = 101.3, T = 300, n = 0.16, Fms = 0;
+        let hPos = 0.62, hRef = 0.62, vel = 0;
+        let wFric = 0; // accumulated friction energy dissipated (J)
+        let fActual = 0, stateTag = 'eq'; // 'eq' | 'static' | 'slide_out' | 'slide_in' | 'wall'
+        let dragging = false, hoverPiston = false;
+        let geom1 = { mode: 'vertical', x0: 0, y0: 0, cw: 140, ch: 200, posPx: 0, thick: 20 };
+
+        const particles = Array.from({ length: 56 }, () => ({
+          u: Math.random(), v: Math.random(),
+          du: (Math.random() - 0.5) * 2, dv: (Math.random() - 0.5) * 2
+        }));
+
+        function calcDerived(hVal) {
+          const S_m2 = S_cm2 * 1e-4;
+          const p0_Pa = p0 * 1e3;
+          const F0 = p0_Pa * S_m2;
+          const P_tot = mode === 'vertical' ? (mWeight + mPiston) * g : 0;
+          const pCenterKPa = p0 + P_tot / (S_m2 * 1000);
+          const dpFKPa = Fms / (S_m2 * 1000);
+          const pMinKPa = Math.max(10, pCenterKPa - dpFKPa);
+          const pMaxKPa = pCenterKPa + dpFKPa;
+          const V_m3 = S_m2 * Math.max(hMin, hVal);
+          const pGasPa = (n * R * T) / V_m3;
+          const pGasKPa = pGasPa / 1000;
+          const FGas = pGasPa * S_m2;
+          const FDrive = FGas - F0 - P_tot;
+          return { S_m2, p0_Pa, F0, P_tot, pCenterKPa, dpFKPa, pMinKPa, pMaxKPa, V_m3, pGasPa, pGasKPa, FGas, FDrive };
+        }
+
+        function syncRefToCurrent() {
+          hRef = hPos;
+          wFric = 0;
+        }
+
+        function snapToEquilibrium() {
+          const d = calcDerived(hPos);
+          const hEq = clamp((n * R * T) / (d.pCenterKPa * 1000 * d.S_m2), hMin, hMax);
+          hPos = hEq;
+          vel = 0;
+          fActual = 0;
+          stateTag = 'eq';
+        }
+
+        const selMode = api.addSelect({
+          label: __t('s.ps_peq_sel_mode'),
+          value: mode,
+          options: [
+            { value: 'vertical', label: __t('s.ps_peq_opt_vert') },
+            { value: 'horizontal', label: __t('s.ps_peq_opt_horiz') }
+          ],
+          onChange: v => {
+            mode = v;
+            if (v === 'horizontal' && Fms < 5) {
+              Fms = 45; sFms.set(45);
+            } else if (v === 'vertical') {
+              Fms = 0; sFms.set(0);
+            }
+            vel = 0;
+            wFric = 0;
+          }
+        });
+        const sWeight = api.addSlider({ label: __t('s.ps_peq_sl_m'), min: 0, max: 40, step: 0.5, value: mWeight, unit: 'kg', decimals: 1, onChange: v => { mWeight = v; } });
+        const sPiston = api.addSlider({ label: __t('s.ps_peq_sl_mp'), min: 0.5, max: 15, step: 0.5, value: mPiston, unit: 'kg', decimals: 1, onChange: v => { mPiston = v; } });
+        const sS = api.addSlider({ label: __t('s.ps_peq_sl_S'), min: 15, max: 100, step: 1, value: S_cm2, unit: 'cm²', decimals: 0, onChange: v => { S_cm2 = v; } });
+        const sP0 = api.addSlider({ label: __t('s.ps_peq_sl_p0'), min: 60, max: 150, step: 1, value: p0, unit: 'kPa', decimals: 1, onChange: v => { p0 = v; } });
+        const sT = api.addSlider({ label: __t('s.ps_peq_sl_T'), min: 180, max: 650, step: 5, value: T, unit: 'K', decimals: 0, onChange: v => { T = v; } });
+        const sN = api.addSlider({ label: __t('s.ps_peq_sl_n'), min: 0.05, max: 0.45, step: 0.01, value: n, unit: 'mol', decimals: 2, onChange: v => { n = v; } });
+        const sFms = api.addSlider({ label: __t('s.ps_peq_sl_fms'), min: 0, max: 220, step: 5, value: Fms, unit: 'N', decimals: 0, onChange: v => { Fms = v; } });
+
+        api.addButtons([
+          { label: __t('s.ps_peq_btn_heat'), onClick: () => { T = clamp(T + 40, 180, 650); sT.set(T); } },
+          { label: __t('s.ps_peq_btn_cool'), onClick: () => { T = clamp(T - 40, 180, 650); sT.set(T); } },
+          { label: __t('s.ps_peq_btn_eq'), onClick: () => { snapToEquilibrium(); } },
+          { label: __t('s.ps_peq_btn_sync'), onClick: () => { syncRefToCurrent(); } }
+        ]);
+
+        api.addReadout('p_gas', __t('s.ps_peq_ro_p1'));
+        api.addReadout('p_eq', __t('s.ps_peq_ro_peq'));
+        api.addReadout('vol', __t('s.ps_peq_ro_dh'));
+        api.addReadout('work', __t('s.ps_peq_ro_work'));
+
+        function hitPiston(x, y) {
+          if (geom1.mode === 'vertical') {
+            return x >= geom1.x0 - 16 && x <= geom1.x0 + geom1.cw + 16 && y >= geom1.posPx - 36 && y <= geom1.posPx + geom1.thick + 18;
+          }
+          return x >= geom1.posPx - 14 && x <= geom1.posPx + geom1.thick + 32 && y >= geom1.y0 - 14 && y <= geom1.y0 + geom1.ch + 14;
+        }
+
+        function setFromPointer(x, y) {
+          if (geom1.mode === 'vertical') {
+            const innerH = geom1.ch - geom1.thick - 10;
+            const frac = clamp((geom1.y0 + geom1.ch - 6 - y) / Math.max(20, innerH), 0, 1);
+            hPos = hMin + frac * (hMax - hMin);
+          } else {
+            const innerW = geom1.cw - geom1.thick - 10;
+            const frac = clamp((x - (geom1.x0 + 6)) / Math.max(20, innerW), 0, 1);
+            hPos = hMin + frac * (hMax - hMin);
+          }
+          // Synchronize BOTH pistons while dragging!
+          hRef = hPos;
+          vel = 0;
+          wFric = 0;
+        }
+
+        snapToEquilibrium();
+        syncRefToCurrent();
+
+        // Local crisp text helper (NO bogus vector arrows!)
+        function txt(ctx, str, x, y, color, opts = {}) {
+          const {
+            size = 11,
+            weight = '600',
+            align = 'left',
+            baseline = 'middle',
+            maxW = null
+          } = opts;
+          ctx.save();
+          ctx.font = `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
+          ctx.fillStyle = color;
+          ctx.textAlign = align;
+          ctx.textBaseline = baseline;
+          if (maxW != null) ctx.fillText(str, x, y, maxW);
+          else ctx.fillText(str, x, y);
+          ctx.restore();
+        }
+
+        function drawPill(ctx, str, cx, cy, fg, bg, border, size = 10.5, weight = '700') {
+          ctx.save();
+          ctx.font = `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
+          const tw = ctx.measureText(str).width;
+          const pw = tw + 12, ph = size + 8;
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 999);
+          ctx.fill();
+          if (border) {
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+          ctx.fillStyle = fg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(str, cx, cy + 0.5);
+          ctx.restore();
+        }
+
+        function drawDimLine(ctx, x1, y1, x2, y2, label, color, side = 'left') {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          if (Math.abs(x1 - x2) < 1) {
+            ctx.moveTo(x1 - 4, y1); ctx.lineTo(x1 + 4, y1);
+            ctx.moveTo(x2 - 4, y2); ctx.lineTo(x2 + 4, y2);
+            ctx.stroke();
+            const my = (y1 + y2) / 2;
+            txt(ctx, label, x1 + (side === 'left' ? -7 : 7), my, color, {
+              size: 10.5, weight: '700', align: side === 'left' ? 'right' : 'left'
+            });
+          } else {
+            ctx.moveTo(x1, y1 - 4); ctx.lineTo(x1, y1 + 4);
+            ctx.moveTo(x2, y2 - 4); ctx.lineTo(x2, y2 + 4);
+            ctx.stroke();
+            const mx = (x1 + x2) / 2;
+            txt(ctx, label, mx, y1 + (side === 'top' ? -10 : 11), color, {
+              size: 10.5, weight: '700', align: 'center'
+            });
+          }
+          ctx.restore();
+        }
+
+        return {
+          getDragHint() {
+            if (geom1.mode === 'vertical') {
+              return {
+                x: geom1.x0 + geom1.cw / 2,
+                y: geom1.posPx + geom1.thick / 2,
+                axis: 'vertical',
+                dx: 0,
+                dy: -40
+              };
+            }
+            return {
+              x: geom1.posPx + geom1.thick + 14,
+              y: geom1.y0 + geom1.ch / 2,
+              axis: 'horizontal',
+              dx: 42,
+              dy: 0
+            };
+          },
+          onPointerDown(x, y) {
+            if (hitPiston(x, y)) {
+              dragging = true;
+              setFromPointer(x, y);
+            }
+          },
+          onPointerMove(x, y) {
+            hoverPiston = hitPiston(x, y);
+            if (dragging) setFromPointer(x, y);
+          },
+          onPointerUp() {
+            if (dragging) {
+              // Lock reference frame at exact release position
+              hRef = hPos;
+              wFric = 0;
+            }
+            dragging = false;
+          },
+          reset() {
+            mode = 'vertical'; selMode.set('vertical');
+            mWeight = 12; sWeight.set(12);
+            mPiston = 2.0; sPiston.set(2.0);
+            S_cm2 = 40; sS.set(40);
+            p0 = 101.3; sP0.set(101.3);
+            T = 300; sT.set(300);
+            n = 0.16; sN.set(0.16);
+            Fms = 0; sFms.set(0);
+            dragging = false;
+            snapToEquilibrium();
+            syncRefToCurrent();
+          },
+          update(dt) {
+            const safeDt = Math.min(dt, 0.04);
+            const speedScale = 0.35 + 0.55 * Math.sqrt(T / 300);
+            for (const pt of particles) {
+              pt.u += pt.du * speedScale * safeDt;
+              pt.v += pt.dv * speedScale * safeDt;
+              if (pt.u < 0.02) { pt.u = 0.02; pt.du = Math.abs(pt.du); }
+              if (pt.u > 0.98) { pt.u = 0.98; pt.du = -Math.abs(pt.du); }
+              if (pt.v < 0.02) { pt.v = 0.02; pt.dv = Math.abs(pt.dv); }
+              if (pt.v > 0.98) { pt.v = 0.98; pt.dv = -Math.abs(pt.dv); }
+            }
+
+            const d = calcDerived(hPos);
+            if (dragging) {
+              if (Math.abs(d.FDrive) <= Fms) {
+                fActual = -d.FDrive;
+                stateTag = Fms > 0 && Math.abs(d.FDrive) > 0.5 ? 'static' : 'eq';
+              } else {
+                fActual = -Math.sign(d.FDrive) * Fms;
+                stateTag = d.FDrive > 0 ? 'slide_out' : 'slide_in';
+              }
+              return;
+            }
+
+            const effMass = Math.max(0.8, mode === 'vertical' ? mPiston + mWeight : mPiston) * 0.45;
+            const damping = 5.2;
+            const subSteps = 4;
+            const hDt = safeDt / subSteps;
+
+            for (let s = 0; s < subSteps; s++) {
+              const cur = calcDerived(hPos);
+              const FDrive = cur.FDrive;
+              if (Math.abs(vel) < 0.008 && Math.abs(FDrive) <= Fms + 0.05) {
+                vel = 0;
+                fActual = -FDrive;
+                stateTag = (Fms > 0 && Math.abs(FDrive) > 0.6) ? 'static' : 'eq';
+                break;
+              }
+              const fDir = Math.abs(vel) >= 0.008 ? Math.sign(vel) : Math.sign(FDrive);
+              const fFric = -fDir * Fms;
+              const FNet = FDrive + fFric - damping * vel;
+              vel += (FNet / effMass) * hDt;
+              vel = clamp(vel, -1.8, 1.8);
+              const prevH = hPos;
+              hPos += vel * hDt;
+              fActual = fFric;
+              stateTag = FDrive > 0 ? 'slide_out' : 'slide_in';
+
+              if (hPos <= hMin) {
+                hPos = hMin;
+                if (vel < 0) vel = 0;
+                if (FDrive < -Fms) stateTag = 'wall';
+              } else if (hPos >= hMax) {
+                hPos = hMax;
+                if (vel > 0) vel = 0;
+                if (FDrive > Fms) stateTag = 'wall';
+              }
+              const dhStep = Math.abs(hPos - prevH);
+              if (dhStep > 0 && Fms > 0) {
+                wFric += Math.abs(fFric) * dhStep;
+              }
+            }
+          },
+          draw(ctx, w, h) {
+            const col = C(), light = col.light;
+            const d1 = calcDerived(hPos);
+            const dR = calcDerived(hRef);
+            const pad = 14, gap = 12;
+            const topH = Math.round((h - pad * 2 - gap) * 0.64);
+            const botY = pad + topH + gap;
+            const botH = h - botY - pad;
+            const pW = Math.floor((w - pad * 2 - gap) / 2);
+            const x1Panel = pad;
+            const x2Panel = pad + pW + gap;
+
+            // Colors
+            const atmCol = light ? '#0284c7' : '#38bdf8';
+            const gasVecCol = light ? '#059669' : '#34d399';
+            const weightCol = '#ef4444';
+            const fricCol = '#f97316';
+            const wallStroke = light ? '#334155' : '#cbd5e1';
+            const pillBg = light ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.88)';
+            const gasBase = T >= 420 ? (light ? 'rgba(244,63,94,' : 'rgba(251,113,133,') :
+                            T <= 240 ? (light ? 'rgba(2,132,199,' : 'rgba(56,189,248,') :
+                                       (light ? 'rgba(245,158,11,' : 'rgba(251,191,36,');
+            const partCol = T >= 420 ? col.coral : (T <= 240 ? col.cyan : col.amber);
+
+            // Panel frames
+            const drawPanelFrame = (px, py, pw, ph, title, chipText, chipCol, highlightBorder = false) => {
+              ctx.save();
+              ctx.fillStyle = light ? 'rgba(255,255,255,0.86)' : 'rgba(15,23,42,0.62)';
+              ctx.strokeStyle = highlightBorder ? (light ? '#0ea5e9' : '#38bdf8') : (light ? 'rgba(148,163,184,0.42)' : 'rgba(148,163,184,0.22)');
+              ctx.lineWidth = highlightBorder ? 1.8 : 1.1;
+              ctx.beginPath();
+              ctx.roundRect(px, py, pw, ph, 14);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+
+              txt(ctx, title, px + 14, py + 18, col.dim, { size: 10.5, weight: '800', maxW: pw - 104 });
+              if (chipText) {
+                ctx.save();
+                ctx.font = '700 9.5px "Be Vietnam Pro", system-ui, sans-serif';
+                const cw = ctx.measureText(chipText).width + 14;
+                const cx = px + pw - cw - 12, cy = py + 9;
+                ctx.fillStyle = light ? 'rgba(241,245,249,0.95)' : 'rgba(30,41,59,0.9)';
+                ctx.strokeStyle = chipCol;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cw, 18, 999);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = chipCol;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(chipText, cx + cw / 2, cy + 9.5);
+                ctx.restore();
+              }
+            };
+
+            drawPanelFrame(
+              x1Panel, pad, pW, topH,
+              __t('s.ps_peq_hdr_1'),
+              dragging ? __t('s.ps_peq_chip_drag') : __t('s.ps_peq_chip_free'),
+              dragging ? atmCol : gasVecCol,
+              dragging
+            );
+            drawPanelFrame(
+              x2Panel, pad, pW, topH,
+              __t('s.ps_peq_hdr_2'),
+              dragging ? __t('s.ps_peq_chip_sync') : __t('s.ps_peq_chip_lock'),
+              dragging ? atmCol : '#f59e0b',
+              false
+            );
+
+            // Compute status badge text for Frame 1
+            const badgeText =
+              stateTag === 'static' ? __t('s.ps_peq_badge_static') :
+              stateTag === 'slide_out' ? (mode === 'vertical' ? __t('s.ps_peq_badge_out_v') : __t('s.ps_peq_badge_out_h')) :
+              stateTag === 'slide_in' ? (mode === 'vertical' ? __t('s.ps_peq_badge_in_v') : __t('s.ps_peq_badge_in_h')) :
+              stateTag === 'wall' ? __t('s.ps_peq_badge_wall') :
+              __t('s.ps_peq_badge_eq');
+            const badgeCol =
+              stateTag === 'static' ? fricCol :
+              stateTag === 'eq' ? '#10b981' :
+              stateTag === 'wall' ? '#ef4444' : atmCol;
+
+            // Draw a single cylinder assembly (isControl = true for Frame 1, false for Frame 2)
+            function drawCylinder(px, py, pw, ph, hVal, dVal, otherHVal, isControl) {
+              const cx = px + pw / 2;
+              const norm = (hVal - hMin) / (hMax - hMin);
+              const normOther = (otherHVal - hMin) / (hMax - hMin);
+              const gasAlpha = clamp(0.12 + (dVal.pGasKPa / 320) * 0.24, 0.12, 0.36);
+
+              if (mode === 'vertical') {
+                const cw = Math.min(144, Math.max(96, pw * 0.36));
+                const ch = Math.min(220, Math.max(138, ph * 0.56));
+                const x0 = cx - cw / 2;
+                const yBottom = py + ph - 52;
+                const y0 = yBottom - ch;
+                const thick = 20;
+                const innerH = ch - thick - 10;
+                const pistonBottomY = yBottom - 6 - (0.08 + norm * 0.92) * innerH;
+                const pistonTopY = pistonBottomY - thick;
+                const otherBottomY = yBottom - 6 - (0.08 + normOther * 0.92) * innerH;
+
+                if (isControl) geom1 = { mode: 'vertical', x0, y0, cw, ch, posPx: pistonTopY, thick };
+
+                // Machined stand base
+                ctx.save();
+                const baseGrad = ctx.createLinearGradient(0, yBottom, 0, yBottom + 10);
+                baseGrad.addColorStop(0, light ? '#94a3b8' : '#475569');
+                baseGrad.addColorStop(1, light ? '#64748b' : '#1e293b');
+                ctx.fillStyle = baseGrad;
+                ctx.beginPath();
+                ctx.roundRect(x0 - 20, yBottom, cw + 40, 10, 4);
+                ctx.fill();
+                ctx.restore();
+
+                // Glass cylinder subtle backdrop
+                ctx.save();
+                const glassGrad = ctx.createLinearGradient(x0, 0, x0 + cw, 0);
+                glassGrad.addColorStop(0, light ? 'rgba(203,213,225,0.28)' : 'rgba(148,163,184,0.10)');
+                glassGrad.addColorStop(0.22, light ? 'rgba(255,255,255,0.36)' : 'rgba(255,255,255,0.06)');
+                glassGrad.addColorStop(1, light ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.18)');
+                ctx.fillStyle = glassGrad;
+                ctx.fillRect(x0 + 2, y0, cw - 4, ch);
+                ctx.restore();
+
+                // Gas chamber fill
+                const gasH = yBottom - 3 - pistonBottomY;
+                ctx.save();
+                ctx.fillStyle = gasBase + gasAlpha.toFixed(3) + ')';
+                ctx.fillRect(x0 + 3, pistonBottomY, cw - 6, gasH);
+
+                // Delta shading band on comparison frame (Frame 2)
+                if (!isControl && Math.abs(hVal - otherHVal) > 0.006) {
+                  const dyTop = Math.min(pistonBottomY, otherBottomY);
+                  const dyH = Math.abs(pistonBottomY - otherBottomY);
+                  ctx.fillStyle = otherHVal > hVal ? 'rgba(16,185,129,0.20)' : 'rgba(244,63,94,0.20)';
+                  ctx.fillRect(x0 + 3, dyTop, cw - 6, dyH);
+                }
+
+                // Particles
+                ctx.fillStyle = partCol;
+                for (const pt of particles) {
+                  const pxp = x0 + 7 + pt.u * (cw - 14);
+                  const pyp = pistonBottomY + 5 + pt.v * Math.max(5, gasH - 10);
+                  ctx.beginPath();
+                  ctx.arc(pxp, pyp, 2.0, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+
+                // Reference dashed line showing the OTHER piston's position
+                if (Math.abs(hVal - otherHVal) > 0.006) {
+                  ctx.save();
+                  ctx.strokeStyle = isControl ? 'rgba(245,158,11,0.85)' : 'rgba(16,185,129,0.85)';
+                  ctx.lineWidth = 1.6;
+                  ctx.setLineDash([5, 4]);
+                  ctx.beginPath();
+                  ctx.moveTo(x0 + 3, otherBottomY);
+                  ctx.lineTo(x0 + cw - 3, otherBottomY);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                // Cylinder outer glass walls (open top)
+                ctx.save();
+                ctx.strokeStyle = wallStroke;
+                ctx.lineWidth = 3.8;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x0, y0);
+                ctx.lineTo(x0, yBottom);
+                ctx.lineTo(x0 + cw, yBottom);
+                ctx.lineTo(x0 + cw, y0);
+                ctx.stroke();
+
+                // Subtle vertical sheen stripe
+                ctx.strokeStyle = light ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x0 + 10, y0 + 6);
+                ctx.lineTo(x0 + 10, yBottom - 6);
+                ctx.stroke();
+
+                // Friction roughness ticks
+                if (Fms > 0) {
+                  ctx.strokeStyle = light ? 'rgba(225,29,72,0.48)' : 'rgba(251,113,133,0.52)';
+                  ctx.lineWidth = 1.5;
+                  for (let yy = y0 + 12; yy < yBottom - 8; yy += 11) {
+                    ctx.beginPath();
+                    ctx.moveTo(x0 - 6, yy); ctx.lineTo(x0 - 2, yy + 3.5);
+                    ctx.moveTo(x0 + cw + 2, yy + 3.5); ctx.lineTo(x0 + cw + 6, yy);
+                    ctx.stroke();
+                  }
+                }
+                ctx.restore();
+
+                // Atmospheric pressure arrows at top (cleanly outside weight block)
+                const arrTop = Math.max(py + 46, y0 - 28);
+                const arrBot = Math.max(arrTop + 16, y0 - 4);
+                drawArrow(ctx, x0 + cw * 0.16, arrTop, x0 + cw * 0.16, arrBot, atmCol, 1.7, 5);
+                drawArrow(ctx, x0 + cw * 0.84, arrTop, x0 + cw * 0.84, arrBot, atmCol, 1.7, 5);
+                drawPill(ctx, `p₀ = ${fmt(p0, 1)} kPa`, cx, Math.max(py + 38, arrTop - 10), atmCol, pillBg, light ? 'rgba(2,132,199,0.28)' : 'rgba(56,189,248,0.32)', 10, '700');
+
+                // Machined piston head
+                const pg = ctx.createLinearGradient(x0, pistonTopY, x0 + cw, pistonBottomY);
+                pg.addColorStop(0, light ? '#64748b' : '#475569');
+                pg.addColorStop(0.35, light ? '#cbd5e1' : '#94a3b8');
+                pg.addColorStop(0.7, light ? '#94a3b8' : '#64748b');
+                pg.addColorStop(1, light ? '#475569' : '#334155');
+                ctx.save();
+                ctx.fillStyle = pg;
+                ctx.strokeStyle = isControl && (dragging || hoverPiston) ? atmCol : (!isControl && !dragging ? '#f59e0b' : wallStroke);
+                ctx.lineWidth = isControl && (dragging || hoverPiston) ? 2.6 : 1.7;
+                ctx.beginPath();
+                ctx.roundRect(x0 + 2, pistonTopY, cw - 4, thick, 3);
+                ctx.fill();
+                ctx.stroke();
+                // Dual O-ring gaskets
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x0 + 1, pistonTopY + 4, 4.5, 3.8);
+                ctx.fillRect(x0 + cw - 5.5, pistonTopY + 4, 4.5, 3.8);
+                ctx.fillRect(x0 + 1, pistonBottomY - 8, 4.5, 3.8);
+                ctx.fillRect(x0 + cw - 5.5, pistonBottomY - 8, 4.5, 3.8);
+                // Center highlight seam
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x0 + 8, pistonTopY + 3);
+                ctx.lineTo(x0 + cw - 8, pistonTopY + 3);
+                ctx.stroke();
+                ctx.restore();
+
+                // Calibration weight block m on top of piston
+                if (mWeight > 0.01) {
+                  const mw = Math.min(cw * 0.62, 50 + mWeight * 1.15);
+                  const mh = Math.min(40, 22 + mWeight * 0.48);
+                  const mx = cx - mw / 2;
+                  const my = pistonTopY - mh;
+                  const mg = ctx.createLinearGradient(mx, my, mx + mw, my + mh);
+                  mg.addColorStop(0, '#f87171');
+                  mg.addColorStop(0.28, '#ef4444');
+                  mg.addColorStop(1, '#991b1b');
+                  ctx.save();
+                  // Top grip knob
+                  ctx.fillStyle = '#991b1b';
+                  ctx.beginPath();
+                  ctx.roundRect(cx - 10, my - 5, 20, 6, 3);
+                  ctx.fill();
+                  ctx.fillStyle = mg;
+                  ctx.strokeStyle = '#7f1d1d';
+                  ctx.lineWidth = 1.4;
+                  ctx.beginPath();
+                  ctx.roundRect(mx, my, mw, mh, 5);
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.fillStyle = '#fff';
+                  ctx.font = 'bold 10.5px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText(`${fmt(mWeight, 1)} kg`, cx, my + mh / 2 + 0.5);
+                  ctx.restore();
+                }
+
+                // Force vectors — ZERO overlap!
+                // Fₚ acts UP from INSIDE the gas chamber onto the BOTTOM face of the piston
+                const fScale = 0.072;
+                const lenGas = Math.min(Math.max(18, dVal.FGas * fScale), Math.max(18, gasH - 22));
+                const len0 = clamp(dVal.F0 * fScale, 16, 48);
+                const lenP = clamp(dVal.P_tot * fScale, 14, 46);
+                const midPY = pistonTopY + thick / 2;
+                if (gasH >= 28) {
+                  drawArrow(ctx, cx, pistonBottomY + lenGas, cx, pistonBottomY + 2, gasVecCol, 2.5, 7.5);
+                  drawPill(ctx, `Fₚ=${fmt(dVal.FGas, 0)}N`, cx, pistonBottomY + Math.min(gasH * 0.42, lenGas + 12), gasVecCol, pillBg, light ? 'rgba(5,150,105,0.28)' : 'rgba(52,211,153,0.32)', 9.5, '700');
+                }
+                // F₀ right of piston
+                drawArrow(ctx, x0 + cw + 18, midPY - 10, x0 + cw + 18, midPY - 10 + len0, atmCol, 2.2, 6.5);
+                txt(ctx, `F₀=${fmt(dVal.F0, 0)}N`, x0 + cw + 24, midPY + len0 * 0.45, atmCol, { size: 10, weight: '700', align: 'left' });
+                // P left of piston
+                if (dVal.P_tot > 0.1) {
+                  drawArrow(ctx, x0 - 18, midPY - 10, x0 - 18, midPY - 10 + lenP, weightCol, 2.2, 6.5);
+                  txt(ctx, `P=${fmt(dVal.P_tot, 0)}N`, x0 - 24, midPY + lenP * 0.45, weightCol, { size: 10, weight: '700', align: 'right' });
+                }
+
+                // Gas pressure pill inside lower chamber
+                drawPill(ctx, `${isControl ? 'p₁' : 'pᵣ'} = ${fmt(dVal.pGasKPa, 1)} kPa`, cx, yBottom - Math.max(15, gasH * 0.18), col.text, pillBg, light ? 'rgba(148,163,184,0.35)' : 'rgba(148,163,184,0.24)', 10, '700');
+
+                // Dimension line for h on the left below piston (non-overlapping)
+                drawDimLine(ctx, x0 - 10, pistonBottomY, x0 - 10, yBottom, `${isControl ? 'h₁' : 'hᵣ'}=${fmt(hVal * 100, 1)}`, col.dim, 'left');
+
+                // Bottom caption inside panel
+                const footY = yBottom + 23;
+                if (isControl) {
+                  txt(ctx, dragging ? __t('s.ps_peq_dragging') : __t('s.ps_peq_drag_hint_v'), cx, footY, dragging ? atmCol : col.dim, { size: 10, weight: '600', align: 'center', maxW: pw - 24 });
+                } else {
+                  const dhCm = (hPos - hRef) * 100;
+                  const refTxt = Math.abs(dhCm) < 0.05 ? __t('s.ps_peq_ref_note') : `Δh = ${dhCm >= 0 ? '+' : ''}${fmt(dhCm, 1)} cm`;
+                  txt(ctx, refTxt, cx, footY, Math.abs(dhCm) < 0.05 ? col.dim : (dhCm > 0 ? gasVecCol : col.coral), { size: 10, weight: '700', align: 'center', maxW: pw - 24 });
+                }
+              } else {
+                // HORIZONTAL PISTON WITH FRICTION
+                const cw = Math.min(256, Math.max(150, pw * 0.64));
+                const ch = Math.min(118, Math.max(82, ph * 0.38));
+                const x0 = cx - cw / 2 - 8;
+                const y0 = py + ph * 0.48 - ch / 2;
+                const yBot = y0 + ch;
+                const thick = 20;
+                const innerW = cw - thick - 10;
+                const pistonLeftX = x0 + 6 + (0.08 + norm * 0.92) * innerW;
+                const pistonRightX = pistonLeftX + thick;
+                const otherLeftX = x0 + 6 + (0.08 + normOther * 0.92) * innerW;
+
+                if (isControl) geom1 = { mode: 'horizontal', x0, y0, cw, ch, posPx: pistonLeftX, thick };
+
+                // Bench / support rail
+                ctx.save();
+                const benchGrad = ctx.createLinearGradient(0, yBot + 4, 0, yBot + 12);
+                benchGrad.addColorStop(0, light ? '#94a3b8' : '#475569');
+                benchGrad.addColorStop(1, light ? '#64748b' : '#1e293b');
+                ctx.fillStyle = benchGrad;
+                ctx.beginPath();
+                ctx.roundRect(x0 - 12, yBot + 4, cw + 24, 8, 4);
+                ctx.fill();
+                ctx.restore();
+
+                // Glass backdrop
+                ctx.save();
+                const glassGrad = ctx.createLinearGradient(0, y0, 0, yBot);
+                glassGrad.addColorStop(0, light ? 'rgba(203,213,225,0.28)' : 'rgba(148,163,184,0.10)');
+                glassGrad.addColorStop(0.28, light ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.06)');
+                glassGrad.addColorStop(1, light ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.18)');
+                ctx.fillStyle = glassGrad;
+                ctx.fillRect(x0 + 2, y0 + 2, cw - 2, ch - 4);
+                ctx.restore();
+
+                // Gas fill
+                const gasW = pistonLeftX - (x0 + 3);
+                ctx.save();
+                ctx.fillStyle = gasBase + gasAlpha.toFixed(3) + ')';
+                ctx.fillRect(x0 + 3, y0 + 3, gasW, ch - 6);
+
+                // Delta band on comparison frame
+                if (!isControl && Math.abs(hVal - otherHVal) > 0.006) {
+                  const dxL = Math.min(pistonLeftX, otherLeftX);
+                  const dxW = Math.abs(pistonLeftX - otherLeftX);
+                  ctx.fillStyle = otherHVal > hVal ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)';
+                  ctx.fillRect(dxL, y0 + 3, dxW, ch - 6);
+                }
+
+                // Particles
+                ctx.fillStyle = partCol;
+                for (const pt of particles) {
+                  const pxp = x0 + 6 + pt.u * Math.max(6, gasW - 12);
+                  const pyp = y0 + 7 + pt.v * (ch - 14);
+                  ctx.beginPath();
+                  ctx.arc(pxp, pyp, 2.0, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+
+                // Reference dashed line
+                if (Math.abs(hVal - otherHVal) > 0.006) {
+                  ctx.save();
+                  ctx.strokeStyle = isControl ? 'rgba(245,158,11,0.85)' : 'rgba(16,185,129,0.85)';
+                  ctx.lineWidth = 1.6;
+                  ctx.setLineDash([5, 4]);
+                  ctx.beginPath();
+                  ctx.moveTo(otherLeftX, y0 + 3);
+                  ctx.lineTo(otherLeftX, yBot - 3);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                // Cylinder walls (open right)
+                ctx.save();
+                ctx.strokeStyle = wallStroke;
+                ctx.lineWidth = 3.8;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x0 + cw, y0);
+                ctx.lineTo(x0, y0);
+                ctx.lineTo(x0, yBot);
+                ctx.lineTo(x0 + cw, yBot);
+                ctx.stroke();
+
+                // Friction hatches
+                if (Fms > 0) {
+                  ctx.strokeStyle = light ? 'rgba(225,29,72,0.52)' : 'rgba(251,113,133,0.55)';
+                  ctx.lineWidth = 1.5;
+                  for (let xx = x0 + 12; xx < x0 + cw - 6; xx += 11) {
+                    ctx.beginPath();
+                    ctx.moveTo(xx, y0 - 6); ctx.lineTo(xx + 3.5, y0 - 2);
+                    ctx.moveTo(xx + 3.5, yBot + 2); ctx.lineTo(xx, yBot + 6);
+                    ctx.stroke();
+                  }
+                }
+                ctx.restore();
+
+                // Atmospheric arrows & p₀ pill cleanly ABOVE the open right mouth (NO overlap with Fₘₛ!)
+                const rightOpenX = x0 + cw;
+                for (let i = 0; i < 3; i++) {
+                  const ay = y0 + ch * (0.24 + i * 0.26);
+                  drawArrow(ctx, rightOpenX + 32, ay, rightOpenX + 4, ay, atmCol, 1.7, 5);
+                }
+                drawPill(ctx, `p₀=${fmt(p0, 1)}kPa`, Math.min(px + pw - 42, rightOpenX + 18), y0 + ch * 0.0 - 16, atmCol, pillBg, light ? 'rgba(2,132,199,0.28)' : 'rgba(56,189,248,0.32)', 9.5, '700');
+
+                // Machined piston body + rod
+                const pg = ctx.createLinearGradient(pistonLeftX, y0, pistonRightX, yBot);
+                pg.addColorStop(0, light ? '#64748b' : '#475569');
+                pg.addColorStop(0.5, light ? '#cbd5e1' : '#94a3b8');
+                pg.addColorStop(1, light ? '#475569' : '#334155');
+                ctx.save();
+                ctx.fillStyle = pg;
+                ctx.strokeStyle = isControl && (dragging || hoverPiston) ? atmCol : (!isControl && !dragging ? '#f59e0b' : wallStroke);
+                ctx.lineWidth = isControl && (dragging || hoverPiston) ? 2.6 : 1.7;
+                ctx.beginPath();
+                ctx.roundRect(pistonLeftX, y0 + 2, thick, ch - 4, 3);
+                ctx.fill();
+                ctx.stroke();
+                // Dual O-rings
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(pistonLeftX + 4, y0 + 1, 3.8, 4.5);
+                ctx.fillRect(pistonRightX - 8, y0 + 1, 3.8, 4.5);
+                ctx.fillRect(pistonLeftX + 4, yBot - 5.5, 3.8, 4.5);
+                ctx.fillRect(pistonRightX - 8, yBot - 5.5, 3.8, 4.5);
+                // Rod & knob
+                ctx.fillStyle = isControl && dragging ? atmCol : '#64748b';
+                ctx.fillRect(pistonRightX, y0 + ch / 2 - 3.5, 16, 7);
+                ctx.beginPath();
+                ctx.arc(pistonRightX + 17, y0 + ch / 2, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Force arrows cleanly separated
+                const midY = y0 + ch / 2;
+                const fScale = 0.068;
+                const lenGas = Math.min(Math.max(18, dVal.FGas * fScale), Math.max(20, gasW - 18));
+                const len0 = clamp(dVal.F0 * fScale, 18, 52);
+                if (gasW >= 30) {
+                  drawArrow(ctx, Math.max(x0 + 6, pistonLeftX - lenGas), midY - 14, pistonLeftX - 2, midY - 14, gasVecCol, 2.3, 6.5);
+                  drawPill(ctx, `Fₚ=${fmt(dVal.FGas, 0)}N`, Math.max(x0 + 38, pistonLeftX - lenGas * 0.5), midY - 30, gasVecCol, pillBg, light ? 'rgba(5,150,105,0.28)' : 'rgba(52,211,153,0.32)', 9.5, '700');
+                }
+                drawArrow(ctx, Math.min(rightOpenX + 26, pistonRightX + len0), midY + 18, pistonRightX + 2, midY + 18, atmCol, 2.2, 6.5);
+                drawPill(ctx, `F₀=${fmt(dVal.F0, 0)}N`, Math.min(rightOpenX + 10, pistonRightX + len0 * 0.55), midY + 34, atmCol, pillBg, light ? 'rgba(2,132,199,0.28)' : 'rgba(56,189,248,0.32)', 9.5, '700');
+
+                // Friction force arrow strictly on Frame 1, high above piston center (far from p₀ pill!)
+                if (isControl && Fms > 0 && Math.abs(fActual) > 0.5) {
+                  const lenF = clamp(Math.abs(fActual) * 0.28, 16, 44);
+                  const dir = Math.sign(fActual);
+                  const fxStart = pistonLeftX + thick / 2;
+                  const fyLine = y0 - 14;
+                  drawArrow(ctx, fxStart, fyLine, fxStart + dir * lenF, fyLine, fricCol, 2.3, 6.5);
+                  drawPill(ctx, `Fₘₛ=${fmt(Math.abs(fActual), 0)}N`, fxStart, fyLine - 15, fricCol, pillBg, 'rgba(249,115,22,0.35)', 9.5, '700');
+                }
+
+                // Gas pressure pill inside gas chamber
+                if (gasW >= 44) {
+                  drawPill(ctx, `${isControl ? 'p₁' : 'pᵣ'}=${fmt(dVal.pGasKPa, 1)}`, x0 + gasW * 0.5, yBot - 15, col.text, pillBg, light ? 'rgba(148,163,184,0.32)' : 'rgba(148,163,184,0.22)', 9.5, '700');
+                }
+
+                // Dimension line for h below bench
+                drawDimLine(ctx, x0 + 3, yBot + 24, pistonLeftX, yBot + 24, `${isControl ? 'h₁' : 'hᵣ'} = ${fmt(hVal * 100, 1)} cm`, col.dim, 'bottom');
+
+                const footY = py + ph - 18;
+                if (isControl) {
+                  txt(ctx, dragging ? __t('s.ps_peq_dragging') : __t('s.ps_peq_drag_hint_h'), cx, footY, dragging ? atmCol : col.dim, { size: 10, weight: '600', align: 'center', maxW: pw - 24 });
+                } else {
+                  const dhCm = (hPos - hRef) * 100;
+                  const refTxt = Math.abs(dhCm) < 0.05 ? __t('s.ps_peq_ref_note') : `Δh = ${dhCm >= 0 ? '+' : ''}${fmt(dhCm, 1)} cm`;
+                  txt(ctx, refTxt, cx, footY, Math.abs(dhCm) < 0.05 ? col.dim : (dhCm > 0 ? gasVecCol : col.coral), { size: 10, weight: '700', align: 'center', maxW: pw - 24 });
+                }
+              }
+            }
+
+            drawCylinder(x1Panel, pad, pW, topH, hPos, d1, hRef, true);
+            drawCylinder(x2Panel, pad, pW, topH, hRef, dR, hPos, false);
+
+            // Live status pill centered at bottom edge of Frame 1 (just above hint or tucked inside)
+            drawPill(ctx, badgeText, x1Panel + pW / 2, pad + topH - 12, badgeCol, pillBg, badgeCol, 9.5, '800');
+
+            // =========================================================================
+            // BOTTOM DASHBOARD PANEL: Pressure Scale + Force Bars | Comparison & Work
+            // =========================================================================
+            ctx.save();
+            ctx.fillStyle = light ? 'rgba(255,255,255,0.88)' : 'rgba(15,23,42,0.66)';
+            ctx.strokeStyle = light ? 'rgba(148,163,184,0.42)' : 'rgba(148,163,184,0.22)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(pad, botY, w - pad * 2, botH, 14);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            const splitX = pad + Math.round((w - pad * 2) * 0.46);
+            // Vertical divider
+            ctx.save();
+            ctx.strokeStyle = light ? 'rgba(148,163,184,0.32)' : 'rgba(148,163,184,0.18)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(splitX, botY + 14);
+            ctx.lineTo(splitX, botY + botH - 14);
+            ctx.stroke();
+            ctx.restore();
+
+            // --- LEFT BOTTOM: Pressure gauge & Force bars ---
+            const lx = pad + 16;
+            const lw = splitX - pad - 30;
+            let ly = botY + 20;
+
+            txt(ctx, __t('s.ps_peq_gauge_title'), lx, ly, col.text, { size: 11, weight: '800', maxW: lw });
+            ly += 16;
+            const pScaleMax = Math.max(220, d1.pMaxKPa * 1.25, d1.pGasKPa * 1.15, dR.pGasKPa * 1.12);
+            const pxOf = pv => lx + clamp(pv / pScaleMax, 0, 1) * lw;
+            const barH = 18;
+
+            ctx.save();
+            ctx.fillStyle = light ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.16)';
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, lw, barH, 7);
+            ctx.fill();
+
+            // Equilibrium band
+            const xMin = pxOf(d1.pMinKPa), xMax = pxOf(d1.pMaxKPa);
+            ctx.fillStyle = 'rgba(249,115,22,0.28)';
+            ctx.strokeStyle = fricCol;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.roundRect(xMin, ly, Math.max(4, xMax - xMin), barH, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // p₀ dashed line
+            const xP0 = pxOf(p0);
+            ctx.strokeStyle = atmCol;
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([3, 2]);
+            ctx.beginPath(); ctx.moveTo(xP0, ly - 3); ctx.lineTo(xP0, ly + barH + 3); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Reference pressure diamond (Frame 2)
+            const xRef = pxOf(dR.pGasKPa);
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(xRef, ly + 2);
+            ctx.lineTo(xRef + 5, ly + barH / 2);
+            ctx.lineTo(xRef, ly + barH - 2);
+            ctx.lineTo(xRef - 5, ly + barH / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.1; ctx.stroke();
+
+            // Live Frame 1 dot with soft halo
+            const xGas = pxOf(d1.pGasKPa);
+            const dotCol = stateTag === 'eq' ? '#10b981' : (stateTag === 'static' ? fricCol : col.coral);
+            ctx.fillStyle = stateTag === 'eq' ? 'rgba(16,185,129,0.28)' : 'rgba(249,115,22,0.28)';
+            ctx.beginPath(); ctx.arc(xGas, ly + barH / 2, 10.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = dotCol;
+            ctx.beginPath(); ctx.arc(xGas, ly + barH / 2, 6.2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.restore();
+
+            ly += barH + 12;
+            txt(ctx, `p₀ = ${fmt(p0, 1)} kPa`, lx, ly, atmCol, { size: 10, weight: '700' });
+            txt(ctx, Fms > 0 ? `[${fmt(d1.pMinKPa, 1)} ; ${fmt(d1.pMaxKPa, 1)}] kPa` : `p_cb = ${fmt(d1.pCenterKPa, 1)} kPa`, lx + lw, ly, fricCol, { size: 10, weight: '700', align: 'right' });
+
+            // Force comparison horizontal bars
+            ly += 19;
+            txt(ctx, __t('s.ps_peq_forces_title'), lx, ly, col.text, { size: 11, weight: '800', maxW: lw });
+            ly += 14;
+            const maxForce = Math.max(50, d1.FGas, d1.F0 + d1.P_tot + Fms) * 1.08;
+            const labColW = 76;
+            const valColW = 48;
+            const barTrackW = Math.max(40, lw - labColW - valColW);
+            const drawBarRow = (label, val, color) => {
+              const bwVal = clamp((Math.abs(val) / maxForce) * barTrackW, 2, barTrackW);
+              txt(ctx, label, lx, ly + 6, col.dim, { size: 10, weight: '600', maxW: labColW - 6 });
+              ctx.save();
+              ctx.fillStyle = light ? 'rgba(15,23,42,0.07)' : 'rgba(148,163,184,0.14)';
+              ctx.beginPath(); ctx.roundRect(lx + labColW, ly + 1, barTrackW, 10, 5); ctx.fill();
+              ctx.fillStyle = color;
+              ctx.beginPath(); ctx.roundRect(lx + labColW, ly + 1, bwVal, 10, 5); ctx.fill();
+              ctx.restore();
+              txt(ctx, `${fmt(val, 1)}`, lx + lw, ly + 6, color, { size: 10, weight: '700', align: 'right' });
+              ly += 18;
+            };
+            drawBarRow('Fₚ = p·S', d1.FGas, gasVecCol);
+            drawBarRow('F₀ = p₀·S', d1.F0, atmCol);
+            if (mode === 'vertical') drawBarRow('P = Σmg', d1.P_tot, weightCol);
+            drawBarRow(__t('s.ps_peq_f_fms'), Math.abs(fActual), fricCol);
+
+            // --- RIGHT BOTTOM: Comparison Metrics & Thermodynamics (A, Q, W_ms) ---
+            const rx = splitX + 16;
+            const rw = w - pad - rx - 14;
+            let ry = botY + 20;
+
+            txt(ctx, __t('s.ps_peq_cmp_title'), rx, ry, col.text, { size: 11, weight: '800', maxW: rw });
+            ry += 15;
+
+            const dh_m = hPos - hRef;
+            const dh_cm = dh_m * 100;
+            const dV_L = (d1.V_m3 - dR.V_m3) * 1000;
+            const dp_kPa = d1.pGasKPa - dR.pGasKPa;
+            // GDPT 2018 convention (ΔU = A + Q): Work DONE ON the gas for isothermal process T = const
+            const A_gas = -n * R * T * Math.log(d1.V_m3 / dR.V_m3);
+            const Q_gas = -A_gas;
+            const FNetTrue = (stateTag === 'eq' || stateTag === 'static') ? 0 : (d1.FDrive + fActual);
+
+            const colGap = 10;
+            const cardW = (rw - colGap) / 2;
+            const cardH = Math.min(26, Math.max(20, Math.floor((botH - 68) / 4)));
+            const cardBg = light ? 'rgba(241,245,249,0.85)' : 'rgba(30,41,59,0.62)';
+            const cardBorder = light ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.16)';
+
+            const drawMetric = (cx, cy, label, value, valColor) => {
+              ctx.save();
+              ctx.fillStyle = cardBg;
+              ctx.strokeStyle = cardBorder;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect(cx, cy, cardW, cardH, 7);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+              txt(ctx, label, cx + 8, cy + cardH / 2, col.dim, { size: 9.8, weight: '600', maxW: cardW * 0.56 });
+              txt(ctx, value, cx + cardW - 8, cy + cardH / 2, valColor, { size: 10, weight: '800', align: 'right', maxW: cardW * 0.44 });
+            };
+
+            const sign = v => (v > 0.005 ? '+' : '');
+            drawMetric(rx, ry, __t('s.ps_peq_m_dh'), `${sign(dh_cm)}${fmt(dh_cm, 1)} cm`, Math.abs(dh_cm) < 0.05 ? col.text : (dh_cm > 0 ? gasVecCol : col.coral));
+            drawMetric(rx + cardW + colGap, ry, __t('s.ps_peq_m_dv'), `${sign(dV_L)}${fmt(dV_L, 2)} L`, Math.abs(dV_L) < 0.005 ? col.text : (dV_L > 0 ? gasVecCol : col.coral));
+            ry += cardH + 6;
+            drawMetric(rx, ry, __t('s.ps_peq_m_dp'), `${sign(dp_kPa)}${fmt(dp_kPa, 2)} kPa`, Math.abs(dp_kPa) < 0.01 ? col.text : atmCol);
+            drawMetric(rx + cardW + colGap, ry, __t('s.ps_peq_m_fnet'), `${fmt(FNetTrue, 1)} N`, Math.abs(FNetTrue) < 0.2 ? gasVecCol : col.coral);
+            ry += cardH + 6;
+            drawMetric(rx, ry, __t('s.ps_peq_m_work_a'), `${sign(A_gas)}${fmt(A_gas, 1)} J`, Math.abs(A_gas) < 0.05 ? col.text : (A_gas > 0 ? atmCol : col.coral));
+            drawMetric(rx + cardW + colGap, ry, __t('s.ps_peq_m_heat_q'), `${sign(Q_gas)}${fmt(Q_gas, 1)} J`, Math.abs(Q_gas) < 0.05 ? col.text : (Q_gas > 0 ? '#f59e0b' : atmCol));
+            ry += cardH + 6;
+            drawMetric(rx, ry, __t('s.ps_peq_m_wf'), `${fmt(wFric, 1)} J`, fricCol);
+            drawMetric(rx + cardW + colGap, ry, __t('s.ps_peq_m_fdrv'), `${sign(d1.FDrive)}${fmt(d1.FDrive, 1)} N`, Math.abs(d1.FDrive) > Fms ? col.coral : gasVecCol);
+            ry += cardH + 9;
+
+            const noteText =
+              Math.abs(dV_L) < 0.005 ? __t('s.ps_peq_note_same') :
+              dV_L > 0 ? __t('s.ps_peq_note_exp') : __t('s.ps_peq_note_comp');
+            txt(ctx, noteText, rx, Math.min(ry + 3, botY + botH - 12), Math.abs(dV_L) < 0.005 ? col.dim : (dV_L > 0 ? gasVecCol : atmCol), { size: 9.8, weight: '600', maxW: rw });
+
+            api.setReadout('p_gas', `${fmt(d1.pGasKPa, 2)} kPa`, col.amber);
+            api.setReadout('p_eq', Fms > 0 ? `${fmt(d1.pMinKPa, 1)}–${fmt(d1.pMaxKPa, 1)} kPa` : `${fmt(d1.pCenterKPa, 2)} kPa`, fricCol);
+            api.setReadout('vol', `${sign(dh_cm)}${fmt(dh_cm, 1)} cm / ${sign(dV_L)}${fmt(dV_L, 2)} L`, atmCol);
+            api.setReadout('work', `${sign(A_gas)}${fmt(A_gas, 1)} J`, Math.abs(A_gas) < 0.05 ? col.text : (A_gas > 0 ? atmCol : col.coral));
+            api.setStatus(__t('s.ps_peq_status', mode === 'vertical' ? __t('s.ps_peq_mode_v') : __t('s.ps_peq_mode_h'), fmt(d1.pGasKPa, 2), fmt(dR.pGasKPa, 2), `${sign(dh_cm)}${fmt(dh_cm, 1)}`, `${sign(A_gas)}${fmt(A_gas, 1)}`, badgeText));
+          }
+        };
+      }
+    },
+    {
       id: 'bfield', grade: '12', topic: __t('s.d348c627'),
       title: __t('s.ea72ef16'),
       hint: __t('s.cefaf9d2'),
@@ -2411,80 +3373,660 @@ const SIMS_THERMO_MODERN = [
     {
       id: 'fission', grade: '12', topic: __t('s.b8e7a858'),
       title: __t('s.f34b952a'),
-      hint: __t('s.9f3fbfef'),
-      formulas: ['¹₀n + ²³⁵₉₂U → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3¹₀n + ~200 MeV'],
-      guide: __t('s.97f3b921'),
+      hint: 'Chỉnh độ sâu 3 thanh điều khiển, độ làm giàu ²³⁵U, bật/tắt chất làm chậm hoặc bấm trực tiếp vào lò để bắn neutron.',
+      formulas: ['¹₀n + ²³⁵₉₂U → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3¹₀n + ~200 MeV', 'k = N(thế hệ sau) / N(thế hệ trước)'],
+      guide: 'Khi k < 1 phản ứng tắt dần (dưới tới hạn), k ≈ 1 phản ứng duy trì ổn định (nhà máy điện hạt nhân), k > 1 phản ứng bùng nổ theo hàm mũ (vượt tới hạn).',
       create(api) {
-        let rod = 0.25, nuclei = [], neutrons = [], waves = [], fissions = 0;
-        function reset() {
-          nuclei = []; neutrons = []; waves = []; fissions = 0;
-          for (let r = 0; r < 5; r++) {
-            for (let c = 0; c < 6; c++) {
-              nuclei.push({ x: 0.26 + c * 0.11, y: 0.18 + r * 0.16, alive: true });
+        let rod = 0.30, enrichment = 85, useModerator = true;
+        let nuclei = [], neutrons = [], fragments = [], waves = [], sparks = [], rodFlashes = [];
+        let history = []; // { n, p }
+        let histTimer = 0, simTime = 0;
+        let fissions = 0, totalU235 = 0, absorbed = 0, escaped = 0;
+        let coreRect = { x: 24, y: 24, w: 500, h: 400 };
+        let kSmooth = 0, genSpawned = 0, genConsumed = 0, kTimer = 0;
+
+        const ROD_XS = [0.34, 0.52, 0.70];
+        const MAX_NEUTRONS = 95;
+        const MAX_SPARKS = 140;
+
+        function seedReactor() {
+          nuclei = [];
+          neutrons = [];
+          fragments = [];
+          waves = [];
+          sparks = [];
+          rodFlashes = [];
+          history = [];
+          histTimer = 0;
+          simTime = 0;
+          fissions = 0;
+          absorbed = 0;
+          escaped = 0;
+          kSmooth = 0;
+          genSpawned = 0;
+          genConsumed = 0;
+          kTimer = 0;
+          totalU235 = 0;
+
+          // Staggered hexagonal reactor core lattice (avoids control rod shafts)
+          const rows = 6, cols = 8;
+          for (let r = 0; r < rows; r++) {
+            const offset = (r % 2) * 0.042;
+            for (let c = 0; c < cols; c++) {
+              const x = 0.16 + c * 0.098 + offset;
+              const y = 0.15 + r * 0.138;
+              if (x < 0.11 || x > 0.92) continue;
+              // Keep nuclei slightly clear of control rod tracks
+              if (ROD_XS.some(rx => Math.abs(x - rx) < 0.028)) continue;
+              const isU235 = (Math.random() * 100) < enrichment;
+              if (isU235) totalU235++;
+              nuclei.push({
+                x, y,
+                alive: true,
+                type: isU235 ? 'U235' : 'U238',
+                phase: Math.random() * Math.PI * 2,
+                pulse: 0
+              });
             }
           }
-          neutrons.push({ x: 0.05, y: 0.5, vx: 0.34, vy: (Math.random() - 0.5) * 0.04 });
+          // Guarantee at least 1 fissile nucleus in front of neutron launcher
+          if (totalU235 === 0 && nuclei.length > 0) {
+            nuclei[0].type = 'U235';
+            totalU235 = 1;
+          }
+          fireNeutron(0.05, 0.50, 0.0);
         }
-        api.addSlider({ label: __t('s.8416058a'), min: 0, max: 0.9, step: 0.05, value: rod, onChange: v => rod = v });
-        api.addButtons([{ label: __t('s.f5066f54'), primary: true, onClick: () => neutrons.push({ x: 0.05, y: 0.5, vx: 0.34, vy: (Math.random() - 0.5) * 0.05 }) }]);
+
+        function fireNeutron(x = 0.05, y = 0.50, angleRad = 0, isThermal = true) {
+          if (neutrons.length >= MAX_NEUTRONS) return;
+          const speed = isThermal ? 0.25 : 0.42;
+          neutrons.push({
+            x, y,
+            vx: Math.cos(angleRad) * speed,
+            vy: Math.sin(angleRad) * speed,
+            thermal: isThermal,
+            age: 0,
+            trail: []
+          });
+        }
+
+        function spawnFission(u) {
+          u.alive = false;
+          fissions++;
+          genSpawned += 3;
+
+          // Double shockwave + flash
+          waves.push({ x: u.x, y: u.y, r: 0.008, maxR: 0.16, color: '#fbbf24', lw: 3.4 });
+          waves.push({ x: u.x, y: u.y, r: 0.003, maxR: 0.095, color: '#fef08a', lw: 2.2 });
+
+          // Energetic gamma/heat sparks
+          for (let s = 0; s < 10; s++) {
+            if (sparks.length >= MAX_SPARKS) break;
+            const a = Math.random() * Math.PI * 2;
+            const sp = 0.08 + Math.random() * 0.26;
+            sparks.push({
+              x: u.x, y: u.y,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+              life: 0.35 + Math.random() * 0.35,
+              maxLife: 0.7,
+              color: s % 2 === 0 ? '#fde047' : '#fb923c'
+            });
+          }
+
+          // Daughter nuclei: Ba-141 & Kr-92 flying in opposite directions
+          const dAng = Math.random() * Math.PI * 2;
+          const dSpeed = 0.085 + Math.random() * 0.035;
+          fragments.push({
+            x: u.x, y: u.y,
+            vx: Math.cos(dAng) * dSpeed, vy: Math.sin(dAng) * dSpeed,
+            label: 'Ba', mass: '141',
+            colorA: '#fb923c', colorB: '#c2410c', r: 9.5,
+            life: 2.4, maxLife: 2.4, trail: []
+          });
+          fragments.push({
+            x: u.x, y: u.y,
+            vx: -Math.cos(dAng) * dSpeed * 1.18, vy: -Math.sin(dAng) * dSpeed * 1.18,
+            label: 'Kr', mass: '92',
+            colorA: '#38bdf8', colorB: '#0369a1', r: 8.2,
+            life: 2.4, maxLife: 2.4, trail: []
+          });
+
+          // 3 prompt fast neutrons emitted isotropically
+          const baseA = Math.random() * Math.PI * 2;
+          for (let k = 0; k < 3; k++) {
+            const a = baseA + k * (Math.PI * 2 / 3) + (Math.random() - 0.5) * 0.45;
+            fireNeutron(u.x, u.y, a, false);
+          }
+        }
+
+        const sRod = api.addSlider({ label: __t('s.8416058a'), min: 0, max: 0.95, step: 0.05, value: rod, onChange: v => { rod = v; } });
+        const sEnr = api.addSlider({ label: 'Độ làm giàu ²³⁵U', min: 20, max: 100, step: 5, value: enrichment, unit: '%', decimals: 0, onChange: v => { enrichment = v; seedReactor(); } });
+        api.addToggle({ label: 'Chất làm chậm (nước nặng)', checked: useModerator, onChange: v => { useModerator = v; } });
+        api.addButtons([
+          { label: __t('s.f5066f54'), primary: true, onClick: () => fireNeutron(0.05, 0.25 + Math.random() * 0.5, (Math.random() - 0.5) * 0.22, true) },
+          { label: 'Chế độ ổn định (k≈1)', onClick: () => { rod = 0.55; sRod.set(0.55); useModerator = true; seedReactor(); } },
+          { label: 'Rút thanh (bùng nổ)', onClick: () => { rod = 0.05; sRod.set(0.05); if (neutrons.length === 0) fireNeutron(0.05, 0.5, 0, true); } }
+        ]);
         api.addReadout('fiss', __t('s.5a9b38f3'));
         api.addReadout('n', __t('s.0f3b3592'));
         api.addReadout('E', __t('s.415882cb'));
-        reset();
+        api.addReadout('k_eff', 'Hệ số nhân k');
+
+        seedReactor();
+
         return {
-          reset,
+          onPointerDown(px, py) {
+            if (px >= coreRect.x && px <= coreRect.x + coreRect.w && py >= coreRect.y && py <= coreRect.y + coreRect.h) {
+              const targetY = clamp((py - coreRect.y) / coreRect.h, 0.08, 0.92);
+              const targetX = clamp((px - coreRect.x) / coreRect.w, 0.08, 0.92);
+              const ang = Math.atan2(targetY - 0.5, Math.max(0.15, targetX - 0.05));
+              fireNeutron(0.05, clamp(targetY * 0.4 + 0.3, 0.15, 0.85), ang * 0.5, true);
+            }
+          },
+          reset: seedReactor,
           update(dt) {
-            waves.forEach(wv => wv.r += dt * 0.22); waves = waves.filter(wv => wv.r < 0.16);
+            const safeDt = Math.min(dt, 0.04);
+            simTime += safeDt;
+
+            // Update waves, sparks, rod flashes
+            for (let i = waves.length - 1; i >= 0; i--) {
+              waves[i].r += safeDt * 0.24;
+              if (waves[i].r >= waves[i].maxR) waves.splice(i, 1);
+            }
+            for (let i = sparks.length - 1; i >= 0; i--) {
+              const sp = sparks[i];
+              sp.x += sp.vx * safeDt;
+              sp.y += sp.vy * safeDt;
+              sp.vx *= 0.96;
+              sp.vy *= 0.96;
+              sp.life -= safeDt;
+              if (sp.life <= 0) sparks.splice(i, 1);
+            }
+            for (let i = rodFlashes.length - 1; i >= 0; i--) {
+              rodFlashes[i].life -= safeDt * 2.8;
+              if (rodFlashes[i].life <= 0) rodFlashes.splice(i, 1);
+            }
+
+            // Update daughter fragments (Ba-141 & Kr-92)
+            for (let i = fragments.length - 1; i >= 0; i--) {
+              const fg = fragments[i];
+              fg.trail.push({ x: fg.x, y: fg.y });
+              if (fg.trail.length > 14) fg.trail.shift();
+              fg.x += fg.vx * safeDt;
+              fg.y += fg.vy * safeDt;
+              fg.vx *= 0.985;
+              fg.vy *= 0.985;
+              fg.life -= safeDt;
+              if (fg.life <= 0 || fg.x < -0.05 || fg.x > 1.05 || fg.y < -0.05 || fg.y > 1.05) {
+                fragments.splice(i, 1);
+              }
+            }
+
+            // Update neutrons
             for (let i = neutrons.length - 1; i >= 0; i--) {
               const n = neutrons[i];
-              n.x += n.vx * dt; n.y += n.vy * dt;
-              // Control rod absorption around x = 0.5
-              if (Math.abs(n.x - 0.5) < 0.015 && n.y < rod) { neutrons.splice(i, 1); continue; }
-              if (n.x < 0 || n.x > 1 || n.y < 0 || n.y > 1) { neutrons.splice(i, 1); continue; }
-              for (const u of nuclei) {
-                if (u.alive && Math.hypot(n.x - u.x, n.y - u.y) < 0.036) {
-                  u.alive = false; fissions++; waves.push({ x: u.x, y: u.y, r: 0.01 });
+              n.trail.push({ x: n.x, y: n.y });
+              if (n.trail.length > 10) n.trail.shift();
+              n.age += safeDt;
+
+              // Moderator slows fast neutrons into thermal neutrons smoothly
+              if (!n.thermal && useModerator && n.age > 0.16) {
+                const spd = Math.hypot(n.vx, n.vy);
+                const targetSpd = 0.23;
+                if (spd > targetSpd) {
+                  const s = Math.max(targetSpd, spd - safeDt * 0.55) / spd;
+                  n.vx *= s;
+                  n.vy *= s;
+                  if (spd <= 0.27) n.thermal = true;
+                }
+              }
+
+              n.x += n.vx * safeDt;
+              n.y += n.vy * safeDt;
+
+              // Control rod bank absorption
+              let hitRod = false;
+              for (const rx of ROD_XS) {
+                if (Math.abs(n.x - rx) < 0.014 && n.y < rod) {
+                  absorbed++;
+                  genConsumed++;
+                  rodFlashes.push({ x: rx, y: Math.max(0.03, n.y), life: 1.0 });
                   neutrons.splice(i, 1);
-                  for (let k = 0; k < 3; k++) {
-                    const a = (Math.random() - 0.5) * Math.PI * 1.6;
-                    neutrons.push({ x: u.x, y: u.y, vx: Math.cos(a) * 0.28, vy: Math.sin(a) * 0.28 });
-                  }
+                  hitRod = true;
                   break;
                 }
               }
+              if (hitRod) continue;
+
+              // Escape reactor boundaries
+              if (n.x < 0 || n.x > 1 || n.y < 0 || n.y > 1) {
+                escaped++;
+                genConsumed++;
+                neutrons.splice(i, 1);
+                continue;
+              }
+
+              // Nucleus collision check
+              const captureRadius = n.thermal ? 0.036 : 0.025;
+              let collided = false;
+              for (const u of nuclei) {
+                if (!u.alive) continue;
+                if (Math.hypot(n.x - u.x, n.y - u.y) < captureRadius) {
+                  if (u.type === 'U235') {
+                    // Thermal neutrons trigger fission much more reliably than fast neutrons
+                    if (n.thermal || Math.random() < 0.35) {
+                      genConsumed++;
+                      neutrons.splice(i, 1);
+                      spawnFission(u);
+                      collided = true;
+                      break;
+                    }
+                  } else {
+                    // U-238 absorbs fast/epithermal neutrons or gently scatters them
+                    u.pulse = 1.0;
+                    if (Math.random() < 0.45) {
+                      absorbed++;
+                      genConsumed++;
+                      neutrons.splice(i, 1);
+                      collided = true;
+                      break;
+                    } else {
+                      const a = Math.random() * Math.PI * 2;
+                      const spd = Math.hypot(n.vx, n.vy);
+                      n.vx = Math.cos(a) * spd;
+                      n.vy = Math.sin(a) * spd;
+                    }
+                  }
+                }
+              }
+              if (collided) continue;
+            }
+
+            // Decay U-238 pulses
+            for (const u of nuclei) {
+              if (u.pulse > 0) u.pulse = Math.max(0, u.pulse - safeDt * 2.5);
+            }
+
+            // Estimate smoothed multiplication factor k & history chart
+            kTimer += safeDt;
+            if (kTimer >= 0.45) {
+              const rawK = genConsumed > 0 ? genSpawned / genConsumed : (neutrons.length > 0 ? 1.0 : 0);
+              kSmooth = kSmooth * 0.58 + clamp(rawK, 0, 3.2) * 0.42;
+              genSpawned = 0;
+              genConsumed = 0;
+              kTimer = 0;
+            }
+
+            histTimer += safeDt;
+            if (histTimer >= 0.18) {
+              history.push({ n: neutrons.length, f: fissions });
+              if (history.length > 68) history.shift();
+              histTimer = 0;
             }
           },
           draw(ctx, w, h) {
-            const col = C();
-            drawGrid(ctx, 0, 0, w, h, 40);
-            // Control rod
-            ctx.fillStyle = col.metal;
-            ctx.fillRect(w * 0.5 - 6, 0, 12, rod * h);
-            drawLabel(ctx, __t('s.10aa37be'), w * 0.5, Math.max(16, rod * h - 10), col.dim, false, 'center');
-            // Nuclei
-            nuclei.forEach(u => {
-              if (!u.alive) return;
-              ctx.fillStyle = col.accent;
-              ctx.beginPath(); ctx.arc(u.x * w, u.y * h, 14, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#051109'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('U', u.x * w, u.y * h);
-            });
-            // Expanding fission shockwaves
-            waves.forEach(wv => {
-              ctx.save(); ctx.globalAlpha = Math.max(0, 1 - wv.r / 0.16);
-              ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.arc(wv.x * w, wv.y * h, wv.r * Math.min(w, h), 0, Math.PI * 2); ctx.stroke();
+            const col = C(), light = col.light;
+            const leftW = Math.round(w * 0.69);
+            const rightX = leftW + 10;
+            const rightW = w - rightX - 18;
+            const panelH = h - 36;
+
+            drawBoxPanel(ctx, 18, 18, leftW - 24, panelH, 'LÒ PHẢN ỨNG PHÂN HẠCH ²³⁵U');
+            drawBoxPanel(ctx, rightX, 18, rightW, panelH, 'HỆ SỐ NHÂN k & CÔNG SUẤT');
+
+            // Core area inside left panel
+            const cx = 32, cy = 54, cw = leftW - 52, ch = panelH - 54;
+            coreRect = { x: cx, y: cy, w: cw, h: ch };
+            const mapX = nx => cx + nx * cw;
+            const mapY = ny => cy + ny * ch;
+
+            // Reactor vessel background with live Cherenkov glow
+            const powerGlow = clamp((neutrons.length * 0.025) + (waves.length * 0.12), 0, 0.85);
+            ctx.save();
+            const bgGrad = ctx.createRadialGradient(
+              cx + cw * 0.52, cy + ch * 0.5, 18,
+              cx + cw * 0.52, cy + ch * 0.5, Math.max(cw, ch) * 0.7
+            );
+            if (useModerator) {
+              bgGrad.addColorStop(0, `rgba(14,165,233,${(0.14 + powerGlow * 0.24).toFixed(3)})`);
+              bgGrad.addColorStop(0.6, light ? 'rgba(224,242,254,0.45)' : 'rgba(12,74,110,0.28)');
+              bgGrad.addColorStop(1, light ? 'rgba(241,245,249,0.72)' : 'rgba(15,23,42,0.85)');
+            } else {
+              bgGrad.addColorStop(0, light ? `rgba(251,191,36,${(0.06 + powerGlow * 0.18).toFixed(3)})` : `rgba(245,158,11,${(0.06 + powerGlow * 0.20).toFixed(3)})`);
+              bgGrad.addColorStop(1, light ? 'rgba(241,245,249,0.75)' : 'rgba(15,23,42,0.92)');
+            }
+            ctx.fillStyle = bgGrad;
+            ctx.strokeStyle = useModerator ? (light ? 'rgba(2,132,199,0.45)' : 'rgba(56,189,248,0.42)') : col.grid;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(cx, cy, cw, ch, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Subtle moderator horizontal wave shimmer
+            if (useModerator) {
+              ctx.strokeStyle = light ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.12)';
+              ctx.lineWidth = 1.2;
+              for (let wy = cy + 28; wy < cy + ch - 18; wy += 32) {
+                ctx.beginPath();
+                for (let wx = cx + 10; wx < cx + cw - 10; wx += 14) {
+                  const dy = Math.sin(wx * 0.03 + simTime * 1.8 + wy) * 3;
+                  wx === cx + 10 ? ctx.moveTo(wx, wy + dy) : ctx.lineTo(wx, wy + dy);
+                }
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+
+            // Neutron emitter nozzle on the left wall
+            const emY = mapY(0.5);
+            ctx.save();
+            ctx.fillStyle = light ? '#475569' : '#64748b';
+            ctx.beginPath();
+            ctx.roundRect(cx - 2, emY - 12, 16, 24, 4);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(cx + 12, emY - 5, 4, 10);
+            ctx.restore();
+
+            // Control rod bank (3 metallic cadmium/boron rods)
+            const rodH = rod * ch;
+            for (const rxNorm of ROD_XS) {
+              const rx = mapX(rxNorm);
+              // Faint dashed guide track
+              ctx.save();
+              ctx.strokeStyle = light ? 'rgba(100,116,139,0.22)' : 'rgba(148,163,184,0.20)';
+              ctx.setLineDash([4, 5]);
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(rx, cy + 2);
+              ctx.lineTo(rx, cy + ch - 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              if (rodH > 3) {
+                const rg = ctx.createLinearGradient(rx - 7, 0, rx + 7, 0);
+                rg.addColorStop(0, '#334155');
+                rg.addColorStop(0.4, '#64748b');
+                rg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = rg;
+                ctx.beginPath();
+                ctx.roundRect(rx - 7, cy, 14, rodH, [0, 0, 5, 5]);
+                ctx.fill();
+                // Cadmium tip accent
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(rx - 7, cy + Math.max(0, rodH - 6), 14, Math.min(6, rodH));
+                // Subtle diagonal hatch
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 1;
+                for (let yy = cy + 10; yy < cy + rodH - 8; yy += 14) {
+                  ctx.beginPath(); ctx.moveTo(rx - 5, yy); ctx.lineTo(rx + 5, yy - 5); ctx.stroke();
+                }
+              }
               ctx.restore();
-            });
-            // Neutrons
-            ctx.fillStyle = col.coral;
-            neutrons.forEach(n => {
-              ctx.beginPath(); ctx.arc(n.x * w, n.y * h, 4.5, 0, Math.PI * 2); ctx.fill();
-            });
-            api.setReadout('fiss', `${fissions} / ${nuclei.length}`);
-            api.setReadout('n', `${neutrons.length}`, col.coral);
-            api.setReadout('E', `${fissions * 200} MeV`, col.amber);
-            api.setStatus(__t('s.95e94161', fissions, fissions * 200));
+            }
+
+            // Label on middle control rod
+            drawLabel(ctx, __t('s.10aa37be'), mapX(ROD_XS[1]), Math.max(cy + 14, cy + rodH + 12), col.dim, true, 'center');
+
+            // Rod absorption flashes
+            for (const rf of rodFlashes) {
+              ctx.save();
+              const r = (1 - rf.life) * 20 + 6;
+              ctx.globalAlpha = rf.life;
+              ctx.fillStyle = '#fb923c';
+              ctx.beginPath();
+              ctx.arc(mapX(rf.x), mapY(rf.y), r * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(mapX(rf.x), mapY(rf.y), r, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Expanding fission shockwaves
+            for (const wv of waves) {
+              const t = 1 - wv.r / wv.maxR;
+              ctx.save();
+              ctx.globalAlpha = clamp(t, 0, 1);
+              ctx.strokeStyle = wv.color;
+              ctx.lineWidth = wv.lw * (0.4 + 0.6 * t);
+              ctx.beginPath();
+              ctx.arc(mapX(wv.x), mapY(wv.y), wv.r * Math.min(cw, ch), 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Energy / gamma sparks
+            for (const sp of sparks) {
+              ctx.save();
+              ctx.globalAlpha = clamp(sp.life / sp.maxLife, 0, 1);
+              ctx.fillStyle = sp.color;
+              ctx.beginPath();
+              ctx.arc(mapX(sp.x), mapY(sp.y), 2.3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            // Nuclei (U-235 glowing emerald, U-238 muted slate)
+            for (const u of nuclei) {
+              if (!u.alive) continue;
+              const ux = mapX(u.x), uy = mapY(u.y);
+              const breath = 1 + Math.sin(simTime * 2.4 + u.phase) * 0.04;
+              const radPx = (u.type === 'U235' ? 13.5 : 12.0) * breath;
+
+              ctx.save();
+              if (u.type === 'U235') {
+                // Soft fissile halo
+                ctx.fillStyle = 'rgba(16,185,129,0.18)';
+                ctx.beginPath(); ctx.arc(ux, uy, radPx + 4.5, 0, Math.PI * 2); ctx.fill();
+                const ng = ctx.createRadialGradient(ux - 4, uy - 4, 2, ux, uy, radPx);
+                ng.addColorStop(0, '#a7f3d0');
+                ng.addColorStop(0.45, '#10b981');
+                ng.addColorStop(1, '#047857');
+                ctx.fillStyle = ng;
+                ctx.beginPath(); ctx.arc(ux, uy, radPx, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#052e16';
+                ctx.font = 'bold 8.5px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('235', ux, uy + 0.5);
+              } else {
+                const ng = ctx.createRadialGradient(ux - 3, uy - 3, 2, ux, uy, radPx);
+                ng.addColorStop(0, light ? '#cbd5e1' : '#94a3b8');
+                ng.addColorStop(0.6, light ? '#64748b' : '#475569');
+                ng.addColorStop(1, light ? '#334155' : '#1e293b');
+                ctx.fillStyle = ng;
+                ctx.beginPath(); ctx.arc(ux, uy, radPx, 0, Math.PI * 2); ctx.fill();
+                if (u.pulse > 0) {
+                  ctx.strokeStyle = `rgba(251,146,60,${u.pulse.toFixed(2)})`;
+                  ctx.lineWidth = 2.4;
+                  ctx.beginPath(); ctx.arc(ux, uy, radPx + 3, 0, Math.PI * 2); ctx.stroke();
+                }
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 8px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('238', ux, uy + 0.5);
+              }
+              ctx.restore();
+            }
+
+            // Daughter nuclei (Ba-141 & Kr-92) with fading trails
+            for (const fg of fragments) {
+              const alpha = clamp(fg.life / fg.maxLife, 0, 1);
+              ctx.save();
+              ctx.globalAlpha = alpha * 0.55;
+              if (fg.trail.length > 1) {
+                ctx.strokeStyle = fg.colorA;
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                fg.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(mapX(pt.x), mapY(pt.y)) : ctx.lineTo(mapX(pt.x), mapY(pt.y)));
+                ctx.stroke();
+              }
+              ctx.globalAlpha = alpha;
+              const fx = mapX(fg.x), fy = mapY(fg.y);
+              const fgrad = ctx.createRadialGradient(fx - 2.5, fy - 2.5, 1, fx, fy, fg.r);
+              fgrad.addColorStop(0, '#fef9c3');
+              fgrad.addColorStop(0.45, fg.colorA);
+              fgrad.addColorStop(1, fg.colorB);
+              ctx.fillStyle = fgrad;
+              ctx.beginPath(); ctx.arc(fx, fy, fg.r, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 7.5px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(fg.label, fx, fy + 0.5);
+              ctx.restore();
+            }
+
+            // Neutrons (fast = red/orange, thermal = bright cyan/sky) with glowing trails
+            for (const n of neutrons) {
+              const nx = mapX(n.x), ny = mapY(n.y);
+              const nCol = n.thermal ? '#38bdf8' : '#fb7185';
+              const nCore = n.thermal ? '#e0f2fe' : '#ffe4e6';
+              ctx.save();
+              if (n.trail.length > 1) {
+                ctx.strokeStyle = nCol;
+                ctx.globalAlpha = 0.38;
+                ctx.lineWidth = n.thermal ? 2.4 : 2.0;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                n.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(mapX(pt.x), mapY(pt.y)) : ctx.lineTo(mapX(pt.x), mapY(pt.y)));
+                ctx.stroke();
+              }
+              ctx.globalAlpha = 0.28;
+              ctx.fillStyle = nCol;
+              ctx.beginPath(); ctx.arc(nx, ny, 8.2, 0, Math.PI * 2); ctx.fill();
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = nCol;
+              ctx.beginPath(); ctx.arc(nx, ny, 4.4, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = nCore;
+              ctx.beginPath(); ctx.arc(nx - 1.2, ny - 1.2, 1.8, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+
+            // Compact inline legend along bottom of core
+            const ly = cy + ch - 12;
+            const legendItems = [
+              { c: '#10b981', t: '²³⁵U' },
+              { c: '#64748b', t: '²³⁸U' },
+              { c: '#38bdf8', t: 'n nhiệt' },
+              { c: '#fb7185', t: 'n nhanh' },
+              { c: '#fb923c', t: 'Ba / Kr' }
+            ];
+            let lx = cx + 14;
+            ctx.save();
+            ctx.font = '600 10px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.textBaseline = 'middle';
+            for (const it of legendItems) {
+              ctx.fillStyle = it.c;
+              ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = light ? '#334155' : '#cbd5e1';
+              ctx.textAlign = 'left';
+              ctx.fillText(it.t, lx + 8, ly + 0.5);
+              lx += ctx.measureText(it.t).width + 24;
+            }
+            ctx.restore();
+
+            // --- RIGHT PANEL: k-FACTOR GAUGE, SPARKLINE & STATS ---
+            const rx = rightX + 16, rw = rightW - 32;
+            let ry = 56;
+
+            // 1. Multiplication factor k gauge
+            const kStatus = kSmooth < 0.85 ? 'Dưới tới hạn' : (kSmooth <= 1.18 ? 'Tới hạn (ổn định)' : 'Vượt tới hạn!');
+            const kCol = kSmooth < 0.85 ? '#0284c7' : (kSmooth <= 1.18 ? '#10b981' : '#ef4444');
+            drawLabel(ctx, `Hệ số nhân neutron k ≈ ${fmt(kSmooth, 2)}`, rx, ry, col.text, true, 'left');
+            ry += 18;
+            drawLabel(ctx, kStatus, rx, ry, kCol, true, 'left');
+            ry += 16;
+
+            const barH = 18;
+            const kFrac = clamp(kSmooth / 2.2, 0, 1);
+            ctx.save();
+            const kg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+            kg.addColorStop(0, '#0284c7');
+            kg.addColorStop(0.45, '#10b981');
+            kg.addColorStop(0.62, '#f59e0b');
+            kg.addColorStop(1, '#ef4444');
+            ctx.fillStyle = light ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.16)';
+            ctx.beginPath(); ctx.roundRect(rx, ry, rw, barH, 8); ctx.fill();
+            ctx.fillStyle = kg;
+            ctx.beginPath(); ctx.roundRect(rx, ry, Math.max(8, kFrac * rw), barH, 8); ctx.fill();
+            // k = 1 marker
+            const xOne = rx + (1.0 / 2.2) * rw;
+            ctx.strokeStyle = light ? '#0f172a' : '#fff';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(xOne, ry - 3); ctx.lineTo(xOne, ry + barH + 3); ctx.stroke();
+            ctx.restore();
+            ry += barH + 14;
+            drawLabel(ctx, '0', rx, ry, col.dim, false, 'left');
+            drawLabel(ctx, 'k=1', xOne, ry, col.text, false, 'center');
+            drawLabel(ctx, '2.2+', rx + rw, ry, col.dim, false, 'right');
+
+            // 2. Live sparkline: active neutrons n(t)
+            ry += 26;
+            drawLabel(ctx, 'Số neutron hoạt động n(t)', rx, ry, col.text, true, 'left');
+            ry += 14;
+            const plotH = Math.min(126, Math.max(82, panelH * 0.30));
+            ctx.save();
+            ctx.fillStyle = light ? 'rgba(241,245,249,0.75)' : 'rgba(15,23,42,0.55)';
+            ctx.strokeStyle = col.grid;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(rx, ry, rw, plotH, 8); ctx.fill(); ctx.stroke();
+
+            if (history.length > 1) {
+              const maxN = Math.max(10, ...history.map(p => p.n));
+              // Area fill
+              ctx.beginPath();
+              history.forEach((pt, idx) => {
+                const px = rx + (idx / (history.length - 1)) * rw;
+                const py = ry + plotH - 8 - (pt.n / maxN) * (plotH - 18);
+                idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+              });
+              ctx.lineTo(rx + rw, ry + plotH - 4);
+              ctx.lineTo(rx, ry + plotH - 4);
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(56,189,248,0.18)';
+              ctx.fill();
+
+              // Stroke line
+              ctx.beginPath();
+              history.forEach((pt, idx) => {
+                const px = rx + (idx / (history.length - 1)) * rw;
+                const py = ry + plotH - 8 - (pt.n / maxN) * (plotH - 18);
+                idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+              });
+              ctx.strokeStyle = light ? '#0284c7' : '#38bdf8';
+              ctx.lineWidth = 2.2;
+              ctx.stroke();
+            }
+            ctx.restore();
+            ry += plotH + 20;
+
+            // 3. Summary metrics box
+            const remU = totalU235 - fissions;
+            const totalMeV = fissions * 200;
+            const rowsInfo = [
+              ['²³⁵U còn lại', `${remU} / ${totalU235}`, '#10b981'],
+              ['Hấp thụ (thanh/²³⁸U)', `${absorbed}`, '#f59e0b'],
+              ['Thoát khỏi lò', `${escaped}`, col.dim],
+              ['Năng lượng tỏa ra', `${totalMeV} MeV`, col.amber]
+            ];
+            for (const [lb, vl, cc] of rowsInfo) {
+              drawLabel(ctx, lb, rx, ry, col.dim, false, 'left');
+              drawLabel(ctx, vl, rx + rw, ry, cc, true, 'right');
+              ry += 22;
+            }
+
+            api.setReadout('fiss', `${fissions} / ${totalU235}`);
+            api.setReadout('n', `${neutrons.length}`, col.cyan);
+            api.setReadout('E', `${totalMeV} MeV`, col.amber);
+            api.setReadout('k_eff', `${fmt(kSmooth, 2)} (${kStatus})`, kCol);
+            api.setStatus(`Phân hạch: ${fissions}/${totalU235} • Năng lượng: ${totalMeV} MeV • Bấm vào lò để bắn neutron`);
           }
         };
       }
@@ -2570,8 +4112,10 @@ const SIMS_THERMO_MODERN = [
             // Background reference lines: 0°C (freezing) & 100°C (boiling)
             const yOfC = c => botY - clamp((c + 273) / 423, 0, 1) * tH;
             const refLines = [
-              { c: 0, lbl: 'Đóng băng (0°C)', color: col.cyan },
-              { c: 100, lbl: 'Nước sôi (100°C)', color: col.coral }
+              { c: -273, lbl: 'Độ không tuyệt đối (0 K = −273,15 °C)', color: col.accent },
+              { c: 0, lbl: 'Đóng băng (0 °C = 273,15 K)', color: col.cyan },
+              { c: 37, lbl: 'Cơ thể người (37 °C ≈ 310,15 K)', color: col.amber },
+              { c: 100, lbl: 'Nước sôi (100 °C = 373,15 K)', color: col.coral }
             ];
             refLines.forEach(rf => {
               const ry = yOfC(rf.c);
@@ -3452,6 +4996,7 @@ const SIMS_THERMO_MODERN = [
       guide: __t('s.605c0d18'),
       create(api) {
         let level = 50; // Mức nhiệt tương đối trong khoảng tồn tại của từng thể (0–100%)
+        let showTransitions = true;
         let tt = 0;
 
         const stateTemps = (lvl) => {
@@ -3501,6 +5046,7 @@ const SIMS_THERMO_MODERN = [
         }));
 
         api.addSlider({ label: 'Mức nhiệt mỗi thể', min: 0, max: 100, step: 1, value: level, unit: '%', decimals: 0, onChange: v => level = v });
+        api.addToggle({ label: 'Mũi tên chuyển thể', checked: showTransitions, onChange: v => showTransitions = !!v });
         api.addReadout('ice', 'Nước đá', '-41 °C (233 K)');
         api.addReadout('liq', 'Nước lỏng', '50 °C (323 K)');
         api.addReadout('gas', 'Hơi nước', '201 °C (474 K)');
@@ -3596,7 +5142,7 @@ const SIMS_THERMO_MODERN = [
         }
 
         return {
-          reset() { level = 50; tt = 0; gasMols.forEach(m => m.trail = []); },
+          reset() { level = 50; showTransitions = true; tt = 0; gasMols.forEach(m => m.trail = []); },
           update(dt) {
             tt += dt;
             const st = stateTemps(level);
@@ -4079,6 +5625,73 @@ const SIMS_THERMO_MODERN = [
               ctx.font = '600 10.5px system-ui, sans-serif';
               ctx.textAlign = 'center';
               ctx.fillText('Rất xa nhau · chuyển động hỗn loạn nhanh', xCols[2] + cw / 2, yBotRow + ch - 13);
+            }
+
+            // Phase transition bridge arrows (KNTT 12 — Bài 1: Sự chuyển thể)
+            if (showTransitions) {
+              const drawPairArrow = (xLeft, xRight, cy, topLabel, botLabel, colHot, colCold) => {
+                const arrowFn = (x1, y1, x2, y2, color) => {
+                  if (window.DrawKit && typeof window.DrawKit.arrow === 'function') {
+                    window.DrawKit.arrow(ctx, x1, y1, x2, y2, { color, lineWidth: 2, headSize: 6 });
+                    return;
+                  }
+                  const ang = Math.atan2(y2 - y1, x2 - x1);
+                  ctx.save();
+                  ctx.strokeStyle = color;
+                  ctx.fillStyle = color;
+                  ctx.lineWidth = 2;
+                  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                  ctx.beginPath();
+                  ctx.moveTo(x2, y2);
+                  ctx.lineTo(x2 - 6 * Math.cos(ang - 0.5), y2 - 6 * Math.sin(ang - 0.5));
+                  ctx.lineTo(x2 - 6 * Math.cos(ang + 0.5), y2 - 6 * Math.sin(ang + 0.5));
+                  ctx.closePath(); ctx.fill();
+                  ctx.restore();
+                };
+                const pillW = Math.max(82, Math.min(118, cw * 0.44));
+                const mx = (xLeft + xRight) / 2;
+                ctx.save();
+                rrect(ctx, mx - pillW / 2, cy - 23, pillW, 46, 10);
+                ctx.fillStyle = dark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)';
+                ctx.fill();
+                ctx.strokeStyle = dark ? 'rgba(148,163,184,0.35)' : 'rgba(15,23,42,0.14)';
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+
+                ctx.font = '700 9.5px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = colHot;
+                ctx.fillText(topLabel, mx, cy - 13);
+                arrowFn(mx - pillW * 0.34, cy - 4, mx + pillW * 0.34, cy - 4, colHot);
+
+                arrowFn(mx + pillW * 0.34, cy + 5, mx - pillW * 0.34, cy + 5, colCold);
+                ctx.fillStyle = colCold;
+                ctx.fillText(botLabel, mx, cy + 14.5);
+                ctx.restore();
+              };
+
+              const yMid = yTopRow + ch * 0.52;
+              drawPairArrow(xCols[0] + cw, xCols[1], yMid, 'Nóng chảy (+Q)', 'Đông đặc (−Q)', dark ? '#fb923c' : '#ea580c', dark ? '#38bdf8' : '#0284c7');
+              drawPairArrow(xCols[1] + cw, xCols[2], yMid, 'Hoá hơi (+Q)', 'Ngưng tụ (−Q)', dark ? '#fb923c' : '#ea580c', dark ? '#2dd4bf' : '#0d9488');
+
+              // Compact sublimation/deposition note bar at very bottom center
+              const noteW = Math.min(340, w - pad * 2);
+              const nx = (w - noteW) / 2;
+              const ny = yTopRow + ch + gap / 2 - 11;
+              ctx.save();
+              rrect(ctx, nx, ny, noteW, 22, 11);
+              ctx.fillStyle = dark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.94)';
+              ctx.fill();
+              ctx.strokeStyle = dark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.12)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.font = '600 10px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('Rắn sang Khí: Thăng hoa (+Q)  |  Khí sang Rắn: Ngưng kết (−Q)', w / 2, ny + 11.5);
+              ctx.restore();
             }
 
             api.setReadout('ice', `${Math.round(st.iceC)} °C (${Math.round(st.iceK)} K)`, accIce);
