@@ -146,6 +146,12 @@ function openHome(ctx){
   panel.replaceChildren(catalogView);
 }
 function openExams(){
+  if(code==="en"){
+    import("./toeic-practice.js").then(m=>m.mountToeicPractice({
+      code,route,course,panel,signal:controller.signal,lesson,state,getState:()=>state,load,notice,say,skill,hard,addNote,rate,resume,change,go
+    })).catch(err=>{if(!controller.signal.aborted)panel.replaceChildren(node("p",err.message));});
+    return;
+  }
   const items=section();
   const lessonLinks=Object.values(catalog).flat().filter(l=>l.reading).length;
   const [exam,subject]=({ja:["jlpt","tieng-nhat"],zh:["hsk","tieng-trung"],ko:["topik","tieng-han"]})[code];
@@ -165,9 +171,36 @@ function openProgress(ctx){
   const target=node("input",null,{type:"number",min:1,max:100,value:state.settings.goal,"aria-label":"Mục tiêu từ mới mỗi ngày"});
   const path=select([["free","Học tự do"],["sequence","Gợi ý theo thứ tự"]],state.settings.path,"Lộ trình học");
   const stats=node("div",null,{class:"nx-metrics"});
-  for(const [name,value] of [["Từ mới hôm nay",`${state.today[today()]||0}/${state.settings.goal}`],["Đến hạn",due],["Đã nhớ ≥ 7 ngày",remembered],
+  const fmtDay=new Intl.DateTimeFormat("sv-SE");
+  const calcStreak=()=>{
+    let s=0,d=new Date();
+    for(let i=0;i<365;i++){
+      const key=fmtDay.format(d);
+      if((state.today[key]||0)>0){s++;d.setDate(d.getDate()-1);}
+      else if(i===0){d.setDate(d.getDate()-1);}
+      else break;
+    }
+    return s;
+  };
+  const streak=calcStreak();
+  for(const [name,value] of [["Chuỗi ngày học",`${streak} ngày`],["Từ mới hôm nay",`${state.today[today()]||0}/${state.settings.goal}`],["Đến hạn",due],["Đã nhớ ≥ 7 ngày",remembered],
     ["Bài đã xong",Object.values(state.courses).filter(Boolean).length],["Từ từng đánh dấu khó",Object.keys(state.difficult).length]]){
     const row=node("div");row.append(node("b",value),node("span",name));stats.append(row);
+  }
+  const weekDays=Array.from({length:7},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()-(6-i));
+    const key=fmtDay.format(d);
+    return {label:key.slice(5),count:state.today[key]||0};
+  });
+  const maxWeek=Math.max(1,state.settings.goal,...weekDays.map(x=>x.count));
+  const chart=node("div",null,{class:"nx-week-chart","aria-label":"Biểu đồ học 7 ngày gần nhất"});
+  for(const day of weekDays){
+    const col=node("div",null,{class:"nx-week-col"});
+    const barEl=node("span",null,{class:"nx-week-bar",title:`${day.label}: ${day.count} từ`});
+    barEl.style.height=`${Math.max(4,Math.round(day.count/maxWeek*100))}%`;
+    col.append(node("small",String(day.count)),node("div",null,{class:"nx-week-track"}),node("span",day.label));
+    col.children[1].append(barEl);
+    chart.append(col);
   }
   const nextDates={};
   for(const card of reviews)if(card.due>Date.now()){const key=new Date(card.due).toISOString().slice(0,10);nextDates[key]=(nextDates[key]||0)+1;}
@@ -186,7 +219,7 @@ function openProgress(ctx){
       notice("Đã khôi phục tiến độ.");
     }catch(error){notice(error.message);}
   },{signal:ctx.signal});
-  panel.replaceChildren(node("h3","Tiến độ học"),section(stats,
+  panel.replaceChildren(node("h3","Tiến độ học"),section(stats,chart,
     bar(field("Mục tiêu mỗi ngày",target),field("Lộ trình",path),button("Lưu mục tiêu",async()=>{
       await quiet(s=>{s.settings.goal=Math.max(1,Math.min(100,Math.trunc(target.valueAsNumber||8)));s.settings.path=path.value;});
       if(!ctx.signal.aborted)draw();

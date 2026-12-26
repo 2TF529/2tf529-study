@@ -1,0 +1,168 @@
+[
+  {
+    "id": "c1-strategy-ops",
+    "title": "C1 · Chiến lược & Vận hành",
+    "words": [
+      {
+        "id": "en:c1-1",
+        "term": "consolidate",
+        "reading": "/kənˈsɒl.ɪ.deɪt/",
+        "pos": "v.",
+        "vi": "hợp nhất, củng cố",
+        "collocation": "consolidate operations",
+        "example": "The company decided to consolidate two regional warehouses.",
+        "exampleVi": "Công ty quyết định hợp nhất hai kho khu vực."
+      },
+      {
+        "id": "en:c1-2",
+        "term": "feasibility",
+        "reading": "/ˌfiː.zəˈbɪl.ə.ti/",
+        "pos": "n.",
+        "vi": "tính khả thi",
+        "collocation": "feasibility study",
+        "example": "Consultants completed a feasibility study before expansion.",
+        "exampleVi": "Các cố vấn đã hoàn thành nghiên cứu khả thi trước khi mở rộng."
+      },
+      {
+        "id": "en:c1-3",
+        "term": "streamline",
+        "reading": "/ˈstriːm.laɪn/",
+        "pos": "v.",
+        "vi": "tinh gọn quy trình",
+        "collocation": "streamline workflow",
+        "example": "New software will streamline our approval workflow.",
+        "exampleVi": "Phần mềm mới sẽ tinh gọn quy trình phê duyệt của chúng tôi."
+      },
+      {
+        "id": "en:c1-4",
+        "term": "contingency",
+        "reading": "/kənˈtɪn.dʒən.si/",
+        "pos": "n.",
+        "vi": "kế hoạch dự phòng",
+        "collocation": "contingency plan",
+        "example": "Always maintain a contingency plan for supply disruptions.",
+        "exampleVi": "Luôn duy trì kế hoạch dự phòng cho gián đoạn nguồn cung."
+      },
+      {
+        "id": "en:c1-5",
+        "term": "incentive",
+        "reading": "/ɪnˈsen.tɪv/",
+        "pos": "n.",
+        "vi": "chính sách khuyến khích",
+        "collocation": "financial incentive",
+        "example": "Early-payment incentives improved our cash flow.",
+        "exampleVi": "Ưu đãi thanh toán sớm đã cải thiện dòng tiền."
+      },
+      {
+        "id": "en:c1-6",
+        "term": "discrepancy",
+        "reading": "/dɪˈskrep.ən.si/",
+        "pos": "n.",
+        "vi": "sự sai lệch, chênh lệch",
+        "collocation": "minor discrepancy",
+        "example": "Auditors flagged a discrepancy in the shipping log.",
+        "exampleVi": "Kiểm toán viên phát hiện sai lệch trong nhật ký giao hàng."
+      },
+      {
+        "id": "en:c1-7",
+        "term": "mandatory",
+        "reading": "/ˈmæn.də.tər.i/",
+        "pos": "adj.",
+        "vi": "bắt buộc",
+        "collocation": "mandatory compliance",
+        "example": "Annual cybersecurity training is mandatory for all staff.",
+        "exampleVi": "Đào tạo an ninh mạng hằng năm là bắt buộc với toàn bộ nhân viên."
+      },
+      {
+        "id": "en:c1-8",
+        "term": "implement",
+        "reading": "/ˈɪm.plɪ.ment/",
+        "pos": "v.",
+        "vi": "triển khai thực thi",
+        "collocation": "implement a strategy",
+        "example": "Branches will implement the updated procedure in Q3.",
+        "exampleVi": "Các chi nhánh sẽ triển khai quy trình mới vào quý 3."
+      },
+      {
+        "id": "en:c1-9",
+        "term": "exceed",
+        "reading": "/ɪkˈsiːd/",
+        "pos": "v.",
+        "vi": "vượt quá",
+        "collocation": "exceed expectations",
+        "example": "First-year subscriptions exceeded initial projections.",
+        "exampleVi": "Số lượng đăng ký năm đầu vượt quá dự báo ban đầu."
+      },
+      {
+        "id": "en:c1-10",
+        "term": "procurement",
+        "reading": "/prəˈkjʊə.mənt/",
+        "pos": "n.",
+        "vi": "công tác mua sắm vật tư",
+        "collocation": "procurement policy",
+        "example": "The procurement office reviewed three vendor bids.",
+        "exampleVi": "Bộ phận mua sắm đã xem xét ba hồ sơ thầu nhà cung cấp."
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "Đảo ngữ điều kiện loại 1 (Should + S + V)",
+        "usage": "Thay cho 'If S + should + V', rất phổ biến trong văn bản doanh nghiệp TOEIC Part 6–7.",
+        "commonError": "Lỗi thường gặp: chia động từ thêm -s sau chủ ngữ (Should he needs → Should he need).",
+        "example": "Should you require further assistance, please contact our desk.",
+        "vi": "Nếu quý khách cần hỗ trợ thêm, vui lòng liên hệ quầy dịch vụ.",
+        "prompt": "Chọn câu đảo ngữ đúng:",
+        "choices": [
+          "Should any issue arise, notify IT immediately.",
+          "Should any issue arises, notify IT immediately.",
+          "Should arise any issue, notify IT immediately."
+        ],
+        "answer": "Should any issue arise, notify IT immediately."
+      },
+      {
+        "pattern": "Thức giả định (Subjunctive: require/recommend/essential that + S + V bare)",
+        "usage": "Sau các động từ/tính từ yêu cầu, đề xuất, dùng động từ nguyên mẫu không 'to'.",
+        "commonError": "Lỗi thường gặp: It is essential that he attends → attend.",
+        "example": "It is essential that every vendor sign the revised agreement.",
+        "vi": "Điều thiết yếu là mọi nhà cung cấp phải ký thỏa thuận sửa đổi.",
+        "prompt": "Điền dạng đúng: The auditor recommended that the firm ___ its records.",
+        "choices": [
+          "update",
+          "updates",
+          "updated"
+        ],
+        "answer": "update"
+      }
+    ],
+    "reading": {
+      "title": "Operational Streamlining Memo",
+      "sentences": [
+        [
+          "Following last month's feasibility study, leadership approved warehouse consolidation.",
+          "Sau nghiên cứu khả thi tháng trước, ban lãnh đạo đã phê duyệt việc hợp nhất kho.",
+          0,
+          4600
+        ],
+        [
+          "Our goal is to streamline regional logistics while eliminating inventory discrepancies.",
+          "Mục tiêu của chúng ta là tinh gọn hậu cần khu vực đồng thời loại bỏ chênh lệch tồn kho.",
+          4700,
+          9600
+        ],
+        [
+          "A contingency plan remains in place should unexpected carrier delays occur.",
+          "Kế hoạch dự phòng vẫn sẵn sàng nếu phát sinh chậm trễ ngoài dự kiến từ đơn vị vận chuyển.",
+          9700,
+          14400
+        ]
+      ],
+      "prompt": "Why is management consolidating the warehouses?",
+      "choices": [
+        "To streamline logistics and reduce inventory discrepancies",
+        "To shut down online orders permanently",
+        "To cancel all vendor agreements"
+      ],
+      "answer": "To streamline logistics and reduce inventory discrepancies"
+    }
+  }
+]
