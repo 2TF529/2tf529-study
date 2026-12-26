@@ -16,20 +16,41 @@ const {course}=Astro.props;
   <slot slot="header-title"><h1>{course.name}</h1></slot>
   <main class="nx nx-course container" id="language-course" data-code={course.code} data-revision={revision} data-route={Astro.params.course}>
     <header class="nx-header">
-      <nav aria-label="Vị trí"><a href="/nuot-ngoai-ngu.html">Nuốt ngoại ngữ</a><span aria-hidden="true"> / </span><span aria-current="page">{course.language}</span></nav>
-      <div class="nx-title"><span class="nx-glyph" lang={course.lang} aria-hidden="true">{course.glyph}</span><div><h2>{course.name}</h2><p>{course.tag}</p></div>
-        <button type="button" data-focus class="nx-focus" aria-pressed="false">Tập trung</button>
+      <nav class="nx-breadcrumb" aria-label="Vị trí">
+        <a href="/nuot-ngoai-ngu.html">Nuốt ngoại ngữ</a><span aria-hidden="true">/</span>
+        <button type="button" data-course-home>{course.name}</button><span data-crumb-lesson hidden></span>
+      </nav>
+      <div class="nx-course-cover">
+        <div class="nx-course-identity">
+          <span class="nx-language">{course.language} · {course.tag}</span>
+          <h2>{course.name}</h2>
+          <p>{course.lessons} bài học <span aria-hidden="true">·</span> {course.words} từ và cụm từ</p>
+        </div>
+        <img src={`/language/covers/${Astro.params.course}.svg`} alt="" width="500" height="310" decoding="async">
       </div>
     </header>
     <div class="nx-shell">
       <aside class="nx-rail">
-        <button type="button" class="nx-toggle" data-nav-toggle aria-expanded="true" aria-controls="language-navigation">Mục học</button>
+        <button type="button" class="nx-toggle" data-nav-toggle aria-expanded="true" aria-controls="language-navigation">Điều hướng</button>
         <nav id="language-navigation" aria-label="Mục học">
-          {studyTabs.map(([id,label])=><button type="button" data-tab={id} aria-current={id==='home'?'page':undefined}>{label}</button>)}
+          {studyTabs.filter(([id])=>["home","foundation","dictionary","exams","notebook","progress"].includes(id)).map(([id,label])=>(
+            <button type="button" data-tab={id} aria-current={id==='home'?'page':undefined}>{label}</button>
+          ))}
         </nav>
       </aside>
       <div class="nx-content">
-        <div class="nx-selects"><label>Cấp độ <select data-level></select></label><label>Bài học <select data-lesson></select></label></div>
+        <header class="nx-lesson-head" data-lesson-head hidden>
+          <div class="nx-lesson-heading">
+            <div><p class="nx-eyebrow" data-lesson-level></p><h3 data-lesson-title></h3><p data-lesson-count></p></div>
+            <button type="button" data-focus class="nx-focus" aria-pressed="false">Tập trung</button>
+          </div>
+          <div data-lesson-progress></div>
+          <nav class="nx-skill-tabs" aria-label="Kỹ năng của bài">
+            {studyTabs.filter(([id])=>["words","grammar","reading","audio","writing"].includes(id)).map(([id,label])=>(
+              <button type="button" data-tab={id}>{label}</button>
+            ))}
+          </nav>
+        </header>
         <p class="nx-status" data-status role="status"></p>
         <section data-panel aria-label="Nội dung bài học"></section>
       </div>

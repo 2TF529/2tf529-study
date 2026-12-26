@@ -1,22 +1,28 @@
 import {courses,levelName} from "./courses.mjs";
 import {displayDate,newState,schedule,validateBackup,validateWord,wordKey} from "./engine.mjs";
 import {loader,progressStore} from "./storage.mjs";
-import {bar,button,field,node,section,select,saveFile,speak,stopSpeak} from "./ui.js";
+import {action,bar,button,field,icon,meter,node,section,select,saveFile,speak,stopSpeak} from "./ui.js";
 
 const root=document.getElementById("language-course");
 const code=root.dataset.code,route=root.dataset.route,course=courses[route];
 const load=loader(root.dataset.revision),store=progressStore(code);
 const find=key=>root.querySelector("[data-"+key+"]");
-const panel=find("panel"),status=find("status"),levelMenu=find("level"),lessonMenu=find("lesson");
+const panel=find("panel"),status=find("status");
 const notice=(message="")=>{status.textContent=message;};
 const today=()=>new Intl.DateTimeFormat("sv-SE").format(new Date());
 const query=new URL(location.href).searchParams;
-let activeTab=query.get("tab")||"home", state=newState(), catalog, lessons=[], level,lesson, controller, loadController;
+let activeTab=query.get("tab")||"home", state=newState(), catalog, level,lesson, controller, loadController;
 let persistent=true;
 const tabButtons=[...root.querySelectorAll("[data-tab]")];
+const skills=new Set(["words","grammar","reading","audio","writing"]);
+const tabIcons={home:"book",foundation:"grid",dictionary:"search",exams:"pen",notebook:"bookmark",progress:"check",
+  words:"cards",grammar:"pen",reading:"book",audio:"audio",writing:"pen"};
+for(const item of tabButtons){item.classList.add("nx-action");item.prepend(icon(tabIcons[item.dataset.tab]));}
 if(!tabButtons.some(b=>b.dataset.tab===activeTab))activeTab="home";
 
 const full=find("focus");
+full.classList.add("nx-action");full.prepend(icon("focus"));
+find("course-home").addEventListener("click",()=>go("home"));
 full.addEventListener("click",async()=>{
   if(root.classList.contains("is-focus")){root.classList.remove("is-focus");full.setAttribute("aria-pressed","false");return;}
   if(document.fullscreenElement===root){await document.exitFullscreen();return;}
@@ -27,9 +33,6 @@ const nav=root.querySelector("#language-navigation"),toggle=find("nav-toggle");
 if(matchMedia("(max-width: 780px)").matches){nav.hidden=true;toggle.setAttribute("aria-expanded","false");}
 toggle.addEventListener("click",()=>{nav.hidden=!nav.hidden;toggle.setAttribute("aria-expanded",String(!nav.hidden));});
 
-function putOptions(el,items,value){
-  el.replaceChildren(...items.map(([id,text])=>new Option(text,id)));el.value=value;
-}
 async function change(callback){
   if(!persistent){state=callback(state)||state;notice("Kho tiến độ bị chặn. Thay đổi chỉ còn trong tab đang mở.");return state;}
   state=await store.change(callback);return state;
@@ -37,7 +40,11 @@ async function change(callback){
 function quiet(callback){return change(callback).catch(error=>notice(error.message));}
 function skill(kind){return quiet(s=>{s.skills[kind]=Math.min(1000000,(s.skills[kind]||0)+1);});}
 function hard(word){return quiet(s=>{s.difficult[word.id]=Math.min(10000,(s.difficult[word.id]||0)+1);});}
-function say(text){if(!speak(text,course.lang))notice("Không có giọng đọc cục bộ cho "+course.language.toLowerCase()+".");}
+function say(text){
+  const played=speak(text,course.lang);
+  if(!played)notice("Không có giọng đọc cục bộ cho "+course.language.toLowerCase()+".");
+  return played;
+}
 async function addNote(word){
   try{
     const item=validateWord(word);
@@ -55,7 +62,7 @@ function rate(word,rating){
     for(const date of Object.keys(s.today).sort().slice(0,Math.max(0,Object.keys(s.today).length-365)))delete s.today[date];
     s.review[word.id]=schedule(s.review[word.id],rating);
     if(rating==="again")s.difficult[word.id]=(s.difficult[word.id]||0)+1;
-  });
+  }).then(value=>{showLesson();return value;});
 }
 function resume(index){
   const id=lesson.id;
@@ -71,6 +78,7 @@ function setQuery(params){
 function go(tab,params={}){
   activeTab=tab;
   setQuery({tab,...params});
+  if(skills.has(tab)&&lesson)rememberLesson();
   draw();
 }
 const modules={
@@ -79,25 +87,63 @@ const modules={
   audio:()=>import("./audio.js"),
   lessons:()=>import("./lesson.js")
 };
+function rememberLesson(){
+  const choice={level,lesson:lesson.id};
+  return quiet(s=>{Object.assign(s.settings,choice);});
+}
+function showLesson(signal=controller?.signal){
+  const visible=skills.has(activeTab);
+  find("lesson-head").hidden=!visible;
+  const crumb=find("crumb-lesson");
+  crumb.hidden=activeTab==="home";
+  crumb.textContent=visible?" / "+lesson.title:activeTab==="home"?"":" / "+(tabButtons.find(el=>el.dataset.tab===activeTab)?.textContent||"").trim();
+  if(!visible||!lesson||signal?.aborted)return;
+  const seen=lesson.words.filter(word=>state.review[word.id]).length;
+  const key=level+":"+lesson.id,done=!!state.courses[key];
+  find("lesson-level").textContent=levelName(level);
+  find("lesson-title").textContent=lesson.title;
+  find("lesson-count").textContent=`${lesson.words.length} từ · ${lesson.grammar.length} mẫu ngữ pháp${lesson.reading?" · Có bài đọc":""}`;
+  const row=node("div",null,{class:"nx-progress-line"});
+  row.append(meter(seen,lesson.words.length,"Từ đã học trong bài"),node("span",`${seen}/${lesson.words.length} từ đã học`),
+    action("check",done?"Đã xong bài":"Đánh dấu đã xong",async()=>{
+      await quiet(s=>{s.courses[key]=true;});if(!signal?.aborted)showLesson(signal);
+    },signal,{"aria-pressed":done,disabled:done}));
+  find("lesson-progress").replaceChildren(row);
+}
 function openHome(ctx){
-  const levels=node("div",null,{class:"nx-metrics"});
-  for(const [i,key] of course.levels.entries()){
-    const done=catalog[key].filter(t=>state.courses[key+":"+t.id]).length;
-    const open=button(levelName(key)+" · "+done+"/"+catalog[key].length,()=>chooseLevel(key),ctx.signal);
-    open.style.borderTopColor=["#4c8b75","#687ea1","#986848","#80629a","#ac5949","#688457","#7766a0"][i%7];
-    open.setAttribute("aria-pressed",String(key===level));
-    levels.append(open);
+  const levels=node("div",null,{class:"nx-levels"});
+  for(const key of course.levels){
+    const done=catalog[key].filter(item=>state.courses[key+":"+item.id]).length;
+    const total=catalog[key].length;
+    const book=button("",()=>chooseLevel(key,undefined,"home"),ctx.signal,{
+      class:"nx-book","aria-pressed":String(key===level),"aria-label":levelName(key)+" · "+done+"/"+total+" bài"
+    });
+    book.append(node("strong",levelName(key)),node("small",done?done+"/"+total+" bài đã xong":total+" bài"),
+      meter(done,total,"Tiến độ "+levelName(key)));
+    levels.append(book);
   }
-  const all=course.levels.flatMap(l=>catalog[l].map(t=>[l,t]));
-  const pending=all.find(([l,t])=>!state.courses[l+":"+t.id]);
-  const selected=state.settings.path==="sequence"&&pending?pending:[level,catalog[level].find(l=>l.id===lesson.id)];
-  const content=node("article");
-  content.append(node("h3",selected[1].title),node("p",levelName(selected[0])+" · "+selected[1].words+" từ · "+selected[1].grammar+" mẫu"),
-    bar(button("Học từ vựng",()=>chooseLevel(selected[0],selected[1].id,"words"),ctx.signal),
-      button("Mở ngữ pháp",()=>chooseLevel(selected[0],selected[1].id,"grammar"),ctx.signal),
-      button("Đánh dấu xong bài hiện tại",async()=>{const key=level+":"+lesson.id;await quiet(s=>{s.courses[key]=true;});if(!ctx.signal.aborted)draw();},ctx.signal)));
-  panel.replaceChildren(node("h3","Học tiếp"),section(content),node("h3","Lộ trình theo cấp"),section(levels),
-    node("p","Đây là học liệu mở đầu do 2TF529 biên soạn. Các cấp là gợi ý học, không phải danh sách chính thức của kỳ thi.",{class:"nx-muted"}));
+  const all=course.levels.flatMap(l=>catalog[l].map(item=>[l,item]));
+  const pending=all.find(([l,item])=>!state.courses[l+":"+item.id]);
+  const saved=all.find(([l,item])=>l===state.settings.level&&item.id===state.settings.lesson);
+  const [resumeLevel,resumeLesson]=(state.settings.path==="sequence"?pending:saved)||saved||pending||all[0];
+  const next=node("div"),banner=node("div",null,{class:"nx-continue"});
+  next.append(node("p",levelName(resumeLevel),{class:"nx-eyebrow"}),node("h3",resumeLesson.title),
+    node("p",resumeLesson.words+" từ · "+resumeLesson.grammar+" mẫu ngữ pháp"));
+  banner.append(next,action("play",saved?"Tiếp tục học":"Bắt đầu học",()=>chooseLevel(resumeLevel,resumeLesson.id,"words"),ctx.signal,{class:"nx-primary"}));
+  const list=node("div",null,{class:"nx-lesson-list"});
+  for(const [index,item] of catalog[level].entries()){
+    const done=state.courses[level+":"+item.id];
+    const started=saved?.[0]===level&&saved[1].id===item.id||Object.keys(state.review).some(id=>id.startsWith(code+":"+level+":"+item.id+":"));
+    const row=button("",()=>chooseLevel(level,item.id,"words"),ctx.signal,{class:"nx-lesson-row","data-open-lesson":item.id});
+    const title=node("span");
+    title.append(node("strong",item.title),node("small",`${item.words} từ · ${item.grammar} mẫu${item.reading?" · Có đoạn đọc":""}`));
+    row.append(node("span",String(index+1).padStart(2,"0"),{class:"nx-lesson-no","aria-hidden":true}),title,
+      node("span",done?"Đã xong":started?"Đang học":"Chưa học",{class:"nx-lesson-state"}),icon(done?"check":"arrow"));
+    list.append(row);
+  }
+  const catalogView=node("section",null,{class:"nx-catalog","aria-label":"Lộ trình "+course.name});
+  catalogView.append(banner,node("h3","Chọn cấp độ"),levels,node("h3","Bài theo chủ đề · "+levelName(level)),list);
+  panel.replaceChildren(catalogView);
 }
 function openExams(){
   const items=section();
@@ -158,6 +204,8 @@ async function draw(){
   controller?.abort();stopSpeak();
   const local=controller=new AbortController();
   const tab=activeTab;
+  root.dataset.view=tab;
+  showLesson(local.signal);
   for(const b of tabButtons)b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
   panel.replaceChildren();
   if(persistent)notice("");
@@ -180,24 +228,17 @@ async function chooseLevel(next,preferred,nextTab=activeTab){
   loadController?.abort();
   const request=loadController=new AbortController();
   try{
-    putOptions(levelMenu,course.levels.map(key=>[key,levelName(key)]),next);
     const data=await load.get(code+"-lesson-"+next,request.signal);
     if(request.signal.aborted)return;
-    lessons=data;level=next;
+    level=next;
     const desired=preferred||state.settings.lesson;
-    lesson=lessons.find(m=>m.id===desired)||lessons[0];
-    putOptions(lessonMenu,lessons.map(m=>[m.id,m.title]),lesson.id);
+    lesson=data.find(m=>m.id===desired)||data[0];
     activeTab=nextTab;
     setQuery({level,lesson:lesson.id,tab:activeTab});
-    quiet(s=>{s.settings.level=level;s.settings.lesson=lesson.id;});
-    await draw();
+    if(skills.has(nextTab))await rememberLesson();
+    if(!request.signal.aborted)await draw();
   }catch(error){if(!request.signal.aborted)notice(error.message);}
 }
-levelMenu.addEventListener("change",()=>chooseLevel(levelMenu.value));
-lessonMenu.addEventListener("change",()=>{
-  lesson=lessons.find(row=>row.id===lessonMenu.value)||lesson;
-  setQuery({lesson:lesson.id});quiet(s=>{s.settings.lesson=lesson.id;});draw();
-});
 for(const b of tabButtons)b.addEventListener("click",()=>{go(b.dataset.tab);if(matchMedia("(max-width: 780px)").matches){nav.hidden=true;toggle.setAttribute("aria-expanded","false");}});
 window.addEventListener("pagehide",()=>{controller?.abort();loadController?.abort();stopSpeak();});
 window.addEventListener("pageshow",e=>{if(e.persisted&&lesson)draw();});

@@ -24,6 +24,65 @@ async function loadStats() {
 
 loadStats();
 
+// Hiển thị tiếp tục học / đề gần đây chỉ từ dữ liệu thật có trong localStorage
+function loadRecentLearning() {
+  const section = document.getElementById("home-resume-section");
+  const grid = document.getElementById("home-resume-grid");
+  if (!section || !grid) return;
+
+  const items = [];
+  try {
+    const history = JSON.parse(localStorage.getItem("examHistory") || "[]");
+    if (Array.isArray(history)) {
+      history.slice(0, 3).forEach(h => {
+        if (!h || !h.examId) return;
+        const score = typeof h.score === "number" ? `${h.score.toFixed(1)}/10` : "Đã làm";
+        items.push({
+          kind: h.isPractice ? "Ôn tập gần đây" : "Đề vừa làm",
+          title: h.title || h.examId,
+          meta: score,
+          href: h.isPractice ? "/on-tap.html" : `/thi.html?id=${encodeURIComponent(h.examId)}`
+        });
+      });
+    }
+  } catch (_) {}
+
+  try {
+    const lib = JSON.parse(localStorage.getItem("2tf529:learning") || "{}");
+    const saved = Array.isArray(lib?.favorites) ? lib.favorites : [];
+    saved.slice(0, 2).forEach(s => {
+      if (!s?.id) return;
+      items.push({
+        kind: "Đã lưu",
+        title: s.title || s.id,
+        meta: s.subject || "Đề yêu thích",
+        href: `/thi.html?id=${encodeURIComponent(s.id)}${s.file ? `&file=${encodeURIComponent(s.file)}` : ""}`
+      });
+    });
+  } catch (_) {}
+
+  if (!items.length) return;
+  grid.replaceChildren(...items.slice(0, 4).map(it => {
+    const a = document.createElement("a");
+    a.className = "resume-item";
+    a.href = it.href;
+    const k = document.createElement("span");
+    k.className = "r-kind";
+    k.textContent = it.kind;
+    const t = document.createElement("span");
+    t.className = "r-title";
+    t.textContent = it.title;
+    const m = document.createElement("span");
+    m.className = "r-meta";
+    m.textContent = it.meta;
+    a.append(k, t, m);
+    return a;
+  }));
+  section.hidden = false;
+}
+
+loadRecentLearning();
+
 // Thông báo dịch vụ dành riêng cho khách chưa đăng nhập.
 // Chỉ hiện một lần trong mỗi tab và tự đóng sau 2 phút.
 function initGuestServicesNotice() {

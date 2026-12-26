@@ -1,27 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { courses } from '../lib/language/courses.mjs';
+const courseSubtitles = {
+  kanji: 'Hán tự, Hiragana/Katakana, luyện viết từng nét và tự luyện JLPT.',
+  hsk: 'Bảng Pinyin tương tác, Hán tự giản/phồn thể, flashcard SRS và đọc hiểu.',
+  topik: 'Ghép âm tiết Hangul, Hanja, từ vựng theo chủ đề và nghe Shadowing.'
+};
 ---
-<BaseLayout title="Nuốt ngoại ngữ · 2TF529" description="Học tiếng Nhật, tiếng Trung và tiếng Hàn cùng 2TF529." activeNav="language">
+<BaseLayout title="Nuốt ngoại ngữ · 2TF529" description="Học tiếng Nhật (Kanji), tiếng Trung (HSK) và tiếng Hàn (TOPIK) miễn phí cùng 2TF529." activeNav="language">
   <slot slot="header-title"><h1>Nuốt ngoại ngữ</h1></slot>
+  <slot slot="header-badge"><div class="badge">KANJI · HSK · TOPIK</div></slot>
   <main class="nx nx-hub container">
-    <p class="nx-eyebrow">2TF529 / Ngoại ngữ</p>
-    <h2>Chọn ngôn ngữ bạn muốn học</h2>
-    <p class="nx-intro">Bắt đầu với một bài ngắn. Luyện từ, nghe, viết và ôn lại theo lịch của bạn.</p>
+    <header class="nx-library-heading">
+      <p class="nx-eyebrow">2TF529 <span aria-hidden="true">/</span> Thư viện ngoại ngữ</p>
+      <h2>Nuốt ngoại ngữ<span aria-hidden="true">.</span></h2>
+      <p>Chọn một khóa, học theo chủ đề và quay lại đúng bài bạn đang học.</p>
+    </header>
+    <div class="nx-library-label"><span>Khóa học</span><span aria-hidden="true"></span></div>
     <div class="nx-courses">
       {Object.entries(courses).map(([key,c])=>(
         <a class="nx-card" data-course={key} href={`/nuot-ngoai-ngu/${key}.html`}>
-          <span class="nx-glyph" lang={c.lang} aria-hidden="true">{c.glyph}</span>
-          <div class="nx-card-text">
-            <span class="nx-language">{c.language} · {c.tag}</span>
-            <h3>{c.name}</h3>
-            <p>{c.lessons} bài mở đầu · {c.words} từ và cụm từ</p>
+          <div class="nx-cover">
+            <img src={`/language/covers/${key}.svg`} alt="" width="500" height="310" decoding="async">
+            <span class="nx-cover-glyph" lang={c.lang} aria-hidden="true">{c.glyph}</span>
           </div>
-          <span class="nx-arrow" aria-hidden="true">→</span>
+          <div class="nx-card-text">
+            <span class="nx-language">{c.language} <span aria-hidden="true">·</span> {c.tag}</span>
+            <h3>{c.name}</h3>
+            <p class="nx-card-desc">{courseSubtitles[key]}</p>
+            <p>{c.lessons} bài <span aria-hidden="true">·</span> {c.words} từ và cụm từ</p>
+            <span class="nx-card-cta">Mở khóa học <span aria-hidden="true">→</span></span>
+          </div>
         </a>
       ))}
     </div>
-    <p class="nx-muted">Bạn có thể học ngay. Tiến độ được lưu trên trình duyệt này.</p>
+    <p class="nx-library-foot">Học miễn phí, không cần tài khoản. Tiến độ được lưu trên trình duyệt này.</p>
   </main>
 </BaseLayout>
 <script>import '../lib/language/language.css';</script>

@@ -1,9 +1,6 @@
 ---
 import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 // BaseLayout.astro — Layout dùng chung cho tất cả pages
-// Props: title, description, canonical, noindex, ogTitle, ogDesc
-// Scripts: pageScripts (mảng src), earlyScripts (mảng src, load sớm trước security)
-// Preloads: preloadFetch (array of URLs để preload as fetch)
 
 export interface Props {
   title: string;
@@ -29,7 +26,7 @@ const {
   activeNav,
 } = Astro.props;
 
-const v = '20261225-1';
+const v = '20261226-1';
 ---
 
 <!DOCTYPE html>
@@ -49,7 +46,7 @@ const v = '20261225-1';
 {(ogTitle || title) && <meta property="og:type" content="website">}
 <meta name="theme-color" content="#1a56db">
 
-<!-- Khởi tạo theme đồng bộ (chống flash) -->
+<!-- Khởi tạo theme & palette đồng bộ (chống flash) -->
 <script is:inline>
   (function(){
     var d = document.documentElement;
@@ -58,70 +55,118 @@ const v = '20261225-1';
   })();
 </script>
 
-<!-- Preload CSS + theme.js -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800&display=swap">
-
 <link rel="preload" href={`/css/style.css?v=${v}`} as="style">
 <link rel="preload" href={`/js/theme.js?v=${v}`} as="script">
 
-<!-- Preload data JSONs cần thiết cho trang này -->
 {preloadFetch.map(url => (
   <link rel="preload" href={url} as="fetch" crossorigin="anonymous">
 ))}
 
-<!-- DNS prefetch cho external -->
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="https://translate.googleapis.com">
 
 <link rel="stylesheet" href={`/css/style.css?v=${v}`}>
 <style is:inline>[hidden]{display:none!important}</style>
 
-<!-- Slot cho head extras (KaTeX, MathJax config, v.v.) -->
 <slot name="head" />
 </head>
 <body>
 
 <aside id="member-sidebar" class="member-sidebar" hidden aria-label="Điều hướng thành viên">
-  <a href="/dashboard.html" class="member-brand"><span>2TF</span><div><b>2TF529</b><small>Sổ tay luyện thi</small></div></a>
-  <div class="member-identity"><span id="member-avatar">2T</span><div><b id="member-name">Thành viên</b><small id="member-year">Đang học tập</small></div></div>
-  <nav class="member-links">
-    <a href="/dashboard.html"><span>🏠</span><b>Dashboard</b></a>
-    <a href="/explore.html" class={activeNav === 'explore' ? 'active' : ''}><span>📚</span><b>Tìm đề</b></a>
-    <a href="/on-tap.html" class={activeNav === 'on-tap' ? 'active' : ''}><span>✏️</span><b>Ôn tập</b></a>
-    <a href="/nuot-ngoai-ngu.html" class={activeNav === 'language' ? 'active' : ''}><span>文</span><b>Nuốt ngoại ngữ</b></a>
-    <a href="/labs.html" class={activeNav === 'labs' ? 'active' : ''}><span>🔬</span><b>Phòng thí nghiệm</b></a>
-    <a href="/lich-su.html" class={activeNav === 'lich-su' ? 'active' : ''}><span>📋</span><b>Lịch sử</b></a>
-    <a href="/tai-khoan.html"><span>👤</span><b>Hồ sơ</b></a>
+  <a href="/dashboard.html" class="member-brand">
+    <span>2TF</span>
+    <div><b>2TF529</b><small>Sổ tay luyện thi</small></div>
+  </a>
+  <div class="member-identity">
+    <span id="member-avatar">2T</span>
+    <div><b id="member-name">Thành viên</b><small id="member-year">Đang học tập</small></div>
+  </div>
+  <nav class="member-links" aria-label="Mục học tập">
+    <a href="/dashboard.html">
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+      <b>Tổng quan</b>
+    </a>
+    <a href="/explore.html" class={activeNav === 'explore' ? 'active' : ''}>
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M9 7h7M9 11h5"/></svg>
+      <b>Kho đề</b>
+    </a>
+    <a href="/on-tap.html" class={activeNav === 'on-tap' ? 'active' : ''}>
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <b>Ôn tập</b>
+    </a>
+    <a href="/labs.html" class={activeNav === 'labs' ? 'active' : ''}>
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+      <b>Labs</b>
+    </a>
+    <a href="/nuot-ngoai-ngu.html" class={activeNav === 'language' ? 'active' : ''}>
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1"/><path d="m22 22-5-10-5 10M14 18h6"/></svg>
+      <b>Ngoại ngữ</b>
+    </a>
+    <a href="/lich-su.html" class={activeNav === 'lich-su' ? 'active' : ''}>
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      <b>Lịch sử</b>
+    </a>
+    <a href="/tai-khoan.html" class={activeNav === 'tai-khoan' ? 'active' : ''}>
+      <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+      <b>Hồ sơ</b>
+    </a>
   </nav>
-  <button id="member-logout" class="member-logout" type="button"><span>🚪</span><b>Đăng xuất</b></button>
+  <button id="member-logout" class="member-logout" type="button">
+    <svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+    <b>Đăng xuất</b>
+  </button>
 </aside>
 
 <header class="site-header">
   <slot name="header-title">
-    <h1>WEBSITE THI THỬ</h1>
+    <h1>2TF529 — Nền tảng học tập</h1>
   </slot>
   <slot name="header-badge">
-    <div class="badge">2TF SCHOOL <br>2TF 529</div>
+    <div class="badge">2TF SCHOOL · 2TF529</div>
   </slot>
 </header>
 
-<nav class="top-nav">
-  <button class="hamburger" id="hamburger-btn" aria-label="Menu">☰</button>
+<nav class="top-nav" aria-label="Điều hướng chính">
+  <button class="hamburger" id="hamburger-btn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
   <div class="nav-links">
-    <a href="/index.html" class={`nav-link${activeNav === 'home' ? ' active' : ''}`}>Trang chủ</a>
-    <a href="/explore.html" class={`nav-link${activeNav === 'explore' ? ' active' : ''}`}>Tìm đề thi</a>
-    <a href="/on-tap.html" class={`nav-link${activeNav === 'on-tap' ? ' active' : ''}`}>Ôn theo dạng</a>
-    <a href="/nuot-ngoai-ngu.html" class={`nav-link${activeNav === 'language' ? ' active' : ''}`}>Nuốt ngoại ngữ</a>
-    <a href="/labs.html" class={`nav-link${activeNav === 'labs' ? ' active' : ''}`}>Phòng thí nghiệm</a>
-    <a href="/lich-su.html" class={`nav-link${activeNav === 'lich-su' ? ' active' : ''}`}>Lịch sử</a>
-    <a href="/ung-ho.html" class={`nav-link${activeNav === 'ung-ho' ? ' active' : ''}`}>Ủng hộ</a>
-    <a id="account-nav-link" href="/tai-khoan.html" class={`nav-link account-nav-link${activeNav === 'tai-khoan' ? ' active' : ''}`}>Tài khoản</a>
+    <a href="/index.html" class={`nav-link${activeNav === 'home' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+      <span>Trang chủ</span>
+    </a>
+    <a href="/explore.html" class={`nav-link${activeNav === 'explore' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M9 7h7M9 11h5"/></svg>
+      <span>Kho đề thi</span>
+    </a>
+    <a href="/on-tap.html" class={`nav-link${activeNav === 'on-tap' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <span>Ôn theo dạng</span>
+    </a>
+    <a href="/labs.html" class={`nav-link${activeNav === 'labs' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+      <span>Phòng thí nghiệm</span>
+    </a>
+    <a href="/nuot-ngoai-ngu.html" class={`nav-link${activeNav === 'language' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1"/><path d="m22 22-5-10-5 10M14 18h6"/></svg>
+      <span>Nuốt ngoại ngữ</span>
+    </a>
+    <a href="/lich-su.html" class={`nav-link${activeNav === 'lich-su' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      <span>Lịch sử</span>
+    </a>
+    <a id="account-nav-link" href="/tai-khoan.html" class={`nav-link account-nav-link${activeNav === 'tai-khoan' ? ' active' : ''}`}>
+      <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+      <span>Tài khoản</span>
+    </a>
+    <a href="/ung-ho.html" class={`nav-link${activeNav === 'ung-ho' ? ' active' : ''}`}>
+      <span>Ủng hộ</span>
+    </a>
   </div>
   <div class="nav-controls">
     <details class="study-tools" id="study-tools">
-      <summary>Công cụ</summary>
+      <summary>
+        <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Công cụ</span>
+      </summary>
       <div class="study-tools-panel">
         <button type="button" class="btn secondary" data-tool="calculator">Máy tính</button>
         <button type="button" class="btn secondary" data-tool="whiteboard">Bảng nháp</button>
@@ -129,23 +174,32 @@ const v = '20261225-1';
         <span id="study-tools-status" role="status"></span>
       </div>
     </details>
-    <select id="palette-select" class="palette-select" aria-label="Chọn tông màu">
-      <option value="1">🔵 Xanh dương - be ấm</option>
-      <option value="2">🟢 Xanh lá - cam đất</option>
-      <option value="3">🟣 Tím - hồng pastel</option>
-      <option value="4">🔷 Navy dịu + màu môn học</option>
-      <option value="5">🌊 Đại dương cyan</option>
-      <option value="6">🌸 Hoa anh đào</option>
-      <option value="7">🔥 Lửa ấm</option>
-      <option value="8">🌿 Rừng xanh</option>
-      <option value="9">🖤 Monochrome</option>
-      <option value="10">☕ Cà phê vintage</option>
-    </select>
-    <button class="theme-toggle" id="theme-toggle" aria-label="Chuyển giao diện">🌙</button>
+    <div class="palette-picker" id="palette-picker">
+      <button type="button" class="palette-trigger" id="palette-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn bảng màu">
+        <span class="palette-swatch-pair" id="palette-trigger-swatches" aria-hidden="true">
+          <span style="background:#333333"></span>
+          <span style="background:#8c8c8c"></span>
+        </span>
+        <span class="palette-trigger-label" id="palette-trigger-label">Monochrome</span>
+      </button>
+      <div class="palette-popover" id="palette-popover" role="listbox" aria-label="10 bảng màu" hidden></div>
+      <select id="palette-select" class="palette-select-sr" aria-label="Chọn tông màu" tabindex="-1">
+        <option value="1">Xanh dương - be ấm</option>
+        <option value="2">Xanh lá - cam đất</option>
+        <option value="3">Tím - hồng pastel</option>
+        <option value="4">Navy dịu + màu môn học</option>
+        <option value="5">Đại dương cyan</option>
+        <option value="6">Hoa anh đào</option>
+        <option value="7">Lửa ấm</option>
+        <option value="8">Rừng xanh</option>
+        <option value="9">Monochrome</option>
+        <option value="10">Cà phê vintage</option>
+      </select>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối"></button>
   </div>
 </nav>
 
-<!-- Content chính của từng trang -->
 <slot />
 
 <!-- Security: load sớm, không defer -->
@@ -156,10 +210,8 @@ const v = '20261225-1';
 <script is:inline src={`/js/theme.js?v=${v}`} defer></script>
 <script is:inline src={studySyncAsset("supabase")} defer></script>
 <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
-
 <script is:inline src={`/js/study-tools.js?v=${v}`} defer></script>
 
-<!-- Page-specific scripts -->
 {pageScripts.map(src => (
   <script is:inline src={src} defer></script>
 ))}

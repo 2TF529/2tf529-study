@@ -1,5 +1,5 @@
 import {orderedScore,recognize} from "./strokes.mjs";
-import {bar,button,field,node,section,select} from "./ui.js";
+import {action,bar,field,node,section,select} from "./ui.js";
 
 const svgTag=(tag,attributes={})=>{
   const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
@@ -20,7 +20,7 @@ export function mountWriting(ctx){
   const characters=code==="ko"?[...new Set(vocabulary.flatMap(w=>w.term.match(/[가-힣]/g)||[]))]:han(vocabulary.map(w=>w.term).join(""));
   const options=select(characters.map(x=>[x,x]),characters[0],"Mẫu ký tự");
   const other=node("input",null,{maxlength:4,placeholder:"Chữ khác","aria-label":"Tra nét theo chữ"});
-  const message=node("p",null,{role:"status"});
+  const message=node("p",null,{role:"status",class:"nx-write-result"});
   const sample=svgTag("svg",{"aria-label":"Chữ mẫu"});
   const canvas=node("canvas",null,{width:560,height:560,"aria-label":"Bảng luyện viết"});
   const pen=canvas.getContext("2d");
@@ -29,7 +29,8 @@ export function mountWriting(ctx){
   const form=select([["trace","Mẫu · nét mờ · ô trống"],["empty","Mẫu · ô trống"],["order","Mẫu · số thứ tự nét · ô trống"]],"trace","Kiểu phiếu");
   const sheetWord=select(vocabulary.map((w,i)=>[String(i),w.term]),"0","Từ hoặc cụm từ in");
   const sheet=node("div",null,{class:"nx-box",hidden:true});
-  let strokes=[],active=null,current=null,drawn=[],glyph=options.value,seq=0,timer=0;
+  let strokes=[],active=null,current=null,drawn=[],markers=[],glyph=options.value,seq=0,timer=0,guide=true;
+  const noSample=()=>code==="ko"?"Viết theo mẫu trên lưới 원고지. Hệ thống chưa chấm nét Hangul.":"Chưa có dữ liệu nét gốc cho chữ này. Bạn vẫn có thể luyện theo chữ mẫu.";
   const draw=()=>{
     pen.clearRect(0,0,560,560);pen.strokeStyle=getComputedStyle(canvas).color;pen.lineCap="round";pen.lineJoin="round";pen.lineWidth=7;
     for(const stroke of strokes){
@@ -43,7 +44,10 @@ export function mountWriting(ctx){
   function listen(el,event,run){el.addEventListener(event,run,{signal});}
   listen(canvas,"pointerdown",e=>{if(!e.isPrimary||e.button!==0||strokes.length>=48)return;canvas.setPointerCapture(e.pointerId);active=e.pointerId;strokes.push([local(e)]);draw();});
   listen(canvas,"pointermove",e=>{if(e.pointerId!==active)return;const ps=strokes.at(-1);if(ps.length<360)ps.push(local(e));draw();});
-  for(const event of ["pointerup","pointercancel","lostpointercapture"])listen(canvas,event,()=>{active=null;});
+  listen(canvas,"pointerup",e=>{if(active===e.pointerId){active=null;afterStroke();}});
+  for(const event of ["pointercancel","lostpointercapture"])listen(canvas,event,e=>{
+    if(active===e.pointerId){active=null;strokes.pop();draw();afterStroke();}
+  });
   async function dataFor(char){
     if(code==="ko"||!han(char).length)return null;
     const part=await load.get(code+"-strokes-"+strokeBucket(code,char),signal);
@@ -63,7 +67,7 @@ export function mountWriting(ctx){
   }
   async function prepare(char){
     const version=++seq;glyph=char;clearTimeout(timer);sample.replaceChildren();
-    sample.setAttribute("viewBox","0 0 109 109");current=null;drawn=[];
+    sample.setAttribute("viewBox","0 0 109 109");current=null;drawn=[];markers=[];
     strokes=[];draw();
     if(!char)return;
     try{
@@ -71,13 +75,20 @@ export function mountWriting(ctx){
       if(signal.aborted||version!==seq)return;
       if(!data){
         const letter=svgTag("text",{x:"54",y:"72","text-anchor":"middle","font-size":"65",fill:"currentColor"});letter.textContent=char;sample.append(letter);
-        message.textContent=code==="ko"?"Viết theo mẫu trên lưới 원고지. Hệ thống chưa chấm nét Hangul.":"Chưa có dữ liệu nét gốc cho chữ này. Bạn vẫn có thể luyện theo chữ mẫu.";
+        message.textContent=noSample();
         return;
       }
       sample.setAttribute("viewBox",data.view);
       drawn=paths(data,sample);
       current={data,samples:samples(data,drawn)};
-      message.textContent=data.paths.length+" nét theo nguồn hình học"+(data.components?" · Thành phần: "+data.components:"")+".";
+      const large=code==="zh";
+      const scale=large?8:1;
+      markers=current.samples.map((points,i)=>{
+        const [x,y]=points[0],label=svgTag("text",{x:x+3*scale,y:y-3*scale,fill:"currentColor","font-size":8*scale,
+          "font-weight":"700",class:"nx-stroke-number"});
+        label.textContent=String(i+1);sample.append(label);return label;
+      });
+      afterStroke();
     }catch(error){if(!signal.aborted&&version===seq)notice(error.message);}
   }
   function animate(){
@@ -87,6 +98,24 @@ export function mountWriting(ctx){
     let step=0;
     const show=()=>{if(step>=drawn.length||signal.aborted)return;drawn[step++].style.opacity="1";timer=setTimeout(show,340);};
     show();
+  }
+  function afterStroke(){
+    message.dataset.tone="";
+    if(!current){
+      message.textContent=strokes.length?`${strokes.length} nét đã ghi. ${noSample()}`:noSample();
+      return;
+    }
+    const total=current.samples.length,count=strokes.length;
+    for(const [i,marker] of markers.entries())marker.style.opacity=guide?(i===count?"1":".46"):"0";
+    if(!count){
+      message.textContent=`Mẫu có ${total} nét. Bắt đầu ở nét số 1.${current.data.components?" Thành phần: "+current.data.components+".":""}`;
+      return;
+    }
+    if(count>total){message.dataset.tone="warn";message.textContent=`Mẫu có ${total} nét, bạn đã viết ${count}. Có thể hoàn tác nét cuối.`;return;}
+    if(strokes.at(-1).length<2){message.dataset.tone="warn";message.textContent=`Nét ${count}/${total} quá ngắn để so sánh.`;return;}
+    const scores=orderedScore(strokes,current.samples.slice(0,count)),matches=scores?.[count-1]<=.22;
+    if(!matches)message.dataset.tone="warn";
+    message.textContent=`Nét ${count}/${total} · ${matches?"Hình và hướng tương đối khớp.":"Xem lại hình hoặc hướng của nét."}${count<total?" Tiếp theo: nét "+(count+1)+".":" Có thể kiểm tra cả chữ."}`;
   }
   function verify(){
     if(!current){message.textContent="Chưa có nét chuẩn cho chữ đang chọn.";return;}
@@ -145,16 +174,26 @@ export function mountWriting(ctx){
     sheet.append(grid);
     window.print();
   }
-  listen(options,"change",()=>prepare(options.value));
-  listen(other,"change",()=>{const [char]=[...other.value.trim()];if(char)prepare(char);});
+  const choose=char=>{
+    options.value=char;
+    other.value=options.value===char?"":char;
+    prepare(char);
+  };
+  listen(options,"change",()=>choose(options.value));
+  listen(other,"change",()=>{const [char]=[...other.value.trim()];if(char)choose(char);});
   signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});
-  const visual=node("div",null,{class:"nx-writing"});visual.append(sample,canvas);
+  const visual=node("div",null,{class:"nx-writing"});
+  for(const [label,el] of [["Chữ mẫu",sample],["Ô viết của bạn",canvas]]){
+    const item=node("figure",null,{class:"nx-write-panel"});item.append(node("figcaption",label),el);visual.append(item);
+  }
   panel.replaceChildren(node("h3","Luyện viết"),section(
-    bar(field("Mẫu ký tự",options),field("Tra nét",other)),visual,
-    bar(button("Xóa nét",()=>{strokes=[];draw();},signal),button("Hoàn tác nét",()=>{strokes.pop();draw();},signal),
-      ...(code==="ko"?[]:[button("Xem thứ tự nét",animate,signal),button("Kiểm tra nét",verify,signal),
-        button("Nhận diện trong bài",()=>find().catch(e=>{if(!signal.aborted)notice(e.message);}),signal)])),message),
-    node("h3","Phiếu in A4"),section(bar(field("Từ / cụm từ",sheetWord),field("Số hàng",rows),field("Cỡ ô",size),field("Bố cục",form),button("In hoặc lưu PDF",()=>printSheet().catch(e=>notice(e.message)),signal)),sheet));
+    bar(field("Mẫu ký tự",options),field("Tra nét",other)),
+    bar(action("close","Xóa nét",()=>{strokes=[];draw();afterStroke();},signal),action("undo","Hoàn tác nét",()=>{strokes.pop();draw();afterStroke();},signal),
+      ...(code==="ko"?[]:[action("play","Xem thứ tự nét",animate,signal),action("grid","Số nét",event=>{guide=!guide;event.currentTarget.setAttribute("aria-pressed",String(guide));afterStroke();},signal,{"aria-pressed":true}),
+        action("check","Kiểm tra cả chữ",verify,signal,{class:"nx-primary"}),
+        action("search","Nhận diện trong bài",()=>find().catch(e=>{if(!signal.aborted)notice(e.message);}),signal)])),message,visual),
+    node("h3","Phiếu in A4"),section(bar(field("Từ / cụm từ",sheetWord),field("Số hàng",rows),field("Cỡ ô",size),field("Bố cục",form),action("pen","In hoặc lưu PDF",()=>printSheet().catch(e=>notice(e.message)),signal)),sheet));
   if(code==="ko")form.querySelector('[value="order"]').remove();
-  prepare(new URL(location.href).searchParams.get("glyph")||glyph);
+  const [requested]=[...String(new URL(location.href).searchParams.get("glyph")||glyph)];
+  if(requested)choose(requested);
 }
