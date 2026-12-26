@@ -327,6 +327,28 @@ const v = '20261226-1';
        AUTH SCREEN
   ═══════════════════════════════════════════ -->
   <div class="account-page">
+    <div style="position:fixed;top:14px;right:14px;z-index:1200;display:flex;align-items:center;gap:8px;">
+      <div class="palette-picker" id="palette-picker">
+        <button type="button" class="palette-trigger" id="palette-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn bảng màu">
+          <span class="palette-swatch-pair" id="palette-trigger-swatches" aria-hidden="true"><span style="background:#333"></span><span style="background:#8c8c8c"></span></span>
+          <span class="palette-trigger-label" id="palette-trigger-label">Monochrome</span>
+        </button>
+        <div class="palette-popover" id="palette-popover" role="listbox" aria-label="10 bảng màu" hidden></div>
+        <select id="palette-select" class="palette-select-sr" aria-label="Chọn tông màu" tabindex="-1">
+          <option value="1">Xanh dương - be ấm</option>
+          <option value="2">Xanh lá - cam đất</option>
+          <option value="3">Tím - hồng pastel</option>
+          <option value="4">Navy dịu</option>
+          <option value="5">Đại dương cyan</option>
+          <option value="6">Hoa anh đào</option>
+          <option value="7">Lửa ấm</option>
+          <option value="8">Rừng xanh</option>
+          <option value="9">Monochrome</option>
+          <option value="10">Cà phê vintage</option>
+        </select>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối"></button>
+    </div>
   <section id="auth-screen">
     <div class="book">
 
@@ -435,5 +457,6 @@ const v = '20261226-1';
   <script is:inline src={studySyncAsset("supabase")} defer></script>
   <script is:inline src={studySyncAsset("account")} defer></script>
   <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
+<script is:inline src="/js/theme.js?v=20261226-2" defer></script>
 </body>
 </html>

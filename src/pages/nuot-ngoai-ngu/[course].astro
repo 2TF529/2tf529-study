@@ -26,7 +26,7 @@ const {course}=Astro.props;
           <h2>{course.name}</h2>
           <p>{course.lessons} bài học <span aria-hidden="true">·</span> {course.words} từ và cụm từ</p>
         </div>
-        <img src={`/language/covers/${Astro.params.course}.svg`} alt="" width="500" height="310" decoding="async">
+        <img src={`/language/covers/${Astro.params.course}.svg`} alt="" width="500" height="310" decoding="async" onerror="this.hidden=true">
       </div>
     </header>
     <div class="nx-shell">
