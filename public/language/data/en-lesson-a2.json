@@ -1,0 +1,174 @@
+[
+  {
+    "id": "a2-travel-orders",
+    "title": "A2 · Công tác & Đơn đặt hàng",
+    "words": [
+      {
+        "id": "en:a2-1",
+        "term": "flight",
+        "reading": "/flaɪt/",
+        "pos": "n.",
+        "vi": "chuyến bay",
+        "collocation": "book a flight",
+        "example": "My flight to Da Nang departs at six.",
+        "exampleVi": "Chuyến bay của tôi đi Đà Nẵng khởi hành lúc 6 giờ."
+      },
+      {
+        "id": "en:a2-2",
+        "term": "invoice",
+        "reading": "/ˈɪn.vɔɪs/",
+        "pos": "n.",
+        "vi": "hóa đơn",
+        "collocation": "issue an invoice",
+        "example": "Please attach the invoice to your email.",
+        "exampleVi": "Vui lòng đính kèm hóa đơn vào email."
+      },
+      {
+        "id": "en:a2-3",
+        "term": "delivery",
+        "reading": "/dɪˈlɪv.ər.i/",
+        "pos": "n.",
+        "vi": "việc giao hàng",
+        "collocation": "express delivery",
+        "example": "Delivery takes two business days.",
+        "exampleVi": "Việc giao hàng mất hai ngày làm việc."
+      },
+      {
+        "id": "en:a2-4",
+        "term": "confirm",
+        "reading": "/kənˈfɜːm/",
+        "pos": "v.",
+        "vi": "xác nhận",
+        "collocation": "confirm a reservation",
+        "example": "Could you confirm your hotel room today?",
+        "exampleVi": "Bạn có thể xác nhận phòng khách sạn hôm nay không?"
+      },
+      {
+        "id": "en:a2-5",
+        "term": "discount",
+        "reading": "/ˈdɪs.kaʊnt/",
+        "pos": "n.",
+        "vi": "giảm giá",
+        "collocation": "a 10% discount",
+        "example": "Members receive a ten percent discount.",
+        "exampleVi": "Thành viên nhận mức giảm giá 10 phần trăm."
+      },
+      {
+        "id": "en:a2-6",
+        "term": "receipt",
+        "reading": "/rɪˈsiːt/",
+        "pos": "n.",
+        "vi": "biên lai",
+        "collocation": "keep the receipt",
+        "example": "Always keep the receipt for travel expenses.",
+        "exampleVi": "Luôn giữ biên lai cho chi phí công tác."
+      },
+      {
+        "id": "en:a2-7",
+        "term": "delay",
+        "reading": "/dɪˈleɪ/",
+        "pos": "n.",
+        "vi": "sự trì hoãn",
+        "collocation": "slight delay",
+        "example": "There was a slight delay due to rain.",
+        "exampleVi": "Có sự chậm trễ nhẹ do trời mưa."
+      },
+      {
+        "id": "en:a2-8",
+        "term": "reservation",
+        "reading": "/ˌrez.əˈveɪ.ʃən/",
+        "pos": "n.",
+        "vi": "đặt chỗ trước",
+        "collocation": "make a reservation",
+        "example": "We made a reservation for five guests.",
+        "exampleVi": "Chúng tôi đã đặt chỗ cho năm khách."
+      },
+      {
+        "id": "en:a2-9",
+        "term": "available",
+        "reading": "/əˈveɪ.lə.bəl/",
+        "pos": "adj.",
+        "vi": "có sẵn / còn trống",
+        "collocation": "available next week",
+        "example": "That conference room is available tomorrow.",
+        "exampleVi": "Phòng hội nghị đó còn trống vào ngày mai."
+      },
+      {
+        "id": "en:a2-10",
+        "term": "replace",
+        "reading": "/rɪˈpleɪs/",
+        "pos": "v.",
+        "vi": "thay thế",
+        "collocation": "replace a damaged item",
+        "example": "The store will replace the broken printer.",
+        "exampleVi": "Cửa hàng sẽ thay chiếc máy in hỏng."
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "So sánh hơn (comparative adjectives)",
+        "usage": "Tính từ ngắn thêm -er + than; tính từ dài dùng more + adj + than.",
+        "commonError": "Lỗi thường gặp: dùng 'more faster' (lặp so sánh).",
+        "example": "Express shipping is faster than standard mail.",
+        "vi": "Giao hàng nhanh nhanh hơn thư thường.",
+        "prompt": "Chọn đáp án đúng: This supplier is ___ than the old one.",
+        "choices": [
+          "more reliable",
+          "reliabler",
+          "most reliable"
+        ],
+        "answer": "more reliable"
+      },
+      {
+        "pattern": "Lời mời / yêu cầu lịch sự (Could you / Would you)",
+        "usage": "Theo sau modal verb luôn là động từ nguyên mẫu không 'to'.",
+        "commonError": "Lỗi thường gặp: Could you to send → Could you send.",
+        "example": "Could you send the updated invoice by noon?",
+        "vi": "Bạn có thể gửi hóa đơn cập nhật trước buổi trưa không?",
+        "prompt": "Chọn câu đúng:",
+        "choices": [
+          "Could you confirm the order?",
+          "Could you to confirm the order?",
+          "Could you confirmed the order?"
+        ],
+        "answer": "Could you confirm the order?"
+      }
+    ],
+    "reading": {
+      "title": "Confirming a Business Trip",
+      "sentences": [
+        [
+          "Thank you for calling City Travel Agency.",
+          "Cảm ơn bạn đã gọi đến đại lý du lịch City Travel.",
+          0,
+          2900
+        ],
+        [
+          "Your flight to Ha Noi is confirmed for Monday morning.",
+          "Chuyến bay đi Hà Nội của bạn đã được xác nhận vào sáng thứ Hai.",
+          3000,
+          6800
+        ],
+        [
+          "Please arrive at the airport ninety minutes before departure.",
+          "Vui lòng có mặt tại sân bay 90 phút trước giờ khởi hành.",
+          6900,
+          10800
+        ],
+        [
+          "We have sent the electronic receipt to your work email.",
+          "Chúng tôi đã gửi biên lai điện tử tới email công việc của bạn.",
+          10900,
+          14600
+        ]
+      ],
+      "prompt": "When should the traveler arrive at the airport?",
+      "choices": [
+        "90 minutes before departure",
+        "30 minutes before departure",
+        "Two hours after boarding"
+      ],
+      "answer": "90 minutes before departure"
+    }
+  }
+]

@@ -1,0 +1,168 @@
+[
+  {
+    "id": "b1-hr-finance",
+    "title": "B1 · Nhân sự & Ngân sách",
+    "words": [
+      {
+        "id": "en:b1-1",
+        "term": "applicant",
+        "reading": "/ˈæp.lɪ.kənt/",
+        "pos": "n.",
+        "vi": "ứng viên",
+        "collocation": "qualified applicant",
+        "example": "Every applicant must submit a résumé online.",
+        "exampleVi": "Mỗi ứng viên phải nộp hồ sơ trực tuyến."
+      },
+      {
+        "id": "en:b1-2",
+        "term": "budget",
+        "reading": "/ˈbʌdʒ.ɪt/",
+        "pos": "n.",
+        "vi": "ngân sách",
+        "collocation": "annual budget",
+        "example": "The department stayed within its annual budget.",
+        "exampleVi": "Phòng ban đã chi tiêu trong phạm vi ngân sách năm."
+      },
+      {
+        "id": "en:b1-3",
+        "term": "deadline",
+        "reading": "/ˈded.laɪn/",
+        "pos": "n.",
+        "vi": "hạn chót",
+        "collocation": "meet a deadline",
+        "example": "We worked late to meet the Friday deadline.",
+        "exampleVi": "Chúng tôi làm muộn để kịp hạn chót thứ Sáu."
+      },
+      {
+        "id": "en:b1-4",
+        "term": "approve",
+        "reading": "/əˈpruːv/",
+        "pos": "v.",
+        "vi": "phê duyệt",
+        "collocation": "approve a request",
+        "example": "The director approved our travel request.",
+        "exampleVi": "Giám đốc đã phê duyệt đề nghị công tác của chúng tôi."
+      },
+      {
+        "id": "en:b1-5",
+        "term": "employee",
+        "reading": "/ɪmˈplɔɪ.iː/",
+        "pos": "n.",
+        "vi": "nhân viên",
+        "collocation": "full-time employee",
+        "example": "All employees receive health insurance.",
+        "exampleVi": "Tất cả nhân viên đều được hưởng bảo hiểm y tế."
+      },
+      {
+        "id": "en:b1-6",
+        "term": "training",
+        "reading": "/ˈtreɪ.nɪŋ/",
+        "pos": "n.",
+        "vi": "đào tạo",
+        "collocation": "safety training",
+        "example": "New hires attend a two-day training session.",
+        "exampleVi": "Nhân viên mới tham dự khóa đào tạo hai ngày."
+      },
+      {
+        "id": "en:b1-7",
+        "term": "expense",
+        "reading": "/ɪkˈspens/",
+        "pos": "n.",
+        "vi": "chi phí",
+        "collocation": "operating expense",
+        "example": "Travel expenses will be reimbursed next month.",
+        "exampleVi": "Chi phí công tác sẽ được hoàn vào tháng tới."
+      },
+      {
+        "id": "en:b1-8",
+        "term": "promotion",
+        "reading": "/prəˈməʊ.ʃən/",
+        "pos": "n.",
+        "vi": "sự thăng chức / khuyến mãi",
+        "collocation": "receive a promotion",
+        "example": "She earned a promotion after two successful projects.",
+        "exampleVi": "Cô ấy được thăng chức sau hai dự án thành công."
+      },
+      {
+        "id": "en:b1-9",
+        "term": "submit",
+        "reading": "/səbˈmɪt/",
+        "pos": "v.",
+        "vi": "nộp, đệ trình",
+        "collocation": "submit an application",
+        "example": "Please submit your report before noon.",
+        "exampleVi": "Vui lòng nộp báo cáo trước buổi trưa."
+      },
+      {
+        "id": "en:b1-10",
+        "term": "requirement",
+        "reading": "/rɪˈkwaɪə.mənt/",
+        "pos": "n.",
+        "vi": "yêu cầu bắt buộc",
+        "collocation": "meet the requirements",
+        "example": "Two years of experience is a basic requirement.",
+        "exampleVi": "Hai năm kinh nghiệm là yêu cầu cơ bản."
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "Hiện tại hoàn thành (have/has + V3)",
+        "usage": "Nhấn mạnh kết quả đến hiện tại hoặc hành động vừa hoàn tất (already, yet, since, for).",
+        "commonError": "Lỗi thường gặp: dùng 'yesterday' với hiện tại hoàn thành.",
+        "example": "Our team has already submitted the quarterly budget.",
+        "vi": "Nhóm chúng tôi đã nộp ngân sách quý rồi.",
+        "prompt": "Chọn đáp án đúng: Ms. Tran ___ the final figures yet.",
+        "choices": [
+          "has not approved",
+          "did not approved",
+          "is not approve"
+        ],
+        "answer": "has not approved"
+      },
+      {
+        "pattern": "Câu bị động cơ bản (be + V3)",
+        "usage": "Dùng khi nhấn mạnh đối tượng chịu tác động (thường gặp trong email/thông báo TOEIC).",
+        "commonError": "Lỗi thường gặp: thiếu trợ động từ 'be' (The report sent → was sent).",
+        "example": "All invoices are reviewed by the accounting team.",
+        "vi": "Mọi hóa đơn đều được bộ phận kế toán rà soát.",
+        "prompt": "Điền dạng đúng: The new policy ___ next Monday.",
+        "choices": [
+          "will be introduced",
+          "will introduce",
+          "introduced"
+        ],
+        "answer": "will be introduced"
+      }
+    ],
+    "reading": {
+      "title": "Quarterly Budget Reminder",
+      "sentences": [
+        [
+          "Dear team leads, please review your quarterly budget before Thursday.",
+          "Kính gửi các trưởng nhóm, vui lòng rà soát ngân sách quý trước thứ Năm.",
+          0,
+          4100
+        ],
+        [
+          "Any travel expense above five hundred dollars requires prior approval.",
+          "Mọi chi phí công tác vượt quá 500 đô la cần được phê duyệt trước.",
+          4200,
+          8600
+        ],
+        [
+          "Make sure all receipts are attached when you submit your form.",
+          "Hãy đảm bảo đính kèm đủ biên lai khi bạn nộp biểu mẫu.",
+          8700,
+          12600
+        ]
+      ],
+      "prompt": "Which expense requires prior approval?",
+      "choices": [
+        "Travel expenses over $500",
+        "Local bus tickets under $10",
+        "Standard office pens"
+      ],
+      "answer": "Travel expenses over $500"
+    }
+  }
+]

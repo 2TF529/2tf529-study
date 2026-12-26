@@ -244,3 +244,35 @@ body:has(main.nx) .nx.container{max-width:1320px;width:min(100% - 2rem,1320px);m
  .nx-print-active .faint{color:#bbb}
  @page{size:A4;margin:12mm}
 }
+
+/* ===== Added features: Radicals Grid, Speed Run 60s, 7-Day Streak Chart ===== */
+.nx-radical-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.45rem;max-height:360px;overflow:auto;padding:.25rem}
+.nx-rad-item{display:grid!important;place-items:center;gap:.15rem;padding:.5rem .3rem!important;text-align:center}
+.nx-rad-glyph{font-size:1.45rem;line-height:1.1;font-weight:600}
+.nx-rad-item small{font-size:.7rem;color:var(--nx-muted,var(--ink-500));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-speed-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.nx-speed-hud>div{border:1px solid var(--nx-border,var(--line));border-radius:10px;padding:.55rem .7rem;background:var(--nx-surface,var(--surface));text-align:center}
+.nx-speed-hud b{display:block;font-size:1.25rem;color:var(--nx-accent,var(--blue-500))}
+.nx-speed-hud span{font-size:.74rem;color:var(--nx-muted,var(--ink-500))}
+.nx-speed-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-block:.65rem}
+.nx-week-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.55rem;padding:.9rem;border:1px solid var(--nx-border,var(--line));border-radius:10px;background:var(--nx-surface,var(--surface));align-items:end}
+.nx-week-col{display:flex;flex-direction:column;align-items:center;gap:.28rem;font-size:.74rem;color:var(--nx-muted,var(--ink-500))}
+.nx-week-track{width:100%;max-width:34px;height:76px;border-radius:6px;background:color-mix(in srgb,var(--nx-accent,var(--blue-500)) 12%,var(--nx-surface,var(--surface)));display:flex;align-items:flex-end;overflow:hidden}
+.nx-week-bar{display:block;width:100%;background:var(--nx-accent,var(--blue-500));border-radius:6px 6px 0 0;transition:height .2s ease}
+@media(max-width:540px){.nx-speed-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-speed-options{grid-template-columns:1fr}}
+
+/* ===== Nuốt TOEIC Course & Parts 1–7 Practice ===== */
+.nx-card[data-course=toeic],.nx-course[data-code=en]{--course-accent:#1d6f7a}
+[data-theme="dark"] .nx-card[data-course=toeic],[data-theme="dark"] .nx-course[data-code=en]{--course-accent:#6dc6d1}
+.nx-courses{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.nx-toeic-q{display:grid;gap:.55rem;padding:.95rem;border:1px solid var(--nx-border,var(--line));border-radius:10px;background:var(--nx-surface,var(--surface))}
+.nx-toeic-context{padding:.65rem .8rem;border-radius:8px;background:color-mix(in srgb,var(--nx-accent) 8%,var(--nx-surface,var(--surface)));border-left:3px solid var(--nx-accent);font-size:.9rem;line-height:1.5}
+.nx-toeic-prompt{font-weight:600}
+.nx-toeic-opts{display:grid;gap:.35rem}
+.nx-toeic-opt{display:flex;align-items:center;gap:.45rem;padding:.42rem .6rem;border:1px solid var(--nx-border,var(--line));border-radius:7px;cursor:pointer;font-size:.9rem}
+.nx-toeic-opt:hover{border-color:var(--nx-accent)}
+.nx-toeic-exp{padding:.55rem .75rem;border-radius:7px;font-size:.86rem;background:color-mix(in srgb,var(--nx-accent) 10%,transparent)}
+.nx-toeic-exp[data-tone="warn"]{background:color-mix(in srgb,#d97706 14%,transparent)}
+.nx-toeic-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.5rem}
+.nx-toeic-stat{display:flex;justify-content:space-between;align-items:center;padding:.55rem .75rem;border:1px solid var(--nx-border,var(--line));border-radius:8px;font-size:.84rem;background:var(--nx-surface,var(--surface))}
+.nx-toeic-timer{font-family:var(--font-mono,monospace);font-weight:700;color:var(--nx-accent)}

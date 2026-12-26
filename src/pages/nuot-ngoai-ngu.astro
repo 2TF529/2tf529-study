@@ -4,12 +4,13 @@ import { courses } from '../lib/language/courses.mjs';
 const courseSubtitles = {
   kanji: 'Hán tự, Hiragana/Katakana, luyện viết từng nét và tự luyện JLPT.',
   hsk: 'Bảng Pinyin tương tác, Hán tự giản/phồn thể, flashcard SRS và đọc hiểu.',
-  topik: 'Ghép âm tiết Hangul, Hanja, từ vựng theo chủ đề và nghe Shadowing.'
+  topik: 'Ghép âm tiết Hangul, Hanja, từ vựng theo chủ đề và nghe Shadowing.',
+  toeic: 'Từ vựng công sở A1–C1, IPA, collocation, ngữ pháp, Shadowing và luyện Parts 1–7.'
 };
 ---
 <BaseLayout title="Nuốt ngoại ngữ · 2TF529" description="Học tiếng Nhật (Kanji), tiếng Trung (HSK) và tiếng Hàn (TOPIK) miễn phí cùng 2TF529." activeNav="language">
   <slot slot="header-title"><h1>Nuốt ngoại ngữ</h1></slot>
-  <slot slot="header-badge"><div class="badge">KANJI · HSK · TOPIK</div></slot>
+  <slot slot="header-badge"><div class="badge">KANJI · HSK · TOPIK · TOEIC</div></slot>
   <main class="nx nx-hub container">
     <header class="nx-library-heading">
       <p class="nx-eyebrow">2TF529 <span aria-hidden="true">/</span> Thư viện ngoại ngữ</p>

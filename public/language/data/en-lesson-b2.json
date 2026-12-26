@@ -1,0 +1,168 @@
+[
+  {
+    "id": "b2-contracts-negotiation",
+    "title": "B2 · Hợp đồng & Đàm phán",
+    "words": [
+      {
+        "id": "en:b2-1",
+        "term": "negotiate",
+        "reading": "/nɪˈɡəʊ.ʃi.eɪt/",
+        "pos": "v.",
+        "vi": "đàm phán",
+        "collocation": "negotiate a contract",
+        "example": "Both sides agreed to negotiate the payment terms.",
+        "exampleVi": "Cả hai bên đồng ý đàm phán điều khoản thanh toán."
+      },
+      {
+        "id": "en:b2-2",
+        "term": "clause",
+        "reading": "/klɔːz/",
+        "pos": "n.",
+        "vi": "điều khoản",
+        "collocation": "confidentiality clause",
+        "example": "The legal team revised the renewal clause.",
+        "exampleVi": "Bộ phận pháp lý đã sửa điều khoản gia hạn."
+      },
+      {
+        "id": "en:b2-3",
+        "term": "renew",
+        "reading": "/rɪˈnjuː/",
+        "pos": "v.",
+        "vi": "gia hạn",
+        "collocation": "renew a lease",
+        "example": "We plan to renew our office lease for two years.",
+        "exampleVi": "Chúng tôi dự định gia hạn hợp đồng thuê văn phòng thêm hai năm."
+      },
+      {
+        "id": "en:b2-4",
+        "term": "compliance",
+        "reading": "/kəmˈplaɪ.əns/",
+        "pos": "n.",
+        "vi": "sự tuân thủ",
+        "collocation": "in compliance with",
+        "example": "The factory operates in full compliance with safety laws.",
+        "exampleVi": "Nhà máy vận hành tuân thủ hoàn toàn luật an toàn."
+      },
+      {
+        "id": "en:b2-5",
+        "term": "warranty",
+        "reading": "/ˈwɒr.ən.ti/",
+        "pos": "n.",
+        "vi": "bảo hành",
+        "collocation": "extended warranty",
+        "example": "Each unit comes with a three-year warranty.",
+        "exampleVi": "Mỗi thiết bị đi kèm bảo hành ba năm."
+      },
+      {
+        "id": "en:b2-6",
+        "term": "deadline",
+        "reading": "/ˈded.laɪn/",
+        "pos": "n.",
+        "vi": "thời hạn chót",
+        "collocation": "extend a deadline",
+        "example": "Could we extend the signing deadline by one week?",
+        "exampleVi": "Chúng ta có thể lùi hạn ký thêm một tuần không?"
+      },
+      {
+        "id": "en:b2-7",
+        "term": "reimburse",
+        "reading": "/ˌriː.ɪmˈbɜːs/",
+        "pos": "v.",
+        "vi": "hoàn trả chi phí",
+        "collocation": "reimburse employees",
+        "example": "The firm will reimburse approved conference fees.",
+        "exampleVi": "Công ty sẽ hoàn trả phí hội nghị đã được duyệt."
+      },
+      {
+        "id": "en:b2-8",
+        "term": "substantial",
+        "reading": "/səbˈstæn.ʃəl/",
+        "pos": "adj.",
+        "vi": "đáng kể",
+        "collocation": "substantial growth",
+        "example": "Online sales showed substantial growth last quarter.",
+        "exampleVi": "Doanh số trực tuyến tăng trưởng đáng kể quý trước."
+      },
+      {
+        "id": "en:b2-9",
+        "term": "notify",
+        "reading": "/ˈnəʊ.tɪ.faɪ/",
+        "pos": "v.",
+        "vi": "thông báo chính thức",
+        "collocation": "notify in advance",
+        "example": "Please notify us in writing before canceling.",
+        "exampleVi": "Vui lòng thông báo bằng văn bản trước khi hủy."
+      },
+      {
+        "id": "en:b2-10",
+        "term": "allocate",
+        "reading": "/ˈæl.ə.keɪt/",
+        "pos": "v.",
+        "vi": "phân bổ",
+        "collocation": "allocate resources",
+        "example": "We need to allocate more staff to customer support.",
+        "exampleVi": "Chúng ta cần phân bổ thêm nhân sự cho hỗ trợ khách hàng."
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "Liên từ chỉ sự nhượng bộ (Although / Despite)",
+        "usage": "Although/Even though + mệnh đề (S + V); Despite/In spite of + danh từ / V-ing.",
+        "commonError": "Lỗi thường gặp: Despite + S + V (sai trong Part 5 TOEIC!).",
+        "example": "Despite the high costs, the project stayed on schedule.",
+        "vi": "Dù chi phí cao, dự án vẫn đúng tiến độ.",
+        "prompt": "Chọn đáp án đúng: ___ the tight deadline, the proposal was excellent.",
+        "choices": [
+          "Despite",
+          "Although",
+          "Because"
+        ],
+        "answer": "Despite"
+      },
+      {
+        "pattern": "Mệnh đề quan hệ rút gọn (V-ing / V3)",
+        "usage": "Chủ động rút gọn thành V-ing, bị động rút gọn thành V3/ed.",
+        "commonError": "Lỗi thường gặp: nhầm giữa 'sending' và 'sent' trong câu bị động.",
+        "example": "The contract signed yesterday takes effect immediately.",
+        "vi": "Hợp đồng được ký hôm qua có hiệu lực ngay lập tức.",
+        "prompt": "Chọn dạng đúng: Documents ___ by noon will be processed today.",
+        "choices": [
+          "received",
+          "receiving",
+          "receive"
+        ],
+        "answer": "received"
+      }
+    ],
+    "reading": {
+      "title": "Lease Renewal Notice",
+      "sentences": [
+        [
+          "Our current office lease will expire at the end of September.",
+          "Hợp đồng thuê văn phòng hiện tại sẽ hết hạn vào cuối tháng Chín.",
+          0,
+          4100
+        ],
+        [
+          "Before renewing, management wants to negotiate a lower maintenance fee.",
+          "Trước khi gia hạn, ban quản lý muốn đàm phán mức phí bảo trì thấp hơn.",
+          4200,
+          8800
+        ],
+        [
+          "Please notify the building owner in writing at least thirty days in advance.",
+          "Vui lòng thông báo cho chủ tòa nhà bằng văn bản trước ít nhất 30 ngày.",
+          8900,
+          13400
+        ]
+      ],
+      "prompt": "How must the company notify the building owner?",
+      "choices": [
+        "In writing at least 30 days early",
+        "By phone on the last day",
+        "Through a social media post"
+      ],
+      "answer": "In writing at least 30 days early"
+    }
+  }
+]

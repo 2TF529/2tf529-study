@@ -1,0 +1,174 @@
+[
+  {
+    "id": "a1-workplace-basics",
+    "title": "A1 · Giao tiếp văn phòng cơ bản",
+    "words": [
+      {
+        "id": "en:a1-1",
+        "term": "meeting",
+        "reading": "/ˈmiː.tɪŋ/",
+        "pos": "n.",
+        "vi": "cuộc họp",
+        "collocation": "attend a meeting",
+        "example": "We have a team meeting at nine o'clock.",
+        "exampleVi": "Chúng tôi có cuộc họp nhóm lúc 9 giờ."
+      },
+      {
+        "id": "en:a1-2",
+        "term": "office",
+        "reading": "/ˈɒf.ɪs/",
+        "pos": "n.",
+        "vi": "văn phòng",
+        "collocation": "head office",
+        "example": "Her office is on the third floor.",
+        "exampleVi": "Văn phòng của cô ấy ở tầng ba."
+      },
+      {
+        "id": "en:a1-3",
+        "term": "email",
+        "reading": "/ˈiː.meɪl/",
+        "pos": "n.",
+        "vi": "thư điện tử",
+        "collocation": "reply to an email",
+        "example": "Please send the report by email.",
+        "exampleVi": "Vui lòng gửi báo cáo qua email."
+      },
+      {
+        "id": "en:a1-4",
+        "term": "schedule",
+        "reading": "/ˈskedʒ.uːl/",
+        "pos": "n.",
+        "vi": "lịch trình",
+        "collocation": "check the schedule",
+        "example": "Our schedule is very busy today.",
+        "exampleVi": "Lịch trình hôm nay của chúng tôi rất bận."
+      },
+      {
+        "id": "en:a1-5",
+        "term": "client",
+        "reading": "/ˈklaɪ.ənt/",
+        "pos": "n.",
+        "vi": "khách hàng",
+        "collocation": "meet a client",
+        "example": "A new client called the front desk.",
+        "exampleVi": "Một khách hàng mới đã gọi đến quầy lễ tân."
+      },
+      {
+        "id": "en:a1-6",
+        "term": "desk",
+        "reading": "/desk/",
+        "pos": "n.",
+        "vi": "bàn làm việc",
+        "collocation": "reception desk",
+        "example": "The keys are on your desk.",
+        "exampleVi": "Chìa khóa ở trên bàn làm việc của bạn."
+      },
+      {
+        "id": "en:a1-7",
+        "term": "manager",
+        "reading": "/ˈmæn.ɪ.dʒər/",
+        "pos": "n.",
+        "vi": "người quản lý",
+        "collocation": "store manager",
+        "example": "Ask the manager for the form.",
+        "exampleVi": "Hãy hỏi người quản lý để lấy biểu mẫu."
+      },
+      {
+        "id": "en:a1-8",
+        "term": "arrive",
+        "reading": "/əˈraɪv/",
+        "pos": "v.",
+        "vi": "đến nơi",
+        "collocation": "arrive on time",
+        "example": "The guests will arrive at noon.",
+        "exampleVi": "Các vị khách sẽ đến vào buổi trưa."
+      },
+      {
+        "id": "en:a1-9",
+        "term": "open",
+        "reading": "/ˈəʊ.pən/",
+        "pos": "v.",
+        "vi": "mở cửa",
+        "collocation": "open at 8 a.m.",
+        "example": "The branch opens at eight every weekday.",
+        "exampleVi": "Chi nhánh mở cửa lúc 8 giờ các ngày trong tuần."
+      },
+      {
+        "id": "en:a1-10",
+        "term": "help",
+        "reading": "/help/",
+        "pos": "v.",
+        "vi": "giúp đỡ",
+        "collocation": "help a customer",
+        "example": "Can I help you find the room?",
+        "exampleVi": "Tôi có thể giúp bạn tìm phòng không?"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "Hiện tại đơn với lịch trình cố định",
+        "usage": "Dùng với chủ ngữ số ít thêm -s/-es khi nói lịch mở cửa, giờ họp lặp lại.",
+        "commonError": "Lỗi thường gặp: quên thêm -s sau he/she/it (The office open → opens).",
+        "example": "The meeting starts at 9:30 every Monday.",
+        "vi": "Cuộc họp bắt đầu lúc 9:30 mỗi sáng thứ Hai.",
+        "prompt": "Chọn câu đúng cho lịch trình lặp lại hằng ngày:",
+        "choices": [
+          "The shop opens at 8 a.m.",
+          "The shop open at 8 a.m.",
+          "The shop opening at 8 a.m."
+        ],
+        "answer": "The shop opens at 8 a.m."
+      },
+      {
+        "pattern": "Giới từ chỉ giờ/ngày/tháng (at / on / in)",
+        "usage": "at + giờ cụ thể, on + ngày/thứ, in + tháng/năm.",
+        "commonError": "Lỗi thường gặp: dùng 'in Monday' thay vì 'on Monday'.",
+        "example": "Please call me at 2 p.m. on Friday.",
+        "vi": "Vui lòng gọi cho tôi lúc 2 giờ chiều thứ Sáu.",
+        "prompt": "Điền giới từ đúng: The seminar is ___ Tuesday morning.",
+        "choices": [
+          "on",
+          "at",
+          "in"
+        ],
+        "answer": "on"
+      }
+    ],
+    "reading": {
+      "title": "Welcome to the Main Office",
+      "sentences": [
+        [
+          "Good morning, everyone, and welcome to our main office.",
+          "Chào buổi sáng mọi người, chào mừng đến văn phòng chính của chúng tôi.",
+          0,
+          3800
+        ],
+        [
+          "Our workday begins at nine o'clock and ends at five-thirty.",
+          "Ngày làm việc của chúng tôi bắt đầu lúc 9 giờ và kết thúc lúc 5 giờ 30.",
+          3900,
+          7600
+        ],
+        [
+          "The reception desk is near the front door on the first floor.",
+          "Quầy lễ tân nằm gần cửa trước ở tầng một.",
+          7700,
+          11400
+        ],
+        [
+          "If you need help with your schedule, please email your manager.",
+          "Nếu cần hỗ trợ về lịch trình, vui lòng gửi email cho người quản lý.",
+          11500,
+          15200
+        ]
+      ],
+      "prompt": "Where is the reception desk located?",
+      "choices": [
+        "On the first floor near the front door",
+        "On the third floor",
+        "Next to the parking lot"
+      ],
+      "answer": "On the first floor near the front door"
+    }
+  }
+]

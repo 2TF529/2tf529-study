@@ -45,6 +45,7 @@ export function words(ctx){
     const meaning=node("p",word.vi,{class:"nx-meaning"});
     if(word.pos)meaning.append(node("span"," · "+word.pos,{class:"nx-pos"}));
     left.append(meaning);
+    if(word.collocation)left.append(node("p","Collocation: "+word.collocation,{class:"nx-muted"}));
     const heading=node("div",null,{class:"nx-row"});
     const checked=node("input",null,{type:"checkbox",checked:true,"aria-label":"Chọn "+word.term});
     checks.push([word,checked]);
@@ -68,7 +69,8 @@ export function words(ctx){
   labels();
   panel.replaceChildren(node("h3","Từ vựng"),
     bar(action("cards","Flashcard",()=>cards(ctx,pick()),signal,{class:"nx-primary"}),
-      action("pen","Luyện tập",()=>quiz(ctx,pick(),out),signal),action("grid","Ghép cặp",()=>pairGame(ctx,pick(),out),signal)),
+      action("pen","Luyện tập",()=>quiz(ctx,pick(),out),signal),action("grid","Ghép cặp",()=>pairGame(ctx,pick(),out),signal),
+      action("play","Tốc độ 60s",()=>speedRun(ctx,pick(),out),signal)),
     out,bar(quantity,toggleAll),items);
 }
 
@@ -76,7 +78,7 @@ export function grammar(ctx){
   const {panel,lesson}=ctx;
   panel.replaceChildren(node("h3","Ngữ pháp · "+lesson.title),section(...lesson.grammar.map(row=>{
     const article=node("article");
-    article.append(node("h3",row.pattern,{lang:ctx.course.lang}),node("p",row.usage),node("p",row.example,{lang:ctx.course.lang}),
+    article.append(node("h3",row.pattern,{lang:ctx.course.lang}),node("p",row.usage),...(row.commonError?[node("p",row.commonError,{class:"nx-muted"})]:[]),node("p",row.example,{lang:ctx.course.lang}),
       node("p",row.vi,{class:"nx-muted"}),checkQuestion(ctx,row,"grammar"));
     return article;
   })));
@@ -252,6 +254,73 @@ function pairGame(ctx,words,root){
     feedback.textContent=paired===list.length?"Đã ghép hết các cặp.":`Đúng ${paired}/${list.length} cặp.`;
   },signal)));
   root.replaceChildren(section(node("h3","Ghép từ với nghĩa"),terms,def,feedback));
+}
+
+function speedRun(ctx,words,root){
+  const runAbort=new AbortController(),own=runAbort.signal;
+  ctx.signal.addEventListener("abort",()=>runAbort.abort(),{once:true});
+  cardMounts.get(root)?.abort();
+  cardMounts.set(root,runAbort);
+  const {code}=ctx;
+  const distinct=[...new Map(words.map(w=>[fold(w.vi),w])).values()];
+  if(distinct.length<2){root.replaceChildren(node("p","Chọn ít nhất hai từ khác nghĩa để chơi tốc độ."));return;}
+  const bestKey=`2tf529:speed:${code}`;
+  let best=0;
+  try{best=Number(localStorage.getItem(bestKey)||0)||0;}catch(_){}
+  let score=0,combo=0,timeLeft=60,timerId=0,running=true;
+  const hud=node("div",null,{class:"nx-speed-hud"});
+  const timerEl=node("b","60s"),scoreEl=node("b","0"),comboEl=node("b","x1"),bestEl=node("b",String(best));
+  const stat=(label,el)=>{const d=node("div");d.append(el,node("span",label));return d;};
+  hud.append(stat("Còn lại",timerEl),stat("Điểm",scoreEl),stat("Combo",comboEl),stat("Kỷ lục",bestEl));
+  const arena=section(),feedback=node("p",null,{role:"status"});
+
+  const finish=()=>{
+    if(!running)return;
+    running=false;clearInterval(timerId);timerId=0;
+    if(score>best){best=score;try{localStorage.setItem(bestKey,String(best));}catch(_){}}
+    bestEl.textContent=String(best);
+    if(own.aborted)return;
+    arena.replaceChildren(
+      node("h3",`Hết giờ! Bạn đạt ${score} điểm`),
+      node("p",`Kỷ lục trên thiết bị: ${best} điểm`),
+      button("Chơi lại",()=>speedRun(ctx,words,root),own)
+    );
+  };
+
+  const next=()=>{
+    if(!running||own.aborted)return;
+    const word=distinct[Math.floor(Math.random()*distinct.length)];
+    const distractors=[...new Set(shuffled(distinct.filter(w=>fold(w.vi)!==fold(word.vi))).map(w=>w.vi))].slice(0,3);
+    const options=shuffled([word.vi,...distractors]);
+    const prompt=node("h3",word.term,{class:"nx-term",lang:ctx.course.lang});
+    const reading=word.reading?node("p",word.reading,{class:"nx-muted"}):node("span");
+    const grid=node("div",null,{class:"nx-speed-options"});
+    for(const opt of options){
+      grid.append(button(opt,()=>{
+        if(!running)return;
+        if(opt===word.vi){
+          combo++;const pts=10*Math.min(combo,5);score+=pts;
+          feedback.textContent=`+${pts} điểm (chuỗi ${combo})`;
+          ctx.skill("vocab");
+        }else{
+          combo=0;feedback.textContent=`Sai · ${word.term} = ${word.vi}`;
+          ctx.hard(word);
+        }
+        scoreEl.textContent=String(score);comboEl.textContent="x"+Math.max(1,Math.min(combo,5));
+        next();
+      },own));
+    }
+    arena.replaceChildren(prompt,reading,grid,feedback);
+  };
+
+  timerId=setInterval(()=>{
+    if(own.aborted){running=false;clearInterval(timerId);timerId=0;return;}
+    timeLeft--;timerEl.textContent=Math.max(0,timeLeft)+"s";
+    if(timeLeft<=0)finish();
+  },1000);
+  own.addEventListener("abort",()=>{running=false;clearInterval(timerId);timerId=0;},{once:true});
+  root.replaceChildren(section(node("h3","Luyện tốc độ · 60 giây"),hud,arena,button("Dừng sớm",finish,own)));
+  next();
 }
  
 export async function dictionary(ctx){
