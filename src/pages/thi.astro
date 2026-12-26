@@ -1,4 +1,5 @@
 ---
+import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 import BaseLayout from '../layouts/BaseLayout.astro';
 const v = '20261225-1';
 ---
@@ -7,7 +8,7 @@ const v = '20261225-1';
   title="Làm bài thi — 2TF529"
   description="Phòng thi trực tuyến. Làm bài thi thật với đồng hồ đếm ngược, đánh dấu câu hỏi, xem kết quả ngay."
   noindex={true}
-  pageScripts={[`/js/study-data.js?v=${v}-hts`, `/js/study-learning.js?v=${v}`, `/js/exam.js?v=${v}`]}
+  pageScripts={[`/js/study-data.js?v=${v}-hts`, studySyncAsset("study-learning"), studySyncAsset("exam")]}
   activeNav={undefined}
 >
   <slot slot="header-title"><h1 id="exam-title-header">Giao diện làm bài thi</h1></slot>

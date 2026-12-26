@@ -1,4 +1,5 @@
 ---
+import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 // dashboard.astro — Trang dashboard sau khi đăng nhập
 const v = '20260825-27';
 ---
@@ -314,6 +315,7 @@ const v = '20260825-27';
     <a href="/dashboard.html" class="sb-link active"><span class="ni">🏠</span> Trang chủ</a>
     <a href="/explore.html" class="sb-link"><span class="ni">📚</span> Tìm đề thi</a>
     <a href="/on-tap.html" class="sb-link"><span class="ni">✏️</span> Ôn theo dạng</a>
+    <a href="/nuot-ngoai-ngu.html" class="sb-link"><span class="ni">文</span> Nuốt ngoại ngữ</a>
     <a href="/labs.html" class="sb-link"><span class="ni">🔬</span> Phòng thí nghiệm</a>
     <a href="/lich-su.html" class="sb-link"><span class="ni">📋</span> Lịch sử làm bài</a>
 
@@ -374,7 +376,7 @@ const v = '20260825-27';
       <div class="stat amber">
         <div class="stat-hd"><span class="stat-lbl">Điểm TB</span><span class="stat-ico">⭐</span></div>
         <div class="stat-val" id="ds-score">—</div>
-        <div class="stat-sub">Trên thang điểm 10</div>
+        <div class="stat-sub" id="dash-score-note">Điểm luyện tập chưa xác minh</div>
       </div>
       <button class="stat random-study-stat" id="random-study" type="button">
         <div class="stat-hd"><span class="stat-lbl">Chọn giúp tôi</span><span class="stat-ico">✨</span></div>
@@ -386,6 +388,9 @@ const v = '20260825-27';
     <!-- Quick start -->
     <div class="stitle">🚀 Bắt đầu học ngay</div>
     <div class="qgrid">
+      <a href="/nuot-ngoai-ngu.html" class="qcard" style="--qa:#24846f">
+        <div class="qcard-ico">文</div><div><b>Nuốt ngoại ngữ</b><small>JLPT, HSK và TOPIK</small></div>
+      </a>
       <a href="/explore.html?grade=l12&type=totnghiep" class="qcard" style="--qa:#4f8ef7">
         <div class="qcard-ico">🎓</div>
         <div class="qcard-title">Thi Tốt nghiệp THPT</div>
@@ -546,7 +551,7 @@ const v = '20260825-27';
 
 <script is:inline src={`/js/security.js?v=${v}`}></script>
 <script is:inline src={`/js/shield.js?v=${v}`}></script>
-<script is:inline src={`/js/supabase.js?v=${v}`} defer></script>
+<script is:inline src={studySyncAsset("supabase")} defer></script>
 <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
 <script is:inline src={`/js/calculator.js?v=${v}`} defer></script>
 <script is:inline src={`/js/whiteboard.js?v=${v}`} defer></script>
@@ -556,7 +561,6 @@ const v = '20260825-27';
   const $ = id => document.getElementById(id);
   let _tt;
   let calendarOffset = 0;
-  let calendarHistory = [];
   let selectedCalendarKey = '';
   let randomStudyLinks = [];
   let currentProfileUser = null;
@@ -621,9 +625,9 @@ const v = '20260825-27';
     const meta = user.user_metadata || {};
     $('profile-display-name').value = meta.username || meta.full_name || meta.name || '';
     $('profile-goal').value = meta.first_choice || '';
-    setProfilePreview('profile-avatar-preview',localStorage.getItem('account_avatar') || meta.avatar_url || '');
-    setProfilePreview('profile-cover-preview',localStorage.getItem('account_cover') || meta.cover_url || '');
-    setProfilePreview('profile-background-preview',localStorage.getItem('account_background') || meta.background_url || '');
+    setProfilePreview('profile-avatar-preview',profileImage(user,'avatar'));
+    setProfilePreview('profile-cover-preview',profileImage(user,'cover'));
+    setProfilePreview('profile-background-preview',profileImage(user,'background'));
     $('profile-modal').hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -635,6 +639,7 @@ const v = '20260825-27';
 
   async function saveProfile(event) {
     event.preventDefault();
+    const uid = window.supabase.getUser()?.id;
     const button = $('profile-save');
     button.disabled = true;
     button.textContent = 'Đang lưu…';
@@ -654,10 +659,18 @@ const v = '20260825-27';
         const file = $(item.input).files?.[0];
         if (!file) continue;
         const compressed = await compressProfileImage(file,item.maxW,item.maxH);
-        localStorage.setItem(item.local,compressed.dataUrl);
-        try { data[item.meta] = await window.supabase.uploadProfileImage(compressed.blob,item.kind); }
-        catch { imageFallback = true; }
+        if (!uid || window.supabase.getUser()?.id !== uid) throw new Error('Tài khoản đã thay đổi.');
+        const local = item.local + ':' + uid;
+        try {
+          data[item.meta] = await window.supabase.uploadProfileImage(compressed.blob,item.kind);
+          try { localStorage.removeItem(local); } catch { /* The cloud image is still saved. */ }
+        } catch (error) {
+          if (window.supabase.getUser()?.id !== uid) throw error;
+          localStorage.setItem(local,compressed.dataUrl);
+          imageFallback = true;
+        }
       }
+      if (!uid || window.supabase.getUser()?.id !== uid) throw new Error('Tài khoản đã thay đổi.');
       currentProfileUser = await window.supabase.updateProfile(data);
       toast(imageFallback ? 'Đã lưu hồ sơ; ảnh mới hiện được lưu trên thiết bị này.' : 'Đã cập nhật hồ sơ.','s');
       closeProfileEditor();
@@ -670,34 +683,24 @@ const v = '20260825-27';
     }
   }
 
-  function computeStats() {
-    let hist = [];
-    try { hist = JSON.parse(localStorage.getItem('examHistory')||'[]'); } catch {}
-    let stats = null;
-    try { stats = JSON.parse(localStorage.getItem('examStats')||'null'); } catch {}
-    const storedDays = Array.isArray(stats?.activityDates) ? stats.activityDates : [];
-    const days = [...new Set([...storedDays,...hist.map(x=>localDateKey(x.date))].filter(Boolean))].sort().reverse();
-    let streak = 0;
-    const cur = new Date(); cur.setHours(0,0,0,0);
-    if (days[0]) {
-      const latest = new Date(days[0]+'T00:00:00');
-      if ((cur-latest)/86400000 <= 1) {
-        if (latest < cur) cur.setDate(cur.getDate()-1);
-        const set = new Set(days);
-        while (set.has(localDateKey(cur))) { streak++; cur.setDate(cur.getDate()-1); }
-      }
-    }
-    const scored = hist.filter(x=>typeof x.score==='number');
-    const total = Math.max(Number(stats?.totalCompleted)||0,hist.length);
-    const scoredCount = Number(stats?.scoredCount)||0;
-    const scoreSum = Number(stats?.scoreSum)||0;
-    return {
-      hist,
-      total,
-      days: days.length,
-      streak,
-      avg: scoredCount ? (scoreSum/scoredCount).toFixed(1) : (scored.length ? (scored.reduce((s,x)=>s+x.score,0)/scored.length).toFixed(1) : '—')
-    };
+  function showCloudStats(cloud) {
+    const number = value => Math.max(0, Number(value) || 0);
+    const hasOverride = cloud?.admin_score_override != null;
+    $('ds-exams').textContent = cloud ? Math.max(0, number(cloud.completed_exams) + (Number(cloud.admin_exam_bonus) || 0)) : '—';
+    $('ds-days').textContent = cloud ? number(cloud.active_days) : '—';
+    $('streak-n').textContent = cloud ? number(cloud.admin_streak_override ?? cloud.current_streak) : '—';
+    $('ds-score').textContent = hasOverride
+      ? Math.min(10, number(cloud.admin_score_override)).toFixed(1)
+      : cloud && number(cloud.scored_count) ? (number(cloud.score_sum) / number(cloud.scored_count)).toFixed(1) : '—';
+    $('dash-score-note').textContent = hasOverride ? 'Điểm hiển thị do quản trị viên đặt' : 'Điểm luyện tập chưa xác minh';
+  }
+
+  function profileImage(user, kind) {
+    if (!user?.id) return '';
+    const local = localStorage.getItem(`account_${kind}:${user.id}`) || '';
+    if (/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(local)) return local;
+    const remote = user.user_metadata?.[kind + '_url'];
+    return typeof remote === 'string' && /^https:\/\//i.test(remote) ? remote : '';
   }
 
   function renderAgenda(hist,key) {
@@ -780,27 +783,20 @@ const v = '20260825-27';
     el.innerHTML = hist.slice(0,4).map(h => {
       const sc = typeof h.score==='number' ? h.score.toFixed(1) : 'Đã làm';
       const cls = scoreClass(h.score);
-      return `<a href="/thi.html?id=${encodeURIComponent(h.examId||'')}" class="hrow">
-        <div style="min-width:0"><div class="hrow-t">${esc(h.title||'Đề thi')}</div><div class="hrow-d">${fmtDate(h.date)}</div></div>
+      return `<a href="${h.isPractice ? '/on-tap.html' : '/thi.html?id=' + encodeURIComponent(h.examId||'')}" class="hrow">
+        <div style="min-width:0"><div class="hrow-t">${esc(h.title||'Đề thi')}</div><div class="hrow-d">${fmtDate(h.date)}${h.syncStatus === "pending" ? " · Chờ đồng bộ" : h.syncStatus === "error" ? " · Lỗi đồng bộ" : ""}</div></div>
         <div class="hscore ${cls}">${sc}</div>
       </a>`;
     }).join('');
   }
 
-  function renderLeaderboards(rows, currentUser, fallback) {
+  function renderLeaderboards(rows, currentUser) {
     const esc = value => { const d=document.createElement('div'); d.textContent=value||''; return d.innerHTML; };
     const escAttr = value => String(value||'').replace(/[&"<>]/g,ch=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[ch]));
-    const safeRows = Array.isArray(rows) ? rows : [];
-    const source = safeRows.length ? safeRows : (fallback ? [{
-      user_id: currentUser?.id,
-      display_name: fallback.name,
-      avatar_url: fallback.avatarUrl,
-      total_exams: fallback.total,
-      streak: fallback.streak,
-    }] : []);
+    const source = Array.isArray(rows) ? rows : [];
     const makeRow = (item, rank, value) => {
       const name = item.display_name || 'Thành viên';
-      const avatarUrl = item.avatar_url || '';
+      const avatarUrl = /^https:\/\//i.test(item.avatar_url || '') ? item.avatar_url : '';
       const avatar = avatarUrl ? `<img src="${escAttr(avatarUrl)}" alt="" loading="lazy">` : esc(initials(name));
       const mine = currentUser?.id && item.user_id === currentUser.id ? ' is-me' : '';
       return `<div class="leader-row${mine}"><span class="leader-rank">${rank}</span><span class="leader-avatar">${avatar}</span><span class="leader-name">${esc(name)}</span><span class="leader-value">${value}</span></div>`;
@@ -886,7 +882,7 @@ const v = '20260825-27';
     const name = meta.username || meta.full_name || meta.name || user.email?.split('@')[0] || 'Bạn';
     const year = meta.graduation_year ? `Thi ${meta.graduation_year}` : 'Chưa chọn năm thi';
     const goal = meta.first_choice || 'Chưa đặt nguyện vọng';
-    const avatarUrl = localStorage.getItem('account_avatar') || meta.avatar_url || '';
+    const avatarUrl = profileImage(user,'avatar');
 
     $('sb-init').textContent = initials(name);
     $('sb-name').textContent = name;
@@ -897,7 +893,7 @@ const v = '20260825-27';
     $('hero-name').textContent = name + ' 👋';
     $('hero-goal').textContent = goal;
 
-    const background = localStorage.getItem('account_background') || meta.background_url || localStorage.getItem('account_cover') || meta.cover_url;
+    const background = profileImage(user,'background') || profileImage(user,'cover');
     if (background) {
       const hero = $('hero');
       hero.style.backgroundImage = `linear-gradient(135deg,rgba(9,18,32,.88) 0%,rgba(9,18,32,.5) 100%),url(${background})`;
@@ -907,45 +903,56 @@ const v = '20260825-27';
 
     $('topbar-date').textContent = new Date().toLocaleDateString('vi-VN', {weekday:'long',day:'2-digit',month:'long',year:'numeric'});
 
-    const { hist, total, days, streak, avg } = computeStats();
-    $('ds-exams').textContent = total;
-    $('ds-days').textContent = days;
-    $('ds-score').textContent = avg;
-    $('streak-n').textContent = streak;
-
-    renderHistory(hist);
-    calendarHistory = hist;
-    selectedCalendarKey = localDateKey(new Date());
-    renderMonthCalendar(hist);
-    renderLeaderboards([], user, {name, avatarUrl, total, streak});
-
-    // Cloud là nguồn thống kê chính; localStorage chỉ là dự phòng khi mất mạng.
-    window.supabase?.fetchUserStats?.().then(cloud => {
-      if (!cloud) return;
-      const cloudBaseTotal = Number(cloud.completed_exams) || 0;
-      const adminBonus = Number(cloud.admin_exam_bonus) || 0;
-      const displayTotal = Math.max(total, cloudBaseTotal) + adminBonus;
-      const displayDays = Math.max(days, Number(cloud.active_days) || 0);
-      const hasOverride = cloud.admin_streak_override !== null && cloud.admin_streak_override !== undefined;
-      const displayStreak = hasOverride
-        ? Math.max(0, Number(cloud.admin_streak_override) || 0)
-        : Math.max(streak, Number(cloud.current_streak) || 0);
-      const cloudScoredCount = Number(cloud.scored_count) || 0;
-      const hasScoreOverride = cloud.admin_score_override !== null && cloud.admin_score_override !== undefined;
-      const displayAvg = hasScoreOverride
-        ? Math.max(0,Math.min(10,Number(cloud.admin_score_override)||0)).toFixed(1)
-        : cloudScoredCount
-          ? ((Number(cloud.score_sum) || 0) / cloudScoredCount).toFixed(1)
-          : avg;
-
-      $('ds-exams').textContent = Math.max(0, displayTotal);
-      $('ds-days').textContent = displayDays;
-      $('ds-score').textContent = displayAvg;
-      $('streak-n').textContent = displayStreak;
-    }).catch(() => {});
-    window.supabase?.fetchGlobalLeaderboard?.(10).then(rows => {
-      if (rows?.length) renderLeaderboards(rows, user);
-    }).catch(() => {});
+    const api = window.supabase;
+    const ownsView = () => api.getUser()?.id === user.id;
+    let latest = api.cachedHistory()?.items || [], calendarVersion = 0, refreshTimer;
+    function historyWithPending(rows) {
+      const known = new Set(rows.map(item => item.attemptId).filter(Boolean));
+      return [...api.pendingHistory().filter(item => !known.has(item.attemptId)), ...rows]
+        .sort((a,b)=>b.date.localeCompare(a.date));
+    }
+    function refreshCalendar() {
+      const version = ++calendarVersion;
+      const now = new Date(), from = new Date(now.getFullYear(),now.getMonth()+calendarOffset,1);
+      const to = new Date(now.getFullYear(),now.getMonth()+calendarOffset+2,1);
+      $('month-calendar').setAttribute('aria-busy','true');
+      api.fetchCloudHistory({limit:100, from:from.toISOString(), to:to.toISOString()}).then(page => {
+        if (!ownsView() || version !== calendarVersion) return;
+        renderMonthCalendar(historyWithPending(page.items));
+        if (page.next) $('calendar-month').textContent += ' · 100 lượt gần nhất';
+      }).catch(() => {
+        if (ownsView() && version === calendarVersion) $('calendar-month').textContent += ' · Chưa tải được lịch';
+      }).finally(() => {
+        if (version === calendarVersion) $('month-calendar').removeAttribute('aria-busy');
+      });
+    }
+    function refreshStudy() {
+      api.fetchCloudHistory().then(page => {
+        if (ownsView()) { latest = page.items; renderHistory(historyWithPending(latest)); }
+      }).catch(() => {
+        if (ownsView() && !latest.length && !api.pendingHistory().length) $('dash-hist').textContent = 'Chưa tải được lịch sử cloud.';
+      });
+      api.fetchUserStats().then(cloud => { if (ownsView()) showCloudStats(cloud); }).catch(() => {});
+      api.fetchGlobalLeaderboard(10).then(rows => { if (ownsView()) renderLeaderboards(rows, user); }).catch(() => {});
+      refreshCalendar();
+    }
+    showCloudStats(api.cachedStats());
+    renderHistory(historyWithPending(latest));
+    renderMonthCalendar([]);
+    renderLeaderboards([], user);
+    refreshStudy();
+    window.addEventListener('study-auth-change', () => {
+      if (ownsView()) return;
+      document.body.style.visibility = 'hidden';
+      window.location.replace(api.getUser() ? '/dashboard.html' : '/tai-khoan.html');
+    });
+    window.addEventListener('study-sync-change', event => {
+      if (!ownsView() || event.detail.userId !== user.id) return;
+      if (event.detail.outcome !== 'synced') { renderHistory(historyWithPending(latest)); return; }
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refreshStudy, 350);
+    });
+    window.addEventListener('online', refreshStudy);
     loadSysStats();
     loadRandomStudyLinks().catch(()=>$('random-study-count').textContent='Random chưa sẵn sàng');
     $('random-study').addEventListener('click',openRandomStudy);
@@ -958,8 +965,8 @@ const v = '20260825-27';
       setProfilePreview(previewId,URL.createObjectURL(file));
     }));
 
-    $('calendar-prev').addEventListener('click',()=>{ calendarOffset--; selectedCalendarKey=''; renderMonthCalendar(calendarHistory); });
-    $('calendar-next').addEventListener('click',()=>{ calendarOffset++; selectedCalendarKey=''; renderMonthCalendar(calendarHistory); });
+    $('calendar-prev').addEventListener('click',()=>{ calendarOffset--; selectedCalendarKey=''; renderMonthCalendar([]); refreshCalendar(); });
+    $('calendar-next').addEventListener('click',()=>{ calendarOffset++; selectedCalendarKey=''; renderMonthCalendar([]); refreshCalendar(); });
 
     // Logout
     $('dash-logout').addEventListener('click', async () => {

@@ -1,4 +1,5 @@
-﻿---
+---
+import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 // BaseLayout.astro — Layout dùng chung cho tất cả pages
 // Props: title, description, canonical, noindex, ogTitle, ogDesc
 // Scripts: pageScripts (mảng src), earlyScripts (mảng src, load sớm trước security)
@@ -13,7 +14,7 @@ export interface Props {
   ogDesc?: string;
   preloadFetch?: string[];
   pageScripts?: string[];
-  activeNav?: 'home' | 'explore' | 'on-tap' | 'lich-su' | 'ung-ho' | 'tai-khoan' | 'labs';
+  activeNav?: 'home' | 'explore' | 'on-tap' | 'lich-su' | 'ung-ho' | 'tai-khoan' | 'labs' | 'language';
 }
 
 const {
@@ -89,6 +90,7 @@ const v = '20261225-1';
     <a href="/dashboard.html"><span>🏠</span><b>Dashboard</b></a>
     <a href="/explore.html" class={activeNav === 'explore' ? 'active' : ''}><span>📚</span><b>Tìm đề</b></a>
     <a href="/on-tap.html" class={activeNav === 'on-tap' ? 'active' : ''}><span>✏️</span><b>Ôn tập</b></a>
+    <a href="/nuot-ngoai-ngu.html" class={activeNav === 'language' ? 'active' : ''}><span>文</span><b>Nuốt ngoại ngữ</b></a>
     <a href="/labs.html" class={activeNav === 'labs' ? 'active' : ''}><span>🔬</span><b>Phòng thí nghiệm</b></a>
     <a href="/lich-su.html" class={activeNav === 'lich-su' ? 'active' : ''}><span>📋</span><b>Lịch sử</b></a>
     <a href="/tai-khoan.html"><span>👤</span><b>Hồ sơ</b></a>
@@ -111,6 +113,7 @@ const v = '20261225-1';
     <a href="/index.html" class={`nav-link${activeNav === 'home' ? ' active' : ''}`}>Trang chủ</a>
     <a href="/explore.html" class={`nav-link${activeNav === 'explore' ? ' active' : ''}`}>Tìm đề thi</a>
     <a href="/on-tap.html" class={`nav-link${activeNav === 'on-tap' ? ' active' : ''}`}>Ôn theo dạng</a>
+    <a href="/nuot-ngoai-ngu.html" class={`nav-link${activeNav === 'language' ? ' active' : ''}`}>Nuốt ngoại ngữ</a>
     <a href="/labs.html" class={`nav-link${activeNav === 'labs' ? ' active' : ''}`}>Phòng thí nghiệm</a>
     <a href="/lich-su.html" class={`nav-link${activeNav === 'lich-su' ? ' active' : ''}`}>Lịch sử</a>
     <a href="/ung-ho.html" class={`nav-link${activeNav === 'ung-ho' ? ' active' : ''}`}>Ủng hộ</a>
@@ -151,7 +154,7 @@ const v = '20261225-1';
 
 <!-- Core: theme + supabase + sw-register (defer) -->
 <script is:inline src={`/js/theme.js?v=${v}`} defer></script>
-<script is:inline src={`/js/supabase.js?v=${v}`} defer></script>
+<script is:inline src={studySyncAsset("supabase")} defer></script>
 <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
 
 <script is:inline src={`/js/study-tools.js?v=${v}`} defer></script>

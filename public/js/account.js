@@ -198,11 +198,13 @@
     // OAuth
     document.querySelectorAll('[data-oauth-provider]').forEach(button => {
       button.addEventListener('click', () =>
-        window.supabase.loginWithOAuth(button.dataset.oauthProvider));
+        window.supabase.loginWithOAuth(button.dataset.oauthProvider).catch(error => message(friendlyAuthError(error), 'error')));
     });
 
     // Khởi tạo Supabase + kiểm tra session
     await window.supabase.initSupabase();
+    const callback = window.supabase.getCallbackMessage();
+    if (callback) message(callback, '', false);
 
     // Nếu đã đăng nhập → redirect ngay sang dashboard
     if (window.supabase.getUser()) {

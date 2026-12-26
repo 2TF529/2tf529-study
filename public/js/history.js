@@ -1,6 +1,8 @@
-// history.js - hiển thị lịch sử làm bài từ localStorage
+// history.js - lịch sử khách trên thiết bị và lịch sử tài khoản phân trang
 
 let taxonomy = null;
+let accountId = null, cloud = [], next = null, loading = false, loadError = false, generation = 0, refreshTimer;
+const api = () => window.supabase;
 
 function qs(id) { return document.getElementById(id); }
 
@@ -20,6 +22,7 @@ function scoreColor(score) {
 
 function formatDate(iso) {
   const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "";
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const yyyy = d.getFullYear();
@@ -37,7 +40,23 @@ function loadHistory() {
 }
 
 function render() {
-  const history = loadHistory();
+  const pending = accountId ? api().pendingHistory() : [];
+  const ids = new Set(cloud.map(item => item.attemptId).filter(Boolean));
+  const history = accountId
+    ? [...pending.filter(item => !ids.has(item.attemptId)), ...cloud].sort((a, b) => b.date.localeCompare(a.date))
+    : loadHistory();
+  const errors = pending.filter(item => item.syncStatus === "error").length;
+  const waiting = pending.length - errors;
+  qs("history-sync-status").textContent = [
+    loading ? "Đang tải lịch sử…" : "",
+    loadError ? "Chưa tải được lịch sử cloud. Có thể thử lại." : "",
+    waiting ? `${waiting} bài đang chờ đồng bộ` : "",
+    errors ? `${errors} bài đồng bộ lỗi, vẫn lưu trên thiết bị` : ""
+  ].filter(Boolean).join(" · ");
+  qs("history-more").hidden = !accountId || !next;
+  qs("history-more").disabled = loading;
+  qs("history-retry").hidden = !accountId || (!errors && !loadError);
+  qs("history-retry").disabled = loading;
   const listEl = qs("history-list");
   const countEl = qs("history-count");
   const clearBtn = qs("clear-btn");
@@ -45,12 +64,13 @@ function render() {
   if (history.length === 0) {
     countEl.textContent = "";
     clearBtn.style.display = "none";
+    if (loading || loadError) { listEl.textContent = ""; return; }
     listEl.innerHTML = `<div class="empty-state">Bạn chưa làm bài nào.<br>Vào <a href="explore.html"><b>Tìm đề thi</b></a> để bắt đầu luyện tập.<br><a class="btn" href="explore.html" style="margin-top:16px;display:inline-block;">Tìm đề thi →</a></div>`;
     return;
   }
 
-  countEl.textContent = `${history.length} bài đã làm`;
-  clearBtn.style.display = "";
+  countEl.textContent = `${history.length} bài ${accountId ? "đang hiển thị" : "đã làm"}`;
+  clearBtn.style.display = accountId ? "none" : "";
 
   listEl.innerHTML = "";
   const frag = document.createDocumentFragment();
@@ -66,7 +86,9 @@ function render() {
 
     const hasScore = typeof h.score === "number" && Number.isFinite(h.score);
     const sColor = scoreColor(h.score);
-    const answerBadge = h.answerSource === "official"
+    const status = ({ synced: "Đã đồng bộ", pending: "Chờ đồng bộ", error: "Lỗi đồng bộ" })[h.syncStatus];
+    const answerBadge = status ? `<span class="answer-badge">${status} · Luyện tập chưa xác minh</span>`
+      : h.answerSource === "official"
       ? '<span class="answer-badge official">✓ Đáp án chuẩn</span>'
       : h.answerSource === "source" ? '<span class="answer-badge">Có đáp án từ nguồn</span>'
       : (h.answerSource === "partial"
@@ -81,7 +103,7 @@ function render() {
 
     const retryBtn = h.isPractice
       ? `<a class="btn secondary" href="on-tap.html" title="Phiên ôn tập ngẫu nhiên không làm lại y hệt được, vào đây để ôn tiếp" style="font-size:12px;padding:7px 14px;">Ôn tập tiếp</a>`
-      : `<a class="btn" href="thi.html?id=${escapeHtml(h.examId)}" style="font-size:12px;padding:7px 14px;">Làm lại</a>`;
+      : `<a class="btn" href="thi.html?id=${encodeURIComponent(h.examId)}" style="font-size:12px;padding:7px 14px;">Làm lại</a>`;
 
     item.innerHTML = `
       <div style="min-width:0;">
@@ -90,7 +112,7 @@ function render() {
           <span class="subject-tag">${escapeHtml(subjectLabel)}</span>
           <span class="sep">·</span>${escapeHtml(gradeLabel)}
           <span class="sep">·</span>${formatDate(h.date)}
-          <span class="sep">·</span><span class="mono">${hasScore ? `Đúng ${h.correctCount}/${h.totalQuestions}` : `Đã làm ${h.answeredCount}/${h.totalQuestions} câu`}</span>
+          <span class="sep">·</span><span class="mono">${hasScore ? `Đúng ${h.correctCount ?? "—"}/${h.totalQuestions ?? "—"}` : h.answeredCount != null ? `Đã làm ${Number(h.answeredCount)}/${Number(h.totalQuestions)} câu` : "Đã hoàn thành"}</span>
           <span class="sep">·</span>${answerBadge}
           ${practiceTag}
         </div>
@@ -110,6 +132,7 @@ function render() {
 }
 
 function clearHistory() {
+  if (accountId) return;
   if (!confirm("Xoá toàn bộ lịch sử làm bài? Hành động này không thể hoàn tác.")) return;
   try {
     localStorage.removeItem("examHistory");
@@ -118,15 +141,54 @@ function clearHistory() {
   render();
 }
 
+
+async function loadCloud(append = false) {
+  if (!accountId || (append && (loading || !next))) return;
+  const uid = accountId, version = ++generation;
+  loading = true; loadError = false; render();
+  try {
+    const page = await api().fetchCloudHistory({ after: append ? next : null });
+    if (version !== generation || api().getUser()?.id !== uid) return;
+    const combined = append ? [...cloud, ...page.items] : page.items;
+    cloud = [...new Map(combined.map(item => [item.id, item])).values()];
+    next = page.next;
+  } catch {
+    if (version === generation) loadError = true;
+  } finally {
+    if (version === generation) { loading = false; render(); }
+  }
+}
+function changeAccount() {
+  clearTimeout(refreshTimer);
+  generation++;
+  accountId = api()?.getUser()?.id || null;
+  const page = accountId ? api().cachedHistory() : null;
+  cloud = page?.items || []; next = page?.next || null;
+  loading = loadError = false;
+  StudyLearning.renderLibrary(qs("study-library"));
+  if (accountId) loadCloud(); else render();
+}
+
 async function init() {
-  StudyLearning.renderLibrary(document.getElementById("study-library"));
+  qs("clear-btn").addEventListener("click", clearHistory);
+  qs("history-more").addEventListener("click", () => loadCloud(true));
+  qs("history-retry").addEventListener("click", () => { api().retrySync(); loadCloud(); });
+  await api()?.initSupabase();
+  window.addEventListener("study-auth-change", changeAccount);
+  window.addEventListener("study-sync-change", event => {
+    if (event.detail.userId !== accountId) return;
+    if (event.detail.outcome !== "synced") { render(); return; }
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => loadCloud(), 300);
+  });
+  window.addEventListener("online", () => { if (accountId) loadCloud(); });
+  changeAccount();
   try {
     const res = await fetch("data/taxonomy.json");
     taxonomy = await res.json();
-  } catch (e) {
+  } catch {
     taxonomy = { grades: {}, subjects: {}, examTypes: {} };
   }
-  qs("clear-btn").addEventListener("click", clearHistory);
   render();
 }
 

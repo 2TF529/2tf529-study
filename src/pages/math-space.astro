@@ -4,17 +4,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="Không gian Toán học · 2TF529" description="Dựng hình và khảo sát toán học trực tiếp trên trình duyệt." activeNav="labs">
   <slot slot="header-title"><h1>Không gian Toán học</h1></slot>
-  <main class="container math-space" id="math-space">
-    <a href="/labs.html" class="math-back">← Phòng thí nghiệm</a>
-    <nav class="math-modes" aria-label="Chế độ Math Space">
+  <main class="math-space" id="math-space" data-paper="light">
+    <div class="mw-header">
+      <a href="/labs.html" class="math-back" aria-label="Về phòng thí nghiệm">← <strong>2TF529</strong></a>
+      <h1>Math Space</h1>
+      <nav class="math-modes" aria-label="Chế độ Math Space">
       <button type="button" data-mode="plane" aria-pressed="true">Hình học phẳng</button>
       <button type="button" data-mode="solid" aria-pressed="false">Không gian 3D</button>
       <button type="button" data-mode="algebra" aria-pressed="false">Đại số và đồ thị</button>
       <button type="button" data-mode="library" aria-pressed="false">Bài tập</button>
-    </nav>
+      </nav>
+      <div class="mw-header-actions">
+        <button type="button" data-paper-toggle aria-label="Đổi nền workspace" aria-pressed="false">◐</button>
+        <button type="button" data-fullscreen aria-label="Toàn màn hình" title="Toàn màn hình" aria-pressed="false">⛶</button>
+      </div>
+    </div>
     <p id="math-status" role="status" aria-live="polite"></p>
     <div id="math-panel"></div>
-    <p class="math-note">Dựng hình bằng AI, dịch đề và giải bài tự động chưa có trong phiên bản này.</p>
     <noscript>Math Space cần bật JavaScript để chạy công cụ trên thiết bị.</noscript>
   </main>
 </BaseLayout>

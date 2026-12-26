@@ -1,4 +1,5 @@
 ---
+import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 // tai-khoan.astro — Trang đăng nhập / tạo tài khoản (standalone, không dùng BaseLayout)
 const v = '20260825-24';
 ---
@@ -364,9 +365,9 @@ const v = '20260825-24';
         <!-- Đăng nhập -->
         <form id="login-form" class="account-form">
           <label>
-            Tên đăng nhập hoặc Gmail
-            <input id="login-identifier" autocomplete="username" required
-                   placeholder="Tên của bạn hoặc name@gmail.com">
+            Email
+            <input id="login-identifier" type="email" autocomplete="username" required
+                   placeholder="name@gmail.com">
           </label>
           <label>
             Mật khẩu
@@ -428,8 +429,8 @@ const v = '20260825-24';
 
   <script is:inline src={`/js/security.js?v=${v}`}></script>
   <script is:inline src={`/js/theme.js?v=${v}`} defer></script>
-  <script is:inline src={`/js/supabase.js?v=${v}`} defer></script>
-  <script is:inline src={`/js/account.js?v=${v}`} defer></script>
+  <script is:inline src={studySyncAsset("supabase")} defer></script>
+  <script is:inline src={studySyncAsset("account")} defer></script>
   <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
 </body>
 </html>

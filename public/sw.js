@@ -5,6 +5,8 @@ const SHELL = PREFIX + 'shell-' + VERSION;
 const DATA = PREFIX + 'data-' + VERSION;
 const MEDIA = PREFIX + 'media-' + VERSION;
 const PINNED = '2tf529-pinned-exams-v1';
+const SYNC_HTML = ['./thi.html', './on-tap.html', './lich-su.html'];
+const SYNC_SCRIPT = /^\/js\/(supabase|exam|history|ontap|study-learning)\.js\?v=sync-[a-f0-9]{12}$/;
 const PRECACHE = [
   './index.html', './explore.html', './on-tap.html', './thi.html', './lich-su.html',
   './css/style.css?v=20261225-1', './js/theme.js?v=20261225-1',
@@ -17,7 +19,21 @@ const limits = { [SHELL]: 80, [DATA]: 45, [MEDIA]: 80 };
 const cacheWrites = new Map();
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(SHELL).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    await cache.addAll(PRECACHE);
+    const scripts = new Set();
+    for (const path of SYNC_HTML) {
+      const page = await cache.match(path);
+      if (!page) continue;
+      const html = await page.text();
+      for (const [, src] of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
+        if (SYNC_SCRIPT.test(src)) scripts.add(src);
+      }
+    }
+    await cache.addAll([...scripts]);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -33,6 +49,14 @@ function store(name, cache, request, response) {
     await cache.put(request, response);
     const keys = await cache.keys();
     const protectedUrls = name === SHELL ? new Set(PRECACHE.map(path => new URL(path, self.location).href)) : new Set();
+    if (name === SHELL) {
+      const latest = new Map();
+      for (const key of keys) {
+        const url = new URL(key.url);
+        if (SYNC_SCRIPT.test(url.pathname + url.search)) latest.set(url.pathname, key.url);
+      }
+      for (const url of latest.values()) protectedUrls.add(url);
+    }
     const removable = keys.filter(key => !protectedUrls.has(key.url));
     await Promise.all(removable.slice(0, Math.max(0, keys.length - limits[name])).map(key => cache.delete(key)));
   }).catch(() => {});
@@ -86,6 +110,7 @@ self.addEventListener('fetch', event => {
     url.search = '';
     if (path === '/') url.pathname = '/index.html';
     else if (/^\/(explore|on-tap|thi|lich-su|tai-khoan|dashboard|ung-ho)$/.test(path)) url.pathname += '.html';
+    else if (/^\/nuot-ngoai-ngu(?:\/(?:kanji|hsk|topik))?$/.test(path)) url.pathname += '.html';
     event.respondWith(respond(request, url.href, SHELL, 'page', false));
   } else if (path.startsWith('/data/') && path.endsWith('.json')) {
     const cache = path === '/data/taxonomy.json' ? SHELL : DATA;

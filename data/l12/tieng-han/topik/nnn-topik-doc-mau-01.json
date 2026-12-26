@@ -1,0 +1,57 @@
+{
+  "id": "nnn-topik-doc-mau-01",
+  "grade": "l12",
+  "subjectSlug": "tieng-han",
+  "examType": "luyen-de",
+  "title": "TOPIK · Tự luyện đọc mở đầu (3 câu)",
+  "duration": 8,
+  "durationSeconds": 480,
+  "source": "2TF529",
+  "answerSource": "source",
+  "passages": {
+    "r1": "<p>안녕하세요. 저는 민이에요.</p><p>오늘 학교에서 선생님을 만나요.</p>",
+    "r2": "<p>우리 가족은 네 명이에요.</p><p>오늘 어머니와 아버지는 집에 계세요.</p>",
+    "r3": "<p>이 책은 만 원이에요.</p><p>저는 카드로 계산해요.</p>"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "content": "Người kể gặp ai ở trường?",
+      "options": [
+        "A. Bố",
+        "B. Bạn cùng nhà",
+        "C. Thầy/cô"
+      ],
+      "answer": "C",
+      "explanation": "Xin chào. Tôi là Minh. Hôm nay tôi gặp thầy/cô ở trường.",
+      "passageId": "r1"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "content": "Gia đình có bao nhiêu người?",
+      "options": [
+        "A. Năm",
+        "B. Bốn",
+        "C. Ba"
+      ],
+      "answer": "B",
+      "explanation": "Gia đình tôi có bốn người. Hôm nay bố và mẹ đang ở nhà.",
+      "passageId": "r2"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "content": "Người kể thanh toán bằng gì?",
+      "options": [
+        "A. Thẻ",
+        "B. Tiền mặt",
+        "C. Phiếu quà tặng"
+      ],
+      "answer": "A",
+      "explanation": "Cuốn sách này giá 10.000 won. Tôi thanh toán bằng thẻ.",
+      "passageId": "r3"
+    }
+  ]
+}

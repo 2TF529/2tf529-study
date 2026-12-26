@@ -1,0 +1,43 @@
+---
+import {createHash} from 'node:crypto';
+import {readdirSync,readFileSync} from 'node:fs';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {courses,studyTabs} from '../../lib/language/courses.mjs';
+export function getStaticPaths(){
+  return Object.entries(courses).map(([id,course])=>({params:{course:id},props:{course}}));
+}
+const directory='public/language/data';
+const digest=createHash('sha256');
+for(const file of readdirSync(directory).sort())if(file.endsWith('.json'))digest.update(readFileSync(directory+'/'+file));
+const revision=digest.digest('hex').slice(0,12);
+const {course}=Astro.props;
+---
+<BaseLayout title={`${course.name} · 2TF529`} description={`Học ${course.language.toLowerCase()} theo bài với 2TF529.`} activeNav="language">
+  <slot slot="header-title"><h1>{course.name}</h1></slot>
+  <main class="nx nx-course container" id="language-course" data-code={course.code} data-revision={revision} data-route={Astro.params.course}>
+    <header class="nx-header">
+      <nav aria-label="Vị trí"><a href="/nuot-ngoai-ngu.html">Nuốt ngoại ngữ</a><span aria-hidden="true"> / </span><span aria-current="page">{course.language}</span></nav>
+      <div class="nx-title"><span class="nx-glyph" lang={course.lang} aria-hidden="true">{course.glyph}</span><div><h2>{course.name}</h2><p>{course.tag}</p></div>
+        <button type="button" data-focus class="nx-focus" aria-pressed="false">Tập trung</button>
+      </div>
+    </header>
+    <div class="nx-shell">
+      <aside class="nx-rail">
+        <button type="button" class="nx-toggle" data-nav-toggle aria-expanded="true" aria-controls="language-navigation">Mục học</button>
+        <nav id="language-navigation" aria-label="Mục học">
+          {studyTabs.map(([id,label])=><button type="button" data-tab={id} aria-current={id==='home'?'page':undefined}>{label}</button>)}
+        </nav>
+      </aside>
+      <div class="nx-content">
+        <div class="nx-selects"><label>Cấp độ <select data-level></select></label><label>Bài học <select data-lesson></select></label></div>
+        <p class="nx-status" data-status role="status"></p>
+        <section data-panel aria-label="Nội dung bài học"></section>
+      </div>
+    </div>
+    <p class="nx-muted"><a href="/language/licenses/SOURCES.txt">Nguồn học liệu và giấy phép</a></p>
+  </main>
+</BaseLayout>
+<script>
+  import '../../lib/language/language.css';
+  import '../../lib/language/main.js';
+</script>

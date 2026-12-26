@@ -69,3 +69,10 @@
   X-DNS-Prefetch-Control: on
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
+
+# Only the three language workspaces can request the learner's microphone.
+/nuot-ngoai-ngu/:course
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=()
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.desmos.com; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
