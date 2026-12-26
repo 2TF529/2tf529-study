@@ -1,318 +1,515 @@
-/* src/lib/calculator/skins.css — 6 Original 2TF529 Hardware Skins (pure CSS + original inline SVG)
-   Completely decoupled from the calculation engine and independent of the website's 10 palettes. */
+/* src/lib/calculator/skins.css — Centered 2TF529 Casio-Style Scientific Handheld + 6 Original SVG Skins
+   Decoupled from engine.mjs and independent of the website's 10 palettes. */
 
-.calc-lab {
-  max-width: 1120px;
-  margin: 24px auto 64px;
-  padding: 0 20px;
-  display: grid;
-  grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
+.casio-stage {
+  min-height: calc(100vh - 130px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px 16px 48px;
+  gap: 14px;
 }
 
-/* ===== Physical Handheld Body ===== */
+.casio-topbar {
+  width: 100%;
+  max-width: 404px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.casio-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.casio-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--ds-border, var(--line));
+  border-radius: 999px;
+  background: var(--ds-surface, var(--white));
+  color: var(--ds-text, var(--ink-900));
+  font: 600 12.5px var(--font-body, system-ui, sans-serif);
+  cursor: pointer;
+  transition: border-color .14s ease, background .14s ease;
+}
+.casio-tool-btn:hover { border-color: var(--ds-primary, var(--blue-500)); }
+
+/* ===== Centered Physical Handheld Body ===== */
 .calc-device {
-  --c-shell: #23262b;
-  --c-shell-2: #17191d;
-  --c-bezel: #3a3f47;
-  --c-brand: #e5e7eb;
-  --c-brand-sub: #9ca3af;
-  --c-lcd-bg: #cfd8c7;
-  --c-lcd-ink: #161f16;
-  --c-lcd-border: #1e2226;
-  --c-key-num-bg: linear-gradient(180deg, #f5f5f4 0%, #e4e4e2 100%);
-  --c-key-num-ink: #18181b;
-  --c-key-fn-bg: linear-gradient(180deg, #3c424c 0%, #2a2f37 100%);
-  --c-key-fn-ink: #f3f4f6;
-  --c-key-ac-bg: linear-gradient(180deg, #d9534f 0%, #b5322e 100%);
-  --c-key-ac-ink: #ffffff;
-  --c-key-eq-bg: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  --c-shell: #22262d;
+  --c-shell-2: #12151a;
+  --c-shell-border: #3a404a;
+  --c-brand: #eef2f6;
+  --c-brand-sub: #9aa4b2;
+  --c-lcd-bg: #cde0d0;
+  --c-lcd-ink: #122019;
+  --c-lcd-border: #1e232a;
+  --c-key-num-bg: linear-gradient(180deg, #ffffff 0%, #e7eaee 100%);
+  --c-key-num-ink: #111827;
+  --c-key-fn-bg: linear-gradient(180deg, #2d323b 0%, #1c2026 100%);
+  --c-key-fn-ink: #f1f5f9;
+  --c-key-del-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --c-key-del-ink: #ffffff;
+  --c-key-eq-bg: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
   --c-key-eq-ink: #ffffff;
+  --c-shift-lbl: #f5c451;
+  --c-alpha-lbl: #f06565;
+  --c-dpad: linear-gradient(145deg, #3c434f 0%, #1d2128 100%);
   --c-shell-pattern: none;
-  --c-shell-border: #111317;
-  --c-key-shadow: rgba(0, 0, 0, .42);
+  --c-key-shadow: rgba(0, 0, 0, .48);
 
   position: relative;
-  border-radius: 28px 28px 34px 34px;
-  padding: 18px 18px 22px;
+  width: 100%;
+  max-width: 392px;
+  border-radius: 30px 30px 38px 38px;
+  padding: 20px 19px 26px;
   background-color: var(--c-shell);
-  background-image: var(--c-shell-pattern), linear-gradient(160deg, var(--c-shell) 0%, var(--c-shell-2) 100%);
-  border: 2px solid var(--c-shell-border);
+  background-image: var(--c-shell-pattern), linear-gradient(165deg, var(--c-shell) 0%, var(--c-shell-2) 100%);
+  border: 2.5px solid var(--c-shell-border);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, .18),
-    inset 0 -4px 8px rgba(0, 0, 0, .28),
-    0 20px 44px rgba(0, 0, 0, .28);
+    inset 0 2px 4px rgba(255, 255, 255, .22),
+    inset 0 -6px 12px rgba(0, 0, 0, .3),
+    0 24px 52px rgba(0, 0, 0, .34);
   user-select: none;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  transition: background-color .2s ease, border-color .2s ease;
 }
 
-/* Skin 1: Classic (Traditional dark gray scientific) */
+/* Skin 1: Classic (Traditional black/slate scientific) */
 .calc-device[data-skin="classic"] {
-  --c-shell: #252930;
-  --c-shell-2: #16191e;
+  --c-shell: #262a31;
+  --c-shell-2: #14171c;
 }
 
-/* Skin 2: Việt Nam (Crimson & Gold + original Dong Son concentric drum motif SVG) */
+/* Skin 2: Việt Nam (Crimson & Gold + original Dong Son bronze drum pattern) */
 .calc-device[data-skin="vietnam"] {
-  --c-shell: #a4161a;
-  --c-shell-2: #660708;
+  --c-shell: #9d1519;
+  --c-shell-2: #5b090b;
   --c-shell-border: #d4a34a;
   --c-brand: #fcd34d;
   --c-brand-sub: #fde68a;
-  --c-lcd-bg: #dbe3cf;
-  --c-lcd-border: #7a1c1c;
-  --c-key-num-bg: linear-gradient(180deg, #fff8e7 0%, #f1e3bf 100%);
-  --c-key-num-ink: #3b1212;
-  --c-key-fn-bg: linear-gradient(180deg, #3c1b1b 0%, #241010 100%);
-  --c-key-fn-ink: #fde68a;
-  --c-key-ac-bg: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
-  --c-key-ac-ink: #2a0f0f;
-  --c-key-eq-bg: linear-gradient(180deg, #d97706 0%, #9a3412 100%);
-  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23fcd34d' stroke-opacity='.22'%3E%3Ccircle cx='175' cy='45' r='26' stroke-width='1.5'/%3E%3Ccircle cx='175' cy='45' r='44' stroke-width='1' stroke-dasharray='4 4'/%3E%3Ccircle cx='175' cy='45' r='64' stroke-width='1.2'/%3E%3Ccircle cx='175' cy='45' r='86' stroke-width='.8' stroke-dasharray='6 6'/%3E%3Cpolygon points='175,27 179,39 192,39 182,47 186,59 175,51 164,59 168,47 158,39 171,39' fill='%23fcd34d' fill-opacity='.18' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --c-lcd-bg: #dbe6d1;
+  --c-lcd-border: #681214;
+  --c-key-num-bg: linear-gradient(180deg, #fffaf0 0%, #f0e1be 100%);
+  --c-key-num-ink: #381010;
+  --c-key-fn-bg: linear-gradient(180deg, #331616 0%, #1c0c0c 100%);
+  --c-key-fn-ink: #fef08a;
+  --c-key-del-bg: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+  --c-key-eq-bg: linear-gradient(180deg, #ca8a04 0%, #854d0e 100%);
+  --c-shift-lbl: #fde047;
+  --c-alpha-lbl: #fca5a5;
+  --c-dpad: linear-gradient(145deg, #4b1d1d 0%, #240d0d 100%);
+  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='680' viewBox='0 0 390 680'%3E%3Cg fill='none' stroke='%23fcd34d' stroke-opacity='.26'%3E%3Ccircle cx='300' cy='90' r='34' stroke-width='1.5'/%3E%3Ccircle cx='300' cy='90' r='58' stroke-width='1.2' stroke-dasharray='5 4'/%3E%3Ccircle cx='300' cy='90' r='84' stroke-width='1.4'/%3E%3Ccircle cx='300' cy='90' r='112' stroke-width='1' stroke-dasharray='3 5'/%3E%3Cpolygon points='300,62 306,80 325,80 310,92 315,110 300,98 285,110 290,92 275,80 294,80' fill='%23fcd34d' fill-opacity='.2' stroke='none'/%3E%3Ccircle cx='80' cy='580' r='68' stroke-width='1' stroke-dasharray='6 4'/%3E%3Ccircle cx='80' cy='580' r='96' stroke-width='.9'/%3E%3Cpath d='M18 110q26-22 52 0t52 0' stroke-opacity='.22'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Skin 3: Gốm Lam (Ivory ceramic + cobalt blue lotus & clouds SVG) */
+/* Skin 3: Gốm Lam (Ivory ceramic + cobalt blue lotus & clouds) */
 .calc-device[data-skin="gom-lam"] {
   --c-shell: #f8f5ec;
-  --c-shell-2: #e9e3d3;
+  --c-shell-2: #e6dfd0;
   --c-shell-border: #1e40af;
   --c-brand: #1e3a8a;
   --c-brand-sub: #3b5fa8;
-  --c-lcd-bg: #e0e7ef;
-  --c-lcd-ink: #0f1d36;
-  --c-lcd-border: #93a8cc;
-  --c-key-num-bg: linear-gradient(180deg, #ffffff 0%, #f1ede2 100%);
+  --c-lcd-bg: #dce8e4;
+  --c-lcd-ink: #0f2027;
+  --c-lcd-border: #7b99be;
+  --c-key-num-bg: linear-gradient(180deg, #ffffff 0%, #ede9dd 100%);
   --c-key-num-ink: #1e3a8a;
-  --c-key-fn-bg: linear-gradient(180deg, #2b4c8c 0%, #1d3566 100%);
+  --c-key-fn-bg: linear-gradient(180deg, #274472 0%, #162947 100%);
   --c-key-fn-ink: #f8fafc;
-  --c-key-ac-bg: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
-  --c-key-eq-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --c-key-del-bg: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+  --c-key-eq-bg: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%);
+  --c-shift-lbl: #b45309;
+  --c-alpha-lbl: #b91c1c;
+  --c-dpad: linear-gradient(145deg, #274472 0%, #162947 100%);
   --c-key-shadow: rgba(30, 58, 138, .28);
-  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg fill='none' stroke='%231e40af' stroke-opacity='.24' stroke-width='1.5'%3E%3Cpath d='M18 38c10-12 24-12 34 0 12-6 20 2 14 12H8c-6-10 2-18 10-12Z'/%3E%3Cpath d='M196 30c14-14 34-14 48 0'/%3E%3Cpath d='M210 66c0-18 12-28 22-36 10 8 22 18 22 36-10 6-34 6-44 0Z'/%3E%3Cpath d='M198 58c8-2 16 2 22 10m24-10c-8-2-16 2-22 10'/%3E%3Cpath d='M150 96q28-14 56 0t56 0' stroke-opacity='.18'/%3E%3C/g%3E%3C/svg%3E");
+  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='680' viewBox='0 0 390 680'%3E%3Cg fill='none' stroke='%231e40af' stroke-opacity='.28' stroke-width='1.5'%3E%3Cpath d='M20 52c14-14 34-14 48 0 16-8 26 2 18 16H10c-8-14 2-24 10-16Z'/%3E%3Cpath d='M298 62c0-22 14-34 26-44 12 10 26 22 26 44-12 8-40 8-52 0Z'/%3E%3Cpath d='M282 54c10-2 20 2 28 12m32-12c-10-2-20 2-28 12'/%3E%3Cpath d='M250 112q34-16 68 0t68 0' stroke-opacity='.2'/%3E%3Cpath d='M16 610q40-20 80 0t80 0 80 0 80 0' stroke-opacity='.18'/%3E%3Ccircle cx='330' cy='580' r='34' stroke-dasharray='4 4'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Skin 4: Anh Đào (Warm cream + soft pink peach blossom branch SVG) */
+/* Skin 4: Anh Đào (Warm cream + pink peach blossom branch) */
 .calc-device[data-skin="anh-dao"] {
   --c-shell: #fdf6f0;
-  --c-shell-2: #f4e5dc;
-  --c-shell-border: #d9a1b0;
+  --c-shell-2: #f3e4da;
+  --c-shell-border: #d89cae;
   --c-brand: #8c314c;
   --c-brand-sub: #b05c76;
-  --c-lcd-bg: #e7ecef;
-  --c-lcd-ink: #2b1d24;
-  --c-lcd-border: #cfa7b2;
-  --c-key-num-bg: linear-gradient(180deg, #fffdfd 0%, #f5eaeb 100%);
+  --c-lcd-bg: #e2ebe8;
+  --c-lcd-ink: #241a20;
+  --c-lcd-border: #c9a1ae;
+  --c-key-num-bg: linear-gradient(180deg, #fffdfd 0%, #f5e9ea 100%);
   --c-key-num-ink: #5a2234;
-  --c-key-fn-bg: linear-gradient(180deg, #c77b90 0%, #a5566c 100%);
+  --c-key-fn-bg: linear-gradient(180deg, #9f4b64 0%, #733146 100%);
   --c-key-fn-ink: #fffafa;
-  --c-key-ac-bg: linear-gradient(180deg, #be3e5f 0%, #982c48 100%);
-  --c-key-eq-bg: linear-gradient(180deg, #d96b88 0%, #b34866 100%);
-  --c-key-shadow: rgba(140, 49, 76, .25);
-  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120' viewBox='0 0 260 120'%3E%3Cpath d='M155 56 Q205 32 255 12' stroke='%236c4c47' stroke-width='2.6' fill='none' stroke-opacity='.55'/%3E%3Cg fill='%23f4a7b9' fill-opacity='.75'%3E%3Ccircle cx='195' cy='38' r='8'/%3E%3Ccircle cx='207' cy='34' r='7'/%3E%3Ccircle cx='204' cy='46' r='7'/%3E%3Ccircle cx='191' cy='47' r='6'/%3E%3Ccircle cx='232' cy='21' r='6'/%3E%3Ccircle cx='242' cy='18' r='5'/%3E%3C/g%3E%3Cg fill='%23d95d7a' fill-opacity='.65'%3E%3Ccircle cx='200' cy='40' r='2.5'/%3E%3Ccircle cx='237' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --c-key-del-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --c-key-eq-bg: linear-gradient(180deg, #be3e5f 0%, #8c2641 100%);
+  --c-shift-lbl: #a16207;
+  --c-alpha-lbl: #be123c;
+  --c-dpad: linear-gradient(145deg, #9f4b64 0%, #6f2d41 100%);
+  --c-key-shadow: rgba(140, 49, 76, .26);
+  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='680' viewBox='0 0 390 680'%3E%3Cpath d='M210 92 Q290 54 388 18' stroke='%235b3d3a' stroke-width='3' fill='none' stroke-opacity='.58'/%3E%3Cg fill='%23f4a7b9' fill-opacity='.82'%3E%3Ccircle cx='286' cy='58' r='10'/%3E%3Ccircle cx='302' cy='52' r='9'/%3E%3Ccircle cx='298' cy='68' r='9'/%3E%3Ccircle cx='280' cy='69' r='8'/%3E%3Ccircle cx='340' cy='34' r='8'/%3E%3Ccircle cx='354' cy='28' r='7'/%3E%3Ccircle cx='348' cy='43' r='7'/%3E%3Ccircle cx='66' cy='610' r='7' fill-opacity='.45'/%3E%3Ccircle cx='78' cy='618' r='6' fill-opacity='.4'/%3E%3C/g%3E%3Cg fill='%23c84a6b' fill-opacity='.75'%3E%3Ccircle cx='292' cy='60' r='3'/%3E%3Ccircle cx='347' cy='35' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Skin 5: Trong suốt (Frosted translucent casing revealing stylized PCB traces) */
+/* Skin 5: Trong suốt (Frosted clear shell with stylized PCB circuit traces) */
 .calc-device[data-skin="trong-suot"] {
-  --c-shell: rgba(226, 232, 240, .82);
-  --c-shell-2: rgba(203, 213, 225, .86);
-  --c-shell-border: rgba(148, 163, 184, .85);
+  --c-shell: rgba(226, 232, 240, .86);
+  --c-shell-2: rgba(203, 213, 225, .9);
+  --c-shell-border: rgba(100, 116, 139, .8);
   --c-brand: #0f172a;
   --c-brand-sub: #475569;
-  --c-lcd-bg: #c6d4c5;
-  --c-lcd-ink: #0f1e14;
+  --c-lcd-bg: #c7d9ce;
+  --c-lcd-ink: #0f1f18;
   --c-lcd-border: #64748b;
   --c-key-num-bg: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
   --c-key-num-ink: #0f172a;
-  --c-key-fn-bg: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
-  --c-key-fn-ink: #0f172a;
-  --c-key-ac-bg: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
-  --c-key-eq-bg: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-  --c-key-shadow: rgba(15, 23, 42, .24);
-  backdrop-filter: blur(10px);
-  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23475569' stroke-opacity='.22' stroke-width='1.5'%3E%3Cpath d='M0 30h44l18 18h54M20 0v60l20 20h60l20-20V0M140 180v-44l-24-24H60M0 120h34l16 16h70'/%3E%3Ccircle cx='44' cy='30' r='3' fill='%23475569' fill-opacity='.3'/%3E%3Ccircle cx='116' cy='48' r='3' fill='%23475569' fill-opacity='.3'/%3E%3Ccircle cx='60' cy='112' r='3' fill='%23475569' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E");
+  --c-key-fn-bg: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  --c-key-fn-ink: #f8fafc;
+  --c-key-del-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --c-key-eq-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  --c-shift-lbl: #b45309;
+  --c-alpha-lbl: #dc2626;
+  --c-dpad: linear-gradient(145deg, #475569 0%, #1e293b 100%);
+  --c-key-shadow: rgba(15, 23, 42, .26);
+  backdrop-filter: blur(12px);
+  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='680' viewBox='0 0 390 680'%3E%3Cg fill='none' stroke='%23475569' stroke-opacity='.25' stroke-width='1.5'%3E%3Cpath d='M0 60h70l24 24h90M390 120h-80l-20 20h-70M30 0v90l28 28v100M340 680v-140l-40-40h-90M0 440h66l24 24h80'/%3E%3Crect x='160' y='52' width='52' height='22' rx='3' stroke-opacity='.22'/%3E%3Ccircle cx='70' cy='60' r='3.5' fill='%23475569' fill-opacity='.3'/%3E%3Ccircle cx='290' cy='140' r='3.5' fill='%23475569' fill-opacity='.3'/%3E%3Ccircle cx='170' cy='464' r='3.5' fill='%23475569' fill-opacity='.3'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Skin 6: Midnight (Matte obsidian + cool cyan-blue accents) */
+/* Skin 6: Midnight (Matte obsidian + cool icy blue accent circuit lines) */
 .calc-device[data-skin="midnight"] {
-  --c-shell: #0f172a;
+  --c-shell: #0b1220;
   --c-shell-2: #020617;
   --c-shell-border: #1e293b;
   --c-brand: #38bdf8;
   --c-brand-sub: #7dd3fc;
-  --c-lcd-bg: #132238;
-  --c-lcd-ink: #a5f3fc;
+  --c-lcd-bg: #14283b;
+  --c-lcd-ink: #b8f1ff;
   --c-lcd-border: #0ea5e9;
   --c-key-num-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  --c-key-num-ink: #e2e8f0;
+  --c-key-num-ink: #f1f5f9;
   --c-key-fn-bg: linear-gradient(180deg, #172554 0%, #0c142e 100%);
   --c-key-fn-ink: #bae6fd;
-  --c-key-ac-bg: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  --c-key-del-bg: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
   --c-key-eq-bg: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
   --c-key-eq-ink: #04131c;
+  --c-shift-lbl: #fde047;
+  --c-alpha-lbl: #fb7185;
+  --c-dpad: linear-gradient(145deg, #1e3a5f 0%, #0c142e 100%);
+  --c-shell-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='680' viewBox='0 0 390 680'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='.14' stroke-width='1'%3E%3Cpath d='M0 80h110l30-30h120l40 40h90M0 600h90l40-40h150l40 40h70'/%3E%3Ccircle cx='140' cy='50' r='3' fill='%2338bdf8' fill-opacity='.22'/%3E%3Ccircle cx='280' cy='560' r='3' fill='%2338bdf8' fill-opacity='.22'/%3E%3C/g%3E%3C/svg%3E");
 }
 
+/* ===== Brand & Solar Strip ===== */
 .calc-brand-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   margin-bottom: 12px;
   padding: 0 4px;
 }
 .calc-brand {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 800;
-  letter-spacing: .08em;
+  letter-spacing: .09em;
   color: var(--c-brand);
 }
 .calc-model {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .1em;
   color: var(--c-brand-sub);
   text-transform: uppercase;
 }
+.calc-solar {
+  width: 68px;
+  height: 18px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #1e1918 0px, #1e1918 15px, #3b322e 15px, #3b322e 17px);
+  border: 1.5px solid rgba(0, 0, 0, .45);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6);
+}
 
-/* Recessed LCD Screen */
+/* ===== Recessed Light Green-Blue LCD Screen ===== */
 .calc-lcd {
+  position: relative;
   background: var(--c-lcd-bg);
   color: var(--c-lcd-ink);
-  border: 3px solid var(--c-lcd-border);
+  border: 4px solid var(--c-lcd-border);
   border-radius: 10px;
   padding: 10px 12px;
   margin-bottom: 14px;
-  min-height: 98px;
+  min-height: 118px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .2);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .24);
   font-family: var(--font-mono, "Consolas", monospace);
 }
 .calc-lcd-status {
   display: flex;
   gap: 8px;
+  align-items: center;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
-  opacity: .78;
+  opacity: .82;
 }
+.calc-lcd-status .is-shift { background: #122019; color: #fde047; padding: 1px 4px; border-radius: 2px; }
+.calc-lcd-status .is-alpha { background: #122019; color: #fca5a5; padding: 1px 4px; border-radius: 2px; }
 .calc-lcd-expr {
-  font-size: 14px;
-  min-height: 22px;
+  font-size: 14.5px;
+  min-height: 24px;
   word-break: break-all;
-  opacity: .88;
+  line-height: 1.3;
 }
 .calc-lcd-out {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 700;
   text-align: right;
   word-break: break-all;
   line-height: 1.15;
 }
 
-/* Keypad Grid (Consistent hitbox across all skins) */
-.calc-keys {
+/* LCD MENU Overlay inside screen */
+.calc-lcd-menu {
+  position: absolute;
+  inset: 0;
+  background: var(--c-lcd-bg);
+  color: var(--c-lcd-ink);
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  align-content: start;
+  overflow-y: auto;
+  z-index: 4;
+}
+.calc-lcd-menu[hidden] { display: none !important; }
+.calc-lcd-menu button {
+  text-align: left;
+  padding: 5px 7px;
+  border: 1px solid rgba(0, 0, 0, .18);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .28);
+  color: inherit;
+  font: 700 11px var(--font-mono, monospace);
+  cursor: pointer;
+}
+.calc-lcd-menu button:hover {
+  background: var(--c-lcd-ink);
+  color: var(--c-lcd-bg);
+}
+
+/* ===== Top Control Row + 4-Way D-Pad ===== */
+.calc-control-row {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calc-ctrl-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.calc-ctrl-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.calc-ctrl-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--c-brand-sub);
+}
+.calc-ctrl-lbl.is-shift { color: var(--c-shift-lbl); }
+.calc-ctrl-lbl.is-alpha { color: var(--c-alpha-lbl); }
+.calc-pill-btn {
+  width: 34px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-key-fn-bg);
+  color: var(--c-key-fn-ink);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--c-key-shadow), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.calc-pill-btn:active { transform: translateY(1.5px); box-shadow: 0 1px 0 var(--c-key-shadow); }
+.calc-pill-btn[aria-pressed="true"] { outline: 2px solid var(--c-shift-lbl); }
+
+/* 4-way D-Pad */
+.calc-dpad {
+  width: 96px;
+  height: 58px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--c-dpad);
+  box-shadow: 0 4px 0 var(--c-key-shadow), inset 0 2px 3px rgba(255, 255, 255, .18);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  place-items: center;
+  padding: 2px;
+}
+.calc-dpad button {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, .82);
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.calc-dpad button:hover { color: #fff; }
+.calc-dpad .dp-up { grid-column: 2; grid-row: 1; }
+.calc-dpad .dp-left { grid-column: 1; grid-row: 2; }
+.calc-dpad .dp-right { grid-column: 3; grid-row: 2; }
+.calc-dpad .dp-down { grid-column: 2; grid-row: 3; }
+
+/* ===== Scientific Keys (6-col small black) + Numeric Keys (5-col white) ===== */
+.calc-sci-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.calc-num-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 7px;
 }
-.calc-key {
-  min-height: 40px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--c-key-fn-bg);
-  color: var(--c-key-fn-ink);
-  font: 700 12.5px var(--font-body, system-ui, sans-serif);
-  cursor: pointer;
-  box-shadow: 0 3px 0 var(--c-key-shadow), inset 0 1px 0 rgba(255, 255, 255, .2);
-  transition: transform .06s ease, box-shadow .06s ease, filter .1s ease;
-  display: grid;
-  place-items: center;
+.calc-key-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.calc-key-sub {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1;
+  min-height: 9px;
   padding: 0 2px;
 }
-.calc-key:hover { filter: brightness(1.08); }
+.calc-key-sub .s-lbl { color: var(--c-shift-lbl); }
+.calc-key-sub .a-lbl { color: var(--c-alpha-lbl); }
+
+.calc-key {
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 0 var(--c-key-shadow), inset 0 1px 0 rgba(255, 255, 255, .2);
+  transition: transform .05s ease, box-shadow .05s ease, filter .1s ease;
+}
+.calc-key:hover { filter: brightness(1.1); }
 .calc-key:active, .calc-key.is-pressed {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--c-key-shadow);
 }
-.calc-key.is-num { background: var(--c-key-num-bg); color: var(--c-key-num-ink); font-size: 15px; }
-.calc-key.is-ac { background: var(--c-key-ac-bg); color: var(--c-key-ac-ink); }
-.calc-key.is-eq { background: var(--c-key-eq-bg); color: var(--c-key-eq-ink); font-size: 16px; }
-.calc-key[aria-pressed="true"] { outline: 2px solid #facc15; outline-offset: -2px; }
+.calc-key.is-sci {
+  min-height: 29px;
+  font: 700 11px var(--font-body, system-ui, sans-serif);
+  background: var(--c-key-fn-bg);
+  color: var(--c-key-fn-ink);
+}
+.calc-key.is-num {
+  min-height: 40px;
+  font: 700 15.5px var(--font-body, system-ui, sans-serif);
+  background: var(--c-key-num-bg);
+  color: var(--c-key-num-ink);
+  border-radius: 8px;
+}
+.calc-key.is-del {
+  min-height: 40px;
+  font: 700 12.5px var(--font-body, system-ui, sans-serif);
+  background: var(--c-key-del-bg);
+  color: var(--c-key-del-ink);
+  border-radius: 8px;
+}
+.calc-key.is-eq {
+  min-height: 40px;
+  font: 700 17px var(--font-body, system-ui, sans-serif);
+  background: var(--c-key-eq-bg);
+  color: var(--c-key-eq-ink);
+  border-radius: 8px;
+}
 
-/* ===== Side Workspace (Skin Gallery + Advanced Modes + History) ===== */
-.calc-side {
+/* ===== Compact Modals (Skin Picker, Mode Dialog, Guide) ===== */
+.casio-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(15, 23, 42, .56);
   display: grid;
-  gap: 16px;
-  min-width: 0;
+  place-items: center;
+  padding: 16px;
 }
-.calc-panel {
+.casio-modal[hidden] { display: none !important; }
+.casio-modal-card {
+  width: min(460px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
   background: var(--ds-surface, var(--white));
+  color: var(--ds-text, var(--ink-900));
   border: 1px solid var(--ds-border, var(--line));
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
 }
-.calc-panel h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
-
+.casio-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.casio-modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .calc-skin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 .calc-skin-chip {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 8px;
+  padding: 9px;
   border: 1.5px solid var(--ds-border, var(--line));
   border-radius: 10px;
   background: var(--ds-bg, var(--paper));
-  color: var(--ds-text, var(--ink-900));
-  font: 600 12px var(--font-body, system-ui, sans-serif);
-  cursor: pointer;
-  transition: border-color .14s ease, background .14s ease;
-}
-.calc-skin-chip:hover { border-color: var(--ds-primary, var(--blue-500)); }
-.calc-skin-chip[aria-pressed="true"] {
-  border-color: var(--ds-primary, var(--blue-500));
-  background: var(--ds-primary-soft, var(--blue-50));
-  color: var(--ds-primary, var(--blue-500));
-}
-.calc-skin-preview {
-  width: 100%;
-  height: 36px;
-  border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, .14);
-}
-
-.calc-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.calc-tabs button {
-  padding: 6px 11px;
-  border: 1px solid var(--ds-border, var(--line));
-  border-radius: 999px;
-  background: var(--ds-bg, var(--paper));
-  color: var(--ds-text, var(--ink-900));
+  color: inherit;
   font: 600 12.5px var(--font-body, system-ui, sans-serif);
   cursor: pointer;
 }
-.calc-tabs button[aria-selected="true"] {
-  background: var(--ds-primary, var(--blue-500));
-  border-color: transparent;
-  color: var(--ds-primary-ink, #fff);
+.calc-skin-chip[aria-pressed="true"] {
+  border-color: var(--ds-primary, var(--blue-500));
+  background: var(--ds-primary-soft, var(--blue-50));
+}
+.calc-skin-preview {
+  width: 100%;
+  height: 44px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 0, 0, .14);
 }
 .calc-form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-.calc-form-row input, .calc-form-row select, .calc-form-row textarea {
+.calc-form-row input, .calc-form-row select {
   padding: 7px 10px;
   border: 1px solid var(--ds-border, var(--line));
   border-radius: 8px;
   background: var(--ds-bg, var(--paper));
-  color: var(--ds-text, var(--ink-900));
+  color: inherit;
   font: 500 13px var(--font-mono, monospace);
 }
 .calc-out-box {
@@ -324,30 +521,4 @@
   font-size: 13px;
   white-space: pre-wrap;
   overflow-x: auto;
-}
-.calc-history {
-  display: grid;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-.calc-history button {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  padding: 7px 10px;
-  border: 1px solid var(--ds-border, var(--line));
-  border-radius: 8px;
-  background: var(--ds-bg, var(--paper));
-  color: var(--ds-text, var(--ink-900));
-  font: 500 12.5px var(--font-mono, monospace);
-  cursor: pointer;
-  text-align: left;
-}
-.calc-history button:hover { border-color: var(--ds-primary, var(--blue-500)); }
-
-@media (max-width: 860px) {
-  .calc-lab { grid-template-columns: 1fr; }
-  .calc-device { max-width: 390px; width: 100%; margin-inline: auto; }
 }

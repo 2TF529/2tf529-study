@@ -8,7 +8,7 @@ const courseSubtitles = {
   toeic: 'Từ vựng công sở A1–C1, IPA, collocation, ngữ pháp, Shadowing và luyện Parts 1–7.'
 };
 ---
-<BaseLayout title="Nuốt ngoại ngữ · 2TF529" description="Học tiếng Nhật (Kanji), tiếng Trung (HSK) và tiếng Hàn (TOPIK) miễn phí cùng 2TF529." activeNav="language">
+<BaseLayout title="Nuốt ngoại ngữ · 2TF529" description="Học tiếng Nhật (Kanji), tiếng Trung (HSK), tiếng Hàn (TOPIK) và tiếng Anh (TOEIC) miễn phí cùng 2TF529." activeNav="language">
   <slot slot="header-title"><h1>Nuốt ngoại ngữ</h1></slot>
   <slot slot="header-badge"><div class="badge">KANJI · HSK · TOPIK · TOEIC</div></slot>
   <main class="nx nx-hub container">
@@ -22,7 +22,7 @@ const courseSubtitles = {
       {Object.entries(courses).map(([key,c])=>(
         <a class="nx-card" data-course={key} href={`/nuot-ngoai-ngu/${key}.html`}>
           <div class="nx-cover">
-            <img src={`/language/covers/${key}.svg`} alt="" width="500" height="310" decoding="async">
+            <img src={`/language/covers/${key}.svg`} alt="" width="500" height="310" decoding="async" onerror="this.hidden=true">
             <span class="nx-cover-glyph" lang={c.lang} aria-hidden="true">{c.glyph}</span>
           </div>
           <div class="nx-card-text">

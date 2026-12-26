@@ -262,6 +262,7 @@ body:has(main.nx) .nx.container{max-width:1320px;width:min(100% - 2rem,1320px);m
 @media(max-width:540px){.nx-speed-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-speed-options{grid-template-columns:1fr}}
 
 /* ===== Nuốt TOEIC Course & Parts 1–7 Practice ===== */
+.nx-cover{position:relative;background:color-mix(in srgb,var(--course-accent,var(--nx-accent)) 14%,var(--nx-surface,#fff))}
 .nx-card[data-course=toeic],.nx-course[data-code=en]{--course-accent:#1d6f7a}
 [data-theme="dark"] .nx-card[data-course=toeic],[data-theme="dark"] .nx-course[data-code=en]{--course-accent:#6dc6d1}
 .nx-courses{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
