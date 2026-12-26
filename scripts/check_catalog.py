@@ -95,14 +95,53 @@ def main():
                     assert q["passageId"] in exam["passages"], exam["id"]
         imported_topics = read(data / "chunks/topic-unclassified.json")
         assert all(row["questionId"] in imported_questions[row["examId"]] for row in imported_topics)
-        stats = read(data / "stats.json")
-        assert stats["examCount"] == len(exams) + manifest["exams"]
-        assert stats["questionCount"] == question_total + manifest["questions"]
+    hts = []
+    hts_root = data / "hts"
+    if (hts_root / "manifest.json").exists():
+        hts = read(hts_root / "explore-index.json")
+        hts_ids = read(hts_root / "id-map.json")
+        hts_topics = read(hts_root / "topic-index.json")
+        manifest = read(hts_root / "manifest.json")
+        assert manifest["exams"] == len(hts) == len(hts_ids)
+        assert manifest["questions"] == sum(row[8] for row in hts)
+        assert len({row[0] for row in hts}) == len(hts)
+        hts_question_ids = {}
+        for row in hts:
+            exam = read(root / row[10])
+            assert row[0] == exam["id"] and row[0] not in ids and hts_ids[row[0]] == row[10]
+            assert row[1] == (exam["grade"] or "unclassified") and row[8] == len(exam["questions"])
+            assert row[2] == exam["subjectSlug"] and row[3] == exam["examType"]
+            hts_question_ids[row[0]] = {q["id"] for q in exam["questions"]}
+            assert len(hts_question_ids[row[0]]) == row[8]
+            for q in exam["questions"]:
+                answer = q["answer"]
+                if q["type"] == "single" and answer is not None:
+                    assert answer in [choice[0] for choice in q["options"]], exam["id"]
+                if q["type"] == "true_false" and answer is not None:
+                    assert len(answer) == len(q["statements"]) and set(answer) <= {"D", "S"}, exam["id"]
+                if q.get("passageId"):
+                    assert q["passageId"] in exam["passages"], exam["id"]
+            for image in re.findall(r'<img\b[^>]*\bsrc=["\']([^"\']+)', json.dumps(exam, ensure_ascii=False).replace(r'\"', '"'), re.I):
+                assert image.startswith("/exam-media/") and (root / "public" / image.lstrip("/")).is_file(), row[0]
+        assert all(h["questionId"] in hts_question_ids[h["examId"]] and hts_ids[h["examId"]] == h["examFile"]
+                   for h in hts_topics)
+        taxonomy = read(data / "taxonomy.json")
+        for grade in taxonomy["grades"]:
+            for subject in ["", *taxonomy["subjects"]]:
+                scope = f"{grade}-{subject}" if subject else grade
+                assert read(hts_root/"chunks"/f"explore-{scope}.json") == [
+                    r for r in hts if r[1] == grade and (not subject or r[2] == subject)]
+                assert read(hts_root/"chunks"/f"topic-{scope}.json") == [
+                    r for r in hts_topics if r["grade"] == grade and (not subject or r["subjectSlug"] == subject)]
+    stats = read(data / "stats.json")
+    assert stats["examCount"] == len(exams) + len(imported) + len(hts)
+    assert stats["questionCount"] == question_total + sum(row[8] for row in [*imported, *hts])
 
     missing = sorted(p for p in cdn_paths if args.assets and not (args.assets / p).is_file())
     print(json.dumps({
         "exams": len(exams), "questions": question_total, "chunkCountsActualExpected": drift,
         "importedExams": len(imported), "importedQuestions": sum(row[8] for row in imported),
+        "htsExams": len(hts), "htsQuestions": sum(row[8] for row in hts),
         "duplicateQuestionIdsWithinExams": duplicate_question_ids,
         "answers": {" / ".join(key): count for key, count in answers.items()},
         "jsDelivrPaths": len(cdn_paths), "missingFromAssetClone": len(missing) if args.assets else None,

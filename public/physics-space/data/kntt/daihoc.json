@@ -1,0 +1,178 @@
+{
+  "grade": "DH",
+  "textbook": "Đại cương",
+  "title": "Vật lí Đại cương — Mở rộng & Nâng cao",
+  "chapters": [
+    {
+      "id": "dh-c1",
+      "number": 1,
+      "title": "Cơ học thiên văn, Chất lưu & Vật rắn",
+      "lessons": [
+        {
+          "id": "dh-01",
+          "number": 1,
+          "title": "Ba định luật Kepler",
+          "tier": "visual",
+          "simId": "kepler",
+          "relatedSimIds": ["satellite", "earth_moon"],
+          "status": "ready",
+          "formulas": ["\\frac{T^2}{a^3} = \\frac{4\\pi^2}{GM}"],
+          "summary": "Quỹ đạo hành tinh là elip, bán kính vectơ quét những diện tích bằng nhau trong thời gian bằng nhau và chu kì bình phương tỉ lệ thuận với lập phương bán trục lớn."
+        },
+        {
+          "id": "dh-02",
+          "number": 2,
+          "title": "Phương trình Bernoulli",
+          "tier": "core",
+          "simId": "bernoulli",
+          "relatedSimIds": ["pressure", "drag"],
+          "status": "ready",
+          "formulas": ["p + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{const}"],
+          "summary": "Bảo toàn năng lượng cho dòng chất lưu lí tưởng chảy ổn định, giải thích lực nâng cánh máy bay và ống Venturi."
+        },
+        {
+          "id": "dh-03",
+          "number": 3,
+          "title": "Con lắc vật lí",
+          "tier": "visual",
+          "simId": "physical_pendulum",
+          "relatedSimIds": ["pendulum_grav", "shm"],
+          "status": "ready",
+          "formulas": ["T = 2\\pi\\sqrt{\\frac{I}{mgd}}"],
+          "summary": "Dao động nhỏ của vật rắn quay quanh trục cố định phụ thuộc vào mômen quán tính $I$ và khoảng cách $d$ từ trục đến khối tâm."
+        },
+        {
+          "id": "dh-04",
+          "number": 4,
+          "title": "Lật đật & Trạng thái cân bằng bền",
+          "tier": "visual",
+          "simId": "roly_poly",
+          "relatedSimIds": ["lever"],
+          "status": "ready",
+          "formulas": ["\\tau = -mgd\\sin\\theta"],
+          "summary": "Khối tâm thấp và bề mặt đáy cong tạo mômen hồi phục luôn đưa vật về vị trí cân bằng bền."
+        }
+      ]
+    },
+    {
+      "id": "dh-c2",
+      "number": 2,
+      "title": "Nhiệt động lực học",
+      "lessons": [
+        {
+          "id": "dh-05",
+          "number": 5,
+          "title": "Chu trình Carnot & Hiệu suất tối đa",
+          "tier": "core",
+          "simId": "carnot",
+          "relatedSimIds": ["adiabatic", "first_law"],
+          "status": "ready",
+          "formulas": ["H_{\\text{Carnot}} = 1 - \\frac{T_2}{T_1}"],
+          "summary": "Chu trình thuận nghịch gồm hai quá trình đẳng nhiệt và hai quá trình đoạn nhiệt xác định giới hạn hiệu suất của mọi động cơ nhiệt."
+        },
+        {
+          "id": "dh-06",
+          "number": 6,
+          "title": "Quá trình đoạn nhiệt",
+          "tier": "core",
+          "simId": "adiabatic",
+          "relatedSimIds": ["carnot", "piston_eq"],
+          "status": "ready",
+          "formulas": ["pV^{\\gamma} = \\text{const}", "TV^{\\gamma - 1} = \\text{const}"],
+          "summary": "Quá trình biến đổi trạng thái không trao đổi nhiệt ($Q = 0$), nội năng thay đổi hoàn toàn do công."
+        }
+      ]
+    },
+    {
+      "id": "dh-c3",
+      "number": 3,
+      "title": "Sóng, Âm học & Quang học sóng",
+      "lessons": [
+        {
+          "id": "dh-07",
+          "number": 7,
+          "title": "Hiệu ứng Doppler",
+          "tier": "visual",
+          "simId": "doppler",
+          "relatedSimIds": ["wave_type", "wave_phase"],
+          "status": "ready",
+          "formulas": ["f' = f\\frac{v \\pm v_O}{v \\mp v_S}"],
+          "summary": "Sự thay đổi tần số thu được do chuyển động tương đối giữa nguồn sóng và máy thu."
+        },
+        {
+          "id": "dh-08",
+          "number": 8,
+          "title": "Vận tốc pha & Vận tốc nhóm",
+          "tier": "visual",
+          "simId": "phase_group_vel",
+          "relatedSimIds": ["wave_phase", "interference"],
+          "status": "ready",
+          "formulas": ["v_p = \\frac{\\omega}{k}", "v_g = \\frac{d\\omega}{dk}"],
+          "summary": "Trong môi trường tán sắc, tốc độ truyền đỉnh sóng (pha) khác với tốc độ truyền năng lượng và bó sóng (nhóm)."
+        },
+        {
+          "id": "dh-09",
+          "number": 9,
+          "title": "Nhiễu xạ ánh sáng qua khe hẹp",
+          "tier": "core",
+          "simId": "diffraction",
+          "relatedSimIds": ["interference"],
+          "status": "ready",
+          "formulas": ["a\\sin\\theta = k\\lambda"],
+          "summary": "Sự lệch phương truyền của sóng ánh sáng khi đi qua khe hẹp hoặc mép vật cản tạo hệ vân sáng – tối Fraunhofer."
+        },
+        {
+          "id": "dh-10",
+          "number": 10,
+          "title": "Phân cực ánh sáng (Định luật Malus)",
+          "tier": "visual",
+          "simId": "polarization",
+          "relatedSimIds": ["diffraction", "em_wave"],
+          "status": "ready",
+          "formulas": ["I = I_0\\cos^2\\theta"],
+          "summary": "Chứng minh ánh sáng là sóng ngang; cường độ chùm sáng sau kính phân tích phụ thuộc bình phương cosin góc giữa hai trục."
+        }
+      ]
+    },
+    {
+      "id": "dh-c4",
+      "number": 4,
+      "title": "Điện từ nâng cao, Bán dẫn & Vật lí chất rắn",
+      "lessons": [
+        {
+          "id": "dh-11",
+          "number": 11,
+          "title": "Dao động điện từ LC",
+          "tier": "core",
+          "simId": "lc_oscillation",
+          "relatedSimIds": ["rlc", "capacitor"],
+          "status": "ready",
+          "formulas": ["\\omega = \\frac{1}{\\sqrt{LC}}", "T = 2\\pi\\sqrt{LC}"],
+          "summary": "Sự chuyển hoá năng lượng tuần hoàn giữa điện trường trong tụ điện và từ trường trong cuộn cảm."
+        },
+        {
+          "id": "dh-12",
+          "number": 12,
+          "title": "Chuyển tiếp P–N (Diode bán dẫn)",
+          "tier": "visual",
+          "simId": "pn_junction",
+          "relatedSimIds": ["vi_curve", "transformer"],
+          "status": "ready",
+          "formulas": ["I = I_s\\left(e^{eU/k_B T} - 1\\right)"],
+          "summary": "Lớp tiếp xúc P–N chỉ cho dòng điện đi qua dễ dàng theo chiều phân cực thuận, tạo cơ sở cho diode và LED."
+        },
+        {
+          "id": "dh-13",
+          "number": 13,
+          "title": "Nhiễu xạ tia X trên tinh thể (Bragg)",
+          "tier": "core",
+          "simId": "bragg",
+          "relatedSimIds": ["diffraction"],
+          "status": "ready",
+          "formulas": ["2d\\sin\\theta = n\\lambda"],
+          "summary": "Điều kiện giao thoa cực đại của chùm tia X phản xạ trên các mặt phẳng nguyên tử song song trong mạng tinh thể."
+        }
+      ]
+    }
+  ]
+}

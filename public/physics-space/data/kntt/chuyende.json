@@ -1,0 +1,392 @@
+{
+  "grade": "CD",
+  "textbook": "KNTT-2018",
+  "title": "Chuyên đề học tập Vật lí 10–11–12 — Kết nối tri thức",
+  "chapters": [
+    {
+      "id": "cd-10-1",
+      "number": 1,
+      "title": "Lớp 10 · Chuyên đề 1. Vật lí trong một số ngành nghề",
+      "lessons": [
+        {
+          "id": "cd-10-01",
+          "number": 1,
+          "title": "Sơ lược về sự phát triển của Vật lí học",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": [],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-10-02",
+          "number": 2,
+          "title": "Giới thiệu các lĩnh vực nghiên cứu trong Vật lí học",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": [],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-10-03",
+          "number": 3,
+          "title": "Giới thiệu các ứng dụng của Vật lí trong một số ngành nghề",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": [],
+          "status": "planned",
+          "formulas": []
+        }
+      ]
+    },
+    {
+      "id": "cd-10-2",
+      "number": 2,
+      "title": "Lớp 10 · Chuyên đề 2. Trái Đất và bầu trời",
+      "lessons": [
+        {
+          "id": "cd-10-04",
+          "number": 4,
+          "title": "Xác định phương hướng",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["earth_moon"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-10-05",
+          "number": 5,
+          "title": "Đặc điểm chuyển động nhìn thấy của một số thiên thể trên nền trời sao",
+          "tier": "visual",
+          "simId": "earth_moon",
+          "relatedSimIds": ["kepler", "satellite"],
+          "status": "ready",
+          "formulas": ["F_{\\text{hd}} = G\\frac{Mm}{r^2}"],
+          "summary": "Giải thích chuyển động nhìn thấy của Mặt Trời, Mặt Trăng và các hành tinh trên nền trời sao."
+        },
+        {
+          "id": "cd-10-06",
+          "number": 6,
+          "title": "Nhật thực, nguyệt thực, thủy triều",
+          "tier": "visual",
+          "simId": "earth_moon",
+          "relatedSimIds": ["kepler", "satellite"],
+          "status": "ready",
+          "formulas": ["F_{\\text{hd}} = G\\frac{Mm}{r^2}"],
+          "summary": "Giải thích các pha của Mặt Trăng, nhật thực, nguyệt thực và hiện tượng thủy triều dưới tác dụng lực hấp dẫn."
+        }
+      ]
+    },
+    {
+      "id": "cd-10-3",
+      "number": 3,
+      "title": "Lớp 10 · Chuyên đề 3. Vật lí với giáo dục bảo vệ môi trường",
+      "lessons": [
+        {
+          "id": "cd-10-07",
+          "number": 7,
+          "title": "Sự cần thiết phải bảo vệ môi trường",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["renewables"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-10-08",
+          "number": 8,
+          "title": "Tác động của việc sử dụng năng lượng hiện nay đối với Việt Nam",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["renewables", "energy_cycle"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-10-09",
+          "number": 9,
+          "title": "Sơ lược về các chất gây ô nhiễm môi trường",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": [],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-10-10",
+          "number": 10,
+          "title": "Năng lượng tái tạo và một số công nghệ thu năng lượng tái tạo",
+          "tier": "visual",
+          "simId": "renewables",
+          "relatedSimIds": ["energy_cycle"],
+          "status": "ready",
+          "formulas": ["H = \\frac{\\mathcal{P}_{\\text{ra}}}{\\mathcal{P}_{\\text{vào}}}\\cdot 100\\%"],
+          "summary": "Đánh giá tác động của việc sử dụng năng lượng và nguyên lí thu năng lượng gió, Mặt Trời, thuỷ điện."
+        }
+      ]
+    },
+    {
+      "id": "cd-11-1",
+      "number": 4,
+      "title": "Lớp 11 · Chuyên đề 1. Trường hấp dẫn",
+      "lessons": [
+        {
+          "id": "cd-11-01",
+          "number": 1,
+          "title": "Trường hấp dẫn",
+          "tier": "core",
+          "simId": "satellite",
+          "relatedSimIds": ["earth_moon", "kepler"],
+          "status": "ready",
+          "formulas": ["F_{\\text{hd}} = G\\frac{Mm}{r^2}"],
+          "summary": "Mọi vật có khối lượng đều tạo ra trường hấp dẫn xung quanh và tác dụng lực hấp dẫn lên vật có khối lượng đặt trong nó."
+        },
+        {
+          "id": "cd-11-02",
+          "number": 2,
+          "title": "Cường độ trường hấp dẫn",
+          "tier": "core",
+          "simId": "satellite",
+          "relatedSimIds": ["earth_moon", "kepler"],
+          "status": "ready",
+          "formulas": ["g = \\frac{GM}{r^2}", "v = \\sqrt{\\frac{GM}{r}}"],
+          "summary": "Tính cường độ trường hấp dẫn, vận tốc vũ trụ cấp I và điều kiện để vệ tinh chuyển động ổn định quanh Trái Đất."
+        },
+        {
+          "id": "cd-11-03",
+          "number": 3,
+          "title": "Thế hấp dẫn và thế năng hấp dẫn",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["satellite", "kepler"],
+          "status": "planned",
+          "formulas": ["\\Phi = -\\frac{GM}{r}", "W_t = -\\frac{GMm}{r}"]
+        }
+      ]
+    },
+    {
+      "id": "cd-11-2",
+      "number": 5,
+      "title": "Lớp 11 · Chuyên đề 2. Truyền thông tin bằng sóng vô tuyến",
+      "lessons": [
+        {
+          "id": "cd-11-04",
+          "number": 4,
+          "title": "Biến điệu",
+          "tier": "visual",
+          "simId": "em_wave",
+          "relatedSimIds": ["wave_type"],
+          "status": "ready",
+          "formulas": ["\\lambda = \\frac{c}{f}"],
+          "summary": "Cơ chế biến điệu biên độ (AM) và biến điệu tần số (FM) để truyền tín hiệu âm thanh đi xa bằng sóng vô tuyến."
+        },
+        {
+          "id": "cd-11-05",
+          "number": 5,
+          "title": "Tín hiệu tương tự và tín hiệu số",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["em_wave"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-11-06",
+          "number": 6,
+          "title": "Suy giảm tín hiệu",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["em_wave"],
+          "status": "planned",
+          "formulas": []
+        }
+      ]
+    },
+    {
+      "id": "cd-11-3",
+      "number": 6,
+      "title": "Lớp 11 · Chuyên đề 3. Mở đầu điện tử học",
+      "lessons": [
+        {
+          "id": "cd-11-07",
+          "number": 7,
+          "title": "Cảm biến",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["ohm", "vi_curve"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-11-08",
+          "number": 8,
+          "title": "Bộ khuếch đại thuật toán và thiết bị đầu ra",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["pn_junction"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-11-09",
+          "number": 9,
+          "title": "Mạch điện đơn giản có sử dụng thiết bị đầu ra",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["dc_circuit"],
+          "status": "planned",
+          "formulas": []
+        }
+      ]
+    },
+    {
+      "id": "cd-12-1",
+      "number": 7,
+      "title": "Lớp 12 · Chuyên đề 1. Dòng điện xoay chiều",
+      "lessons": [
+        {
+          "id": "cd-12-01",
+          "number": 1,
+          "title": "Đặc trưng của dòng điện xoay chiều",
+          "tier": "core",
+          "simId": "ac_effects",
+          "relatedSimIds": ["ac_gen", "rlc"],
+          "status": "ready",
+          "formulas": ["I = \\frac{I_0}{\\sqrt{2}}", "U = \\frac{U_0}{\\sqrt{2}}", "P = UI\\cos\\varphi"],
+          "summary": "Mối liên hệ giữa giá trị tức thời, cực đại, hiệu dụng và công suất toả nhiệt trung bình của dòng xoay chiều hình sin."
+        },
+        {
+          "id": "cd-12-02",
+          "number": 2,
+          "title": "Đoạn mạch điện xoay chiều RLC mắc nối tiếp",
+          "tier": "core",
+          "simId": "rlc",
+          "relatedSimIds": ["ac_effects", "transformer"],
+          "status": "ready",
+          "formulas": ["Z = \\sqrt{R^2 + (Z_L - Z_C)^2}", "\\tan\\varphi = \\frac{Z_L - Z_C}{R}"],
+          "summary": "Khảo sát tổng trở, độ lệch pha giữa $u$ và $i$, giản đồ vectơ Fresnel và điều kiện cộng hưởng điện $Z_L = Z_C$."
+        },
+        {
+          "id": "cd-12-03",
+          "number": 3,
+          "title": "Máy biến áp",
+          "tier": "visual",
+          "simId": "transformer",
+          "relatedSimIds": ["rlc", "ac_gen"],
+          "status": "ready",
+          "formulas": ["\\frac{U_1}{U_2} = \\frac{N_1}{N_2}"],
+          "summary": "Nguyên lí tăng/hạ điện áp xoay chiều bằng hiện tượng cảm ứng điện từ và ứng dụng trong truyền tải điện năng."
+        },
+        {
+          "id": "cd-12-04",
+          "number": 4,
+          "title": "Chỉnh lưu dòng điện xoay chiều",
+          "tier": "visual",
+          "simId": "pn_junction",
+          "relatedSimIds": ["transformer", "ac_effects"],
+          "status": "ready",
+          "formulas": [],
+          "summary": "Ứng dụng diode bán dẫn để chỉnh lưu nửa chu kì và chỉnh lưu toàn chu kì dòng điện xoay chiều."
+        }
+      ]
+    },
+    {
+      "id": "cd-12-2",
+      "number": 8,
+      "title": "Lớp 12 · Chuyên đề 2. Một số ứng dụng vật lí trong chẩn đoán y học",
+      "lessons": [
+        {
+          "id": "cd-12-05",
+          "number": 5,
+          "title": "Tia X",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["bragg"],
+          "status": "planned",
+          "formulas": ["\\lambda_{\\min} = \\frac{hc}{eU}"]
+        },
+        {
+          "id": "cd-12-06",
+          "number": 6,
+          "title": "Chụp X-quang. Chụp cắt lớp",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": [],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-12-07",
+          "number": 7,
+          "title": "Siêu âm",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["doppler", "wave_type"],
+          "status": "planned",
+          "formulas": []
+        },
+        {
+          "id": "cd-12-08",
+          "number": 8,
+          "title": "Chụp cộng hưởng từ",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["bfield"],
+          "status": "planned",
+          "formulas": []
+        }
+      ]
+    },
+    {
+      "id": "cd-12-3",
+      "number": 9,
+      "title": "Lớp 12 · Chuyên đề 3. Vật lí lượng tử",
+      "lessons": [
+        {
+          "id": "cd-12-09",
+          "number": 9,
+          "title": "Hiệu ứng quang điện và năng lượng của photon",
+          "tier": "core",
+          "simId": "photoelectric",
+          "relatedSimIds": ["bohr"],
+          "status": "ready",
+          "formulas": ["\\varepsilon = hf = \\frac{hc}{\\lambda}", "\\frac{hc}{\\lambda} = A + \\frac{1}{2}mv_{0\\max}^2"],
+          "summary": "Ánh sáng gồm các lượng tử năng lượng photon; chỉ xảy ra quang điện khi $\\lambda \\le \\lambda_0$."
+        },
+        {
+          "id": "cd-12-10",
+          "number": 10,
+          "title": "Lưỡng tính sóng hạt",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["photoelectric", "diffraction"],
+          "status": "planned",
+          "formulas": ["\\lambda = \\frac{h}{p} = \\frac{h}{mv}"]
+        },
+        {
+          "id": "cd-12-11",
+          "number": 11,
+          "title": "Quang phổ vạch của nguyên tử",
+          "tier": "visual",
+          "simId": "bohr",
+          "relatedSimIds": ["photoelectric"],
+          "status": "ready",
+          "formulas": ["E_n - E_m = hf_{nm}", "E_n = -\\frac{13{,}6}{n^2}\\,\\text{eV}"],
+          "summary": "Hai tiên đề Bohr giải thích trạng thái dừng, mức năng lượng rời rạc và vạch phát xạ/hấp thụ của nguyên tử hydrogen."
+        },
+        {
+          "id": "cd-12-12",
+          "number": 12,
+          "title": "Vùng năng lượng của tinh thể chất rắn",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["pn_junction"],
+          "status": "planned",
+          "formulas": []
+        }
+      ]
+    }
+  ]
+}

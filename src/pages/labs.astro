@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Phòng thí nghiệm · 2TF529" description="Mở phòng thí nghiệm Vật lý hoặc Không gian Toán học của 2TF529." activeNav="labs">
+  <slot slot="header-title"><h1>Phòng thí nghiệm</h1></slot>
+  <main class="container lab-list" aria-label="Các phòng thí nghiệm">
+    <a class="lab-link" href="/physics-space/index.html">
+      <strong>PhysicsSpace</strong>
+      <span>Mô phỏng, công thức và lý thuyết Vật lý</span>
+    </a>
+    <a class="lab-link" href="/math-space.html">
+      <strong>Không gian Toán học (Math Space)</strong>
+      <span>Dựng hình 2D, khảo sát khối 3D, tính toán và luyện tập</span>
+    </a>
+  </main>
+</BaseLayout>
+
+<style>
+  .lab-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 275px),1fr)); gap: 1rem; padding-block: 1.5rem; }
+  .lab-link { display: grid; gap: .4rem; padding: 1.25rem; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 1rem; text-decoration: none; }
+  .lab-link:hover, .lab-link:focus-visible { border-color: var(--blue-500); }
+</style>

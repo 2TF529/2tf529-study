@@ -9,9 +9,9 @@ const PRECACHE = [
   './index.html', './explore.html', './on-tap.html', './thi.html', './lich-su.html',
   './css/style.css?v=20261225-1', './js/theme.js?v=20261225-1',
   './js/explore.js?v=20261225-1', './js/ontap.js?v=20261225-1', './js/exam.js?v=20261225-1',
-  './js/history.js?v=20261225-1', './js/study-tools.js?v=20261225-1', './js/study-data.js?v=20261225-1', './js/study-learning.js?v=20261225-1',
+  './js/history.js?v=20261225-1', './js/study-tools.js?v=20261225-1', './js/study-data.js?v=20261225-1-hts', './js/study-learning.js?v=20261225-1',
   './js/security.js?v=20261225-1', './js/shield.js?v=20261225-1',
-  './data/taxonomy.json?v=20261225-1'
+  './data/taxonomy.json?v=20261225-1', './data/taxonomy.json?v=20261225-1-hts'
 ];
 const limits = { [SHELL]: 80, [DATA]: 45, [MEDIA]: 80 };
 const cacheWrites = new Map();
