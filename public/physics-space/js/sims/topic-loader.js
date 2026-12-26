@@ -13,15 +13,7 @@
   const curriculum = global.CurriculumConfig;
   if (!registry || !curriculum) return;
 
-  const legacyBuckets = [
-    global.SIMS_FOUNDATIONS,
-    global.SIMS_MECHANICS,
-    global.SIMS_WAVES_ELECTRO,
-    global.SIMS_THERMO_MODERN,
-    global.SIMS_SPECIAL_TOPICS,
-    global.SIMS_ADVANCED,
-    typeof SIMS_EXPERIMENTAL !== 'undefined' ? SIMS_EXPERIMENTAL : global.SIMS_EXPERIMENTAL
-  ];
+  const legacyBuckets = Object.values(global.PhysicsSimCatalog.groups);
 
   const byTopic = Object.create(null);
   curriculum.TOPICS.forEach(t => { byTopic[t.key] = []; });

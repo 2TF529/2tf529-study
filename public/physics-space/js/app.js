@@ -4,17 +4,18 @@
 (() => {
   'use strict';
 
-  const _EXP_SIMS = (typeof SIMS_EXPERIMENTAL !== 'undefined' && Array.isArray(SIMS_EXPERIMENTAL)) ? SIMS_EXPERIMENTAL : [];
+  const bundles = window.PhysicsSimCatalog.groups;
+  const _EXP_SIMS = bundles.experimental;
   const _PROMOTED_EXP = _EXP_SIMS.filter(s => !s.experimental);
   const _STAGING_EXP = _EXP_SIMS.filter(s => s.experimental);
   const _GRADE_ORDER = ['KHTN', '10', '11', '12', 'CD', 'DH'];
   const _MAIN_SIMS = [
-    ...SIMS_FOUNDATIONS,
-    ...SIMS_MECHANICS,
-    ...SIMS_WAVES_ELECTRO,
-    ...SIMS_THERMO_MODERN,
-    ...SIMS_SPECIAL_TOPICS,
-    ...SIMS_ADVANCED
+    ...bundles.foundations,
+    ...bundles.mechanics,
+    ...bundles.waves_electro,
+    ...bundles.thermo_modern,
+    ...bundles.special_topics,
+    ...bundles.advanced
   ];
   const SIMS = [];
   _GRADE_ORDER.forEach(g => {
@@ -43,7 +44,7 @@
   let TL_MAX = 60; // độ dài thanh thời gian mặc định theo từng bài (giây)
   let freeTime = false;
   try { window.SHOW_VEC_DECOMP = localStorage.getItem('vl_thpt_vec_decomp') === '1'; } catch (_) { window.SHOW_VEC_DECOMP = false; }
-  let activeGrade = 'all';
+  let activeGrade = (window.__PLAB_I18N__?.getGroupMode?.() === 'topic') ? 'all' : '12';
   try { const _sg = localStorage.getItem('vl_thpt_grade'); if (_sg) activeGrade = _sg; } catch (_) {}
   let activeCat = 'all';
   let activeTopicCluster = 'all';
@@ -55,7 +56,7 @@
   function simCategory(s) {
     const id = s.id || '';
     if (['lens','refraction','reflection','prism','magnifier','fiber','focal_lab','interference','photoelectric'].includes(id)) return 'quang';
-    if (['heating','gas','thermo_scales','thermal_motion','maxwell_speed','hot_air_balloon','carnot','adiabatic'].includes(id)) return 'nhiet';
+    if (['heating','gas','piston_eq','thermo_scales','thermal_motion','maxwell_speed','hot_air_balloon','carnot','adiabatic'].includes(id)) return 'nhiet';
     if (['rutherford','decay','fission','binding_energy','isotopes'].includes(id)) return 'hatnhan';
     if (['earth_moon','satellite','bohr','em_wave'].includes(id)) return 'hiendai';
     if (['ohm','ac_effects','efield','capacitor','dc_circuit','coulomb','vi_curve','charge_in_e','emf_internal','electrolysis','bfield','faraday','ac_gen','lorentz_wire','transformer','flux','rlc','lc_oscillation'].includes(id)) return 'dien';
@@ -101,6 +102,7 @@
     });
   }
   let activeSimIdx = 0;
+  let simulationRequest = 0;
   let activeInstance = null;
   let simulationFrame = 0;
   let playing = true;
@@ -260,6 +262,7 @@
     // Grade 12 (53-69)
     heating: '<path d="M10 4a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z" fill="#fb7185" fill-opacity=".3" stroke="#fb923c" stroke-width="1.7"/><circle cx="12" cy="16" r="2.2" fill="#f43f5e"/><path d="M17 7c1 1.5 1 3 0 4.5M20 6c1 2 1 4 0 6" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>',
     gas: '<rect x="5" y="5" width="14" height="15" rx="2" fill="#38bdf8" fill-opacity=".18" stroke="#94a3b8" stroke-width="1.7"/><line x1="5" y1="10" x2="19" y2="10" stroke="#fb923c" stroke-width="2.6"/><circle cx="9" cy="15" r="1.3" fill="#fde047"/><circle cx="14" cy="14" r="1.3" fill="#38bdf8"/><circle cx="12" cy="17.5" r="1.3" fill="#fb7185"/>',
+    piston_eq: '<rect x="5" y="7" width="14" height="13" rx="2" fill="#38bdf8" fill-opacity=".18" stroke="#94a3b8" stroke-width="1.7"/><line x1="5" y1="12" x2="19" y2="12" stroke="#64748b" stroke-width="2.8"/><rect x="8.5" y="3.5" width="7" height="4.5" rx="1" fill="#ef4444"/><path d="M12 18v-3.5M10.5 16l1.5-1.5 1.5 1.5" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
     bfield: '<path d="M5 12h14" stroke="#94a3b8" stroke-width="1.4"/><path d="M7 12c0-4 2.5-6 5-6s5 2 5 6-2.5 6-5 6-5-2-5-6z" stroke="#38bdf8" stroke-width="1.6" fill="none"/><path d="M3 12c0-6 4-8 9-8s9 2 9 8-4 8-9 8-9-2-9-8z" stroke="#fb923c" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/>',
     faraday: '<rect x="2" y="9" width="8" height="6" rx="1" fill="#ef4444"/><rect x="6" y="9" width="4" height="6" fill="#3b82f6"/><path d="M13 7c1.5 0 2 10 0 10M16 7c1.5 0 2 10 0 10M19 7c1.5 0 2 10 0 10" stroke="#fbbf24" stroke-width="1.9" stroke-linecap="round"/>',
     ac_gen: '<circle cx="12" cy="12" r="8" stroke="#fb923c" stroke-width="1.7"/><path d="M6 12c2-4.5 4-4.5 6 0s4 4.5 6 0" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>',
@@ -331,11 +334,65 @@
   let _suppressHashUpdate = false;
   function setRouteHash(hash) {
     if (_suppressHashUpdate) return;
-    const normalized = hash ? (hash.startsWith('#') ? hash : '#' + hash) : '';
+    const normalized = hash ? (hash.startsWith('#') ? hash : '#' + hash) : '#home';
     if (location.hash !== normalized) {
-      history.replaceState(null, '', normalized || (location.pathname + location.search));
+      history.replaceState(null, '', normalized);
     }
   }
+  const LAST_ROUTE_KEY = 'ps_last_route';
+  const KNTT_BAI_TO_SIM = {
+    '12-01': 'thermal_motion', '12-02': 'first_law', '12-03': 'thermo_scales',
+    '12-04': 'specific_heat', '12-05': 'latent_fusion', '12-06': 'latent_vapor',
+    '12-08': 'maxwell_speed', '12-09': 'gas', '12-10': 'gas', '12-11': 'piston_eq', '12-12': 'maxwell_speed',
+    '12-14': 'bfield', '12-15': 'lorentz_wire', '12-16': 'flux', '12-17': 'ac_gen', '12-18': 'transformer', '12-19': 'em_wave',
+    '12-21': 'rutherford', '12-22': 'fission', '12-23': 'decay',
+    '11-01': 'shm', '11-03': 'phase_diff', '11-05': 'shm_energy', '11-06': 'resonance',
+    '11-08': 'wave_type', '11-09': 'wave_type', '11-10': 'wave_phase', '11-11': 'em_wave',
+    '11-12': 'interference', '11-13': 'standing', '11-15': 'standing',
+    '11-16': 'coulomb', '11-17': 'efield', '11-18': 'charge_in_e', '11-21': 'capacitor',
+    '11-23': 'ohm', '11-24': 'emf_internal', '11-26': 'emf_internal',
+    '10-04': 'distance_disp', '10-06': 'graphs', '10-07': 'graphs', '10-09': 'graphs',
+    '10-10': 'freefall_tube', '10-11': 'freefall_tube', '10-12': 'projectile',
+    '10-13': 'force_comp', '10-15': 'atwood', '10-16': 'collision', '10-18': 'incline',
+    '10-19': 'drag', '10-21': 'lever', '10-22': 'force_comp',
+    '10-26': 'energy', '10-29': 'collision', '10-32': 'circular', '10-33': 'hooke', '10-34': 'pressure'
+  };
+  function saveLastRoute(entry) {
+    try {
+      if (!entry || typeof entry !== 'object') return;
+      localStorage.setItem(LAST_ROUTE_KEY, JSON.stringify({ ...entry, ts: Date.now() }));
+    } catch (_) {}
+  }
+  function loadLastRoute() {
+    try {
+      const raw = localStorage.getItem(LAST_ROUTE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (_) { return null; }
+  }
+  function openLessonById(baiId, urlGetParam = null) {
+    const clean = String(baiId || '').trim().toLowerCase();
+    if (!clean) return false;
+    if (typeof window.__KNTT_OPEN_LESSON__ === 'function' && window.__KNTT_OPEN_LESSON__(clean, urlGetParam)) {
+      saveLastRoute({ view: 'bai', baiId: clean });
+      return true;
+    }
+    const fallbackSim = KNTT_BAI_TO_SIM[clean];
+    if (fallbackSim) {
+      const idx = findSimIndexBySlugOrId(fallbackSim);
+      if (idx >= 0) {
+        window.__closeMindMap__?.();
+        loadSim(idx, urlGetParam);
+        saveLastRoute({ view: 'bai', baiId: clean, simId: SIMS[idx].id });
+        return true;
+      }
+    }
+    return false;
+  }
+  window.__openLessonById__ = openLessonById;
+  window.__getLastRoute__ = loadLastRoute;
+
   function parseRouteParams() {
     const searchParams = new URLSearchParams(location.search || '');
     const rawHash = location.hash.replace(/^#/, '').trim();
@@ -344,12 +401,13 @@
     const getParam = (k) => hashParams.get(k) ?? searchParams.get(k);
 
     let head = headPart || '';
-    // Support #sim=slug&other=... in addition to #sim=slug?other=...
-    if (head.includes('&') && head.startsWith('sim=')) {
+    // Support #sim=slug&other=... and #bai=12-16&sim=... in addition to ?query
+    if (head.includes('&') && (head.startsWith('sim=') || head.startsWith('bai='))) {
       const hp = new URLSearchParams(head);
-      head = 'sim=' + (hp.get('sim') || '');
+      const leadKey = head.startsWith('bai=') ? 'bai' : 'sim';
+      head = leadKey + '=' + (hp.get(leadKey) || '');
       for (const [k, v] of hp.entries()) {
-        if (k !== 'sim' && !hashParams.has(k)) hashParams.set(k, v);
+        if (k !== leadKey && !hashParams.has(k)) hashParams.set(k, v);
       }
     }
     return { head, rawHash, getParam, hashParams, searchParams };
@@ -374,16 +432,21 @@
       }
     }
 
+    const baiToken = head.startsWith('bai=') ? head.slice(4) : getParam('bai');
     const simToken = head.startsWith('sim=') ? head.slice(4) : getParam('sim');
     const tabToken = (!head && getParam('tab')) ? getParam('tab') : head;
 
-    if (!simToken && (!tabToken || tabToken === 'home')) {
+    if (!baiToken && !simToken && (!tabToken || tabToken === 'home')) {
       if (head === 'home' && !showingIntro) loadIntro();
+      else if (!head) setRouteHash('#home');
       return;
     }
 
     _suppressHashUpdate = true;
     try {
+      if (baiToken) {
+        if (openLessonById(baiToken, getParam)) return;
+      }
       if (simToken) {
         const idx = findSimIndexBySlugOrId(simToken);
         if (idx >= 0) {
@@ -452,9 +515,11 @@
   if (typeof renderOfflineTex === 'function') window.renderOfflineTex = renderOfflineTex;
 
   function loadIntro() {
+    ++simulationRequest;
+    window.DragHint?.detach?.();
     window.__closeMindMap__?.();
     showingIntro = true;
-    setRouteHash('');
+    setRouteHash('#home');
     document.body.classList.add('intro-active');
     document.body.classList.add('no-timeline');
     activeInstance?.cleanup?.();
@@ -798,6 +863,28 @@
   }
 
   function loadSim(idx, urlGetParam = null) {
+    const request = ++simulationRequest;
+    const selected = SIMS[(idx + SIMS.length) % SIMS.length];
+    if (!selected.create) {
+      const initialHash = location.hash;
+      const loading = $('hintChip');
+      loading.textContent = 'Đang tải mô phỏng…';
+      window.PhysicsSimCatalog.load(selected).then(() => {
+        if (request !== simulationRequest) return;
+        const lessonHash = selected.lessonId && location.hash === '#bai=' + selected.lessonId;
+        if (!lessonHash && location.hash !== initialHash) return;
+        const previous = _suppressHashUpdate;
+        _suppressHashUpdate = previous || lessonHash;
+        try {
+          loadSim(idx, urlGetParam);
+        } finally {
+          _suppressHashUpdate = previous;
+        }
+      }).catch(() => {
+        if (request === simulationRequest) loading.textContent = 'Không tải được mô phỏng. Hãy tải lại trang.';
+      });
+      return;
+    }
     window.__closeMindMap__?.();
     showingIntro = false;
     document.body.classList.remove('intro-active');
@@ -807,7 +894,7 @@
       'lens', 'refraction', 'reflection', 'prism', 'ohm', 'renewables', 'magnifier', 'fiber', 'ac_effects', 'archimedes', 'energy_cycle', 'focal_lab',
       'force_comp', 'pressure', 'elastic_stress', 'banked_turn', 'lever', 'hooke', 'power_winch',
       'coulomb', 'vi_curve', 'emf_internal', 'efield', 'capacitor', 'dc_circuit',
-      'thermo_scales', 'lorentz_wire', 'binding_energy', 'maxwell_speed', 'gas', 'bfield', 'faraday', 'flux', 'isotopes', 'transformer',
+      'thermo_scales', 'lorentz_wire', 'binding_energy', 'maxwell_speed', 'gas', 'piston_eq', 'bfield', 'faraday', 'flux', 'isotopes', 'transformer',
       'rlc', 'photoelectric', 'bohr',
       'diffraction', 'bragg', 'polarization', 'pn_junction'
     ]);
@@ -818,6 +905,7 @@
     const def = SIMS[activeSimIdx];
     const _dm = getSimDisplayMeta(def, activeSimIdx);
     setRouteHash('sim=' + simToSlug(def.id));
+    if (!_suppressHashUpdate) saveLastRoute({ view: 'sim', simId: def.id, grade: def.grade || '12' });
     const _ti = $('topIcon'); if (_ti) { _ti.dataset.g = _dm.gAttr; _ti.innerHTML = getSimIconSvg(def.id); }
     const _tb = $('topNumBadge'); if (_tb) { _tb.textContent = _dm.num; _tb.dataset.g = _dm.gAttr; _tb.title = def.experimental ? __t('exp.groupHeader') : __t('s.06f212e1', activeSimIdx + 1, SIMS.length); }
     $('topTitle').textContent = window.__PLAB_I18N__ ? window.__PLAB_I18N__.simTitle(def) : def.title;
@@ -855,6 +943,7 @@
     syncTimelineUI();
     activeInstance = def.create(api);
     updateSimulationFrame();
+    window.DragHint?.attach?.({ simId: def.id, instance: activeInstance, canvasBox: $('canvasBox'), canvas });
     const HAS_INCLINED_VEC = new Set([
       'pull_angle', 'projectile', 'force_comp', 'collision_2d',
       'energy', 'circular',
@@ -1068,6 +1157,7 @@
   window.addEventListener('pointerup', _endPtr, true);
   window.addEventListener('pointercancel', _endPtr, true);
   canvas.addEventListener('pointerdown', e => {
+    window.DragHint?.dismiss?.();
     const p = getPos(e);
     activeInstance?.onPointerDown?.(p.x, p.y, cssW, cssH, e.button);
   });
@@ -1315,9 +1405,15 @@
     }
   }
   document.addEventListener('visibilitychange', updateSimulationFrame);
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', event => {
     cancelAnimationFrame(simulationFrame);
     simulationFrame = 0;
+    if (!event.persisted) {
+      ++simulationRequest;
+      window.DragHint?.detach?.();
+      activeInstance?.cleanup?.();
+      activeInstance = null;
+    }
   });
   window.addEventListener('pageshow', updateSimulationFrame);
 
@@ -1647,7 +1743,7 @@
   });
 
   // Sortable & filterable Quick Access lesson grid on Page 0
-  let ilGrade = 'all';
+  let ilGrade = (window.__PLAB_I18N__?.getGroupMode?.() === 'topic') ? 'all' : '12';
   let ilTopic = 'all';
   let ilSort = 'topic';
   try {
@@ -1975,6 +2071,10 @@
   document.querySelectorAll('.ref-qcard[data-il-grade]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.ilGrade;
+      if (typeof window.__openStudyMaterials__ === 'function') {
+        window.__openStudyMaterials__(target);
+        return;
+      }
       const next = (ilGrade === target) ? 'all' : target;
       setIlGrade(next, next !== 'all');
     });
@@ -2206,9 +2306,10 @@
   const _hasExplicitHashRoute = (() => {
     try {
       const { head, getParam } = parseRouteParams();
+      const baiT = head.startsWith('bai=') ? head.slice(4) : getParam('bai');
       const simT = head.startsWith('sim=') ? head.slice(4) : getParam('sim');
       const tabT = (!head && getParam('tab')) ? getParam('tab') : head;
-      return !!(simT || (tabT && tabT !== 'home'));
+      return !!(baiT || simT || (tabT && tabT !== 'home'));
     } catch (_) { return false; }
   })();
   try {
@@ -2286,7 +2387,27 @@
       setTimeout(attempt, 0);
     }
   }
+  // Mở lại phiên cũ nếu có; lần đầu giữ trang tổng quan Labs.
+  if (!_didRestore && !_hasExplicitHashRoute && location.hash !== '#home') {
+    const last = loadLastRoute();
+    let opened = false;
+    if (last?.view === 'bai' && last.baiId) {
+      opened = openLessonById(last.baiId);
+    } else if (last?.view === 'sim' && last.simId) {
+      const index = findSimIndexBySlugOrId(last.simId);
+      if (index >= 0) {
+        loadSim(index);
+        opened = true;
+      }
+    }
+    if (opened && typeof window.__hidePreloader__ === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(() => window.__hidePreloader__()));
+    }
+  }
   scheduleHashRouteRestore();
+  window.addEventListener('kntt:ready', () => {
+    if (typeof renderSidebar === 'function') renderSidebar();
+  });
 
   // Default mode: Vietnamese browser/app defaults to GDPT 2018 (no onboarding modal)
   // Rotating 30 usage tips strip at the bottom of the home page

@@ -127,20 +127,38 @@
     updateHomeBackButton();
   }
 
-  // Expose helpers so physicist-stories.js and i18n language reload preserve exact origin
-  window.__setBackNavStoriesOrigin__ = (state) => {
-    navOrigin = 'stories';
-    savedStoriesState = state && typeof state === 'object' ? { ...state } : null;
+  let savedStudyState = null;
+  let explicitOriginPending = false;
+
+  window.__setBackNavOrigin__ = (origin, state) => {
+    navOrigin = origin || null;
+    explicitOriginPending = !!navOrigin;
+    if (navOrigin === 'stories') {
+      savedStoriesState = state && typeof state === 'object' ? { ...state } : null;
+      savedStudyState = null;
+    } else if (navOrigin === 'study') {
+      savedStudyState = state && typeof state === 'object' ? { ...state } : null;
+      savedStoriesState = null;
+    } else {
+      savedStoriesState = null;
+      savedStudyState = null;
+    }
     updateHomeBackButton();
+  };
+
+  window.__setBackNavStoriesOrigin__ = (state) => {
+    window.__setBackNavOrigin__('stories', state);
   };
   window.__getBackNavState__ = () => ({
     navOrigin,
-    savedStoriesState
+    savedStoriesState,
+    savedStudyState
   });
   window.__restoreBackNavState__ = (st) => {
     if (!st || typeof st !== 'object') return;
     navOrigin = st.navOrigin || null;
     savedStoriesState = st.savedStoriesState || null;
+    savedStudyState = st.savedStudyState || null;
     updateHomeBackButton();
   };
 
@@ -149,20 +167,26 @@
     if (typeof window.__openSimById__ === 'function' && !window.__openSimById__.__backWrapped) {
       const origOpenSim = window.__openSimById__;
       const wrapped = function (sid) {
-        if (document.body.classList.contains('stories-active')) {
+        if (explicitOriginPending) {
+          explicitOriginPending = false;
+        } else if (document.body.classList.contains('stories-active')) {
           navOrigin = 'stories';
           savedStoriesState = typeof window.__getPhysicistStoriesState__ === 'function'
             ? window.__getPhysicistStoriesState__()
             : savedStoriesState;
         } else if (document.body.classList.contains('study-active')) {
           navOrigin = 'study';
+          const sc = document.querySelector('#studyMaterialsView .rd-main-scroll');
+          savedStudyState = { scrollTop: sc ? sc.scrollTop : 0 };
           savedStoriesState = null;
         } else if (document.body.classList.contains('mindmap-active')) {
           navOrigin = 'map';
           savedStoriesState = null;
+          savedStudyState = null;
         } else {
           navOrigin = null;
           savedStoriesState = null;
+          savedStudyState = null;
         }
         const res = origOpenSim.apply(this, arguments);
         updateHomeBackButton();
@@ -228,8 +252,16 @@
     if (navOrigin === 'study' && typeof window.__openStudyMaterials__ === 'function') {
       e.preventDefault();
       e.stopImmediatePropagation();
+      const st = savedStudyState;
       navOrigin = null;
-      window.__openStudyMaterials__();
+      savedStudyState = null;
+      window.__openStudyMaterials__(st?.level, st?.lessonId);
+      if (st && typeof st.scrollTop === 'number') {
+        requestAnimationFrame(() => {
+          const sc = document.querySelector('#studyMaterialsView .rd-main-scroll');
+          if (sc) sc.scrollTop = st.scrollTop;
+        });
+      }
       updateHomeBackButton();
       return;
     }

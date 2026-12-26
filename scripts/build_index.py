@@ -55,7 +55,7 @@ def find_exam_files():
     for dirpath, dirnames, filenames in os.walk(DATA_DIR):
         # Bỏ qua thư mục mẫu - không phải đề thật
         # `_template` và `chunks` chứa schema/index sinh tự động, không phải đề thi.
-        dirnames[:] = [d for d in dirnames if d not in {"_template", "chunks", "imported"}]
+        dirnames[:] = [d for d in dirnames if d not in {"_template", "chunks", "imported", "hts"}]
         for fn in filenames:
             if not fn.endswith(".json"):
                 continue
@@ -272,12 +272,13 @@ def main():
 
     write_chunks(taxonomy, explore_entries, topic_entries, id_map)
 
-    imported_path = Path(DATA_DIR, "imported", "manifest.json")
-    imported = json.loads(imported_path.read_text(encoding="utf-8")) if imported_path.is_file() else {}
+    manifests = [json.loads(path.read_text(encoding="utf-8"))
+                 for folder in ("imported", "hts")
+                 if (path := Path(DATA_DIR, folder, "manifest.json")).is_file()]
     stats = {
-        "examCount": len(index_entries) + imported.get("exams", 0),
-        "questionCount": sum(entry["questionCount"] for entry in index_entries) + imported.get("questions", 0),
-        "subjectCount": len({entry["subjectSlug"] for entry in index_entries} | set(imported.get("subjects", []))),
+        "examCount": len(index_entries) + sum(m["exams"] for m in manifests),
+        "questionCount": sum(entry["questionCount"] for entry in index_entries) + sum(m["questions"] for m in manifests),
+        "subjectCount": len({e["subjectSlug"] for e in index_entries} | {s for m in manifests for s in m["subjects"]}),
     }
     with open(STATS_PATH, "w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, separators=(",", ":"))

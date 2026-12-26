@@ -1,0 +1,421 @@
+/* =====================================================================
+   PhysicsSpace — KNTT 2018 Lesson View Header & Theory Strip
+   (frontend/css/lesson.css)
+   Light laboratory default + soft slate dark mode.
+   ===================================================================== */
+
+.kntt-lesson-bar {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface, #ffffff);
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  color: var(--text, #0f172a);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  z-index: 6;
+}
+
+.kntt-lesson-bar.is-open {
+  display: flex;
+}
+
+.kntt-lesson-bar.is-compact .kntt-lesson-body {
+  display: none;
+}
+
+.kntt-lesson-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kntt-lesson-crumb {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  line-height: 1.35;
+}
+
+.kntt-lesson-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kntt-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.kntt-tier-badge.is-core {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.kntt-tier-badge.is-visual {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.kntt-tier-badge.is-theory {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.kntt-tier-badge.is-3d {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.kntt-lesson-collapse {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: transparent;
+  color: var(--muted, #475569);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kntt-lesson-collapse:hover {
+  background: var(--surface-alt, #f1f5f9);
+  color: var(--text, #0f172a);
+}
+
+.kntt-lesson-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kntt-lesson-summary {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #334155);
+}
+
+.kntt-formula-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.kntt-formula-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.kntt-tex-fallback {
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+  font-style: italic;
+}
+
+.kntt-related-sims {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.kntt-related-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+}
+
+.kntt-related-btn {
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: var(--accent, #0284c7);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kntt-related-btn:hover {
+  background: #f0f9ff;
+  border-color: #7dd3fc;
+}
+
+/* Soft slate dark mode */
+.dark .kntt-lesson-bar,
+[data-theme="dark"] .kntt-lesson-bar {
+  background: var(--surface, #1e293b);
+  border-bottom-color: var(--border, #334155);
+  color: var(--text, #e2e8f0);
+}
+
+.dark .kntt-lesson-crumb,
+[data-theme="dark"] .kntt-lesson-crumb {
+  color: #f1f5f9;
+}
+
+.dark .kntt-formula-chip,
+[data-theme="dark"] .kntt-formula-chip {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.dark .kntt-tier-badge.is-core,
+[data-theme="dark"] .kntt-tier-badge.is-core {
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(125, 211, 252, 0.25);
+}
+
+.dark .kntt-tier-badge.is-visual,
+[data-theme="dark"] .kntt-tier-badge.is-visual {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(110, 231, 183, 0.25);
+}
+
+.dark .kntt-tier-badge.is-theory,
+[data-theme="dark"] .kntt-tier-badge.is-theory {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.dark .kntt-tier-badge.is-3d,
+[data-theme="dark"] .kntt-tier-badge.is-3d {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(252, 211, 77, 0.25);
+}
+
+.dark .kntt-related-btn,
+[data-theme="dark"] .kntt-related-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #38bdf8;
+}
+
+.dark .kntt-related-btn:hover,
+[data-theme="dark"] .kntt-related-btn:hover {
+  background: #1e293b;
+  border-color: #38bdf8;
+}
+
+/* KNTT Sidebar Grade Switcher & Lesson Tree (Lượt 3) */
+.kntt-grade-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 6px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.kntt-grade-tab {
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: var(--muted, #475569);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.kntt-grade-tab:hover {
+  background: var(--surface-alt, #f1f5f9);
+  color: var(--text, #0f172a);
+}
+
+.kntt-grade-tab.is-active {
+  background: var(--accent, #0284c7);
+  color: #ffffff;
+  border-color: var(--accent, #0284c7);
+}
+
+.kntt-sb-lesson {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px 7px 14px;
+  margin: 1px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text, #0f172a);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.kntt-sb-lesson:hover {
+  background: var(--surface-alt, #f1f5f9);
+}
+
+.kntt-sb-lesson.active {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.kntt-sb-num {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.kntt-sb-lesson.active .kntt-sb-num {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.kntt-sb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kntt-sb-title {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--text, #0f172a);
+}
+
+.kntt-sb-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.kntt-sb-tier {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+
+.kntt-sb-tier.is-core {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.kntt-sb-tier.is-visual {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.kntt-sb-tier.is-theory {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.kntt-sb-tier.is-3d {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.dark .kntt-grade-tabs,
+[data-theme="dark"] .kntt-grade-tabs {
+  border-bottom-color: #334155;
+}
+
+.dark .kntt-grade-tab,
+[data-theme="dark"] .kntt-grade-tab {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+.dark .kntt-grade-tab.is-active,
+[data-theme="dark"] .kntt-grade-tab.is-active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.dark .kntt-sb-lesson:hover,
+[data-theme="dark"] .kntt-sb-lesson:hover {
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.dark .kntt-sb-lesson.active,
+[data-theme="dark"] .kntt-sb-lesson.active {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.dark .kntt-sb-num,
+[data-theme="dark"] .kntt-sb-num {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+.dark .kntt-sb-title,
+[data-theme="dark"] .kntt-sb-title {
+  color: #f1f5f9;
+}
+
+.dark .kntt-sb-tier.is-core,
+[data-theme="dark"] .kntt-sb-tier.is-core {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+}
+
+.dark .kntt-sb-tier.is-visual,
+[data-theme="dark"] .kntt-sb-tier.is-visual {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.dark .kntt-sb-tier.is-theory,
+[data-theme="dark"] .kntt-sb-tier.is-theory {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+.dark .kntt-sb-tier.is-3d,
+[data-theme="dark"] .kntt-sb-tier.is-3d {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}

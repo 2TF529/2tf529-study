@@ -1,0 +1,310 @@
+{
+  "grade": "12",
+  "textbook": "KNTT-2018",
+  "title": "Vật lí 12 — Kết nối tri thức với cuộc sống",
+  "chapters": [
+    {
+      "id": "12-c1",
+      "number": 1,
+      "title": "Chương I. Vật lí nhiệt",
+      "lessons": [
+        {
+          "id": "12-01",
+          "number": 1,
+          "title": "Cấu trúc của chất. Sự chuyển thể",
+          "tier": "visual",
+          "simId": "thermal_motion",
+          "relatedSimIds": ["thermo_scales"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-01.json",
+          "formulas": []
+        },
+        {
+          "id": "12-02",
+          "number": 2,
+          "title": "Nội năng. Định luật I của nhiệt động lực học",
+          "tier": "visual",
+          "simId": "first_law",
+          "relatedSimIds": ["heating", "carnot", "adiabatic"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-02.json",
+          "formulas": ["\\Delta U = A + Q"]
+        },
+        {
+          "id": "12-03",
+          "number": 3,
+          "title": "Nhiệt độ. Thang nhiệt độ – Nhiệt kế",
+          "tier": "visual",
+          "simId": "thermo_scales",
+          "relatedSimIds": ["thermal_motion"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-03.json",
+          "formulas": ["T\\,(\\text{K}) = t\\,(^\\circ\\text{C}) + 273{,}15", "t\\,(^\\circ\\text{F}) = 1{,}8\\,t\\,(^\\circ\\text{C}) + 32"]
+        },
+        {
+          "id": "12-04",
+          "number": 4,
+          "title": "Nhiệt dung riêng",
+          "tier": "core",
+          "simId": "specific_heat",
+          "relatedSimIds": ["heating", "thermo_scales"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-04.json",
+          "formulas": ["Q = mc\\Delta T", "c = \\frac{\\mathcal{P}\\,\\Delta t}{m\\,\\Delta T}"]
+        },
+        {
+          "id": "12-05",
+          "number": 5,
+          "title": "Nhiệt nóng chảy riêng",
+          "tier": "core",
+          "simId": "latent_fusion",
+          "relatedSimIds": ["heating", "thermal_motion"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-05.json",
+          "formulas": ["Q = \\lambda m", "\\lambda = \\frac{\\mathcal{P}\\,\\Delta t}{m}"]
+        },
+        {
+          "id": "12-06",
+          "number": 6,
+          "title": "Nhiệt hoá hơi riêng",
+          "tier": "core",
+          "simId": "latent_vapor",
+          "relatedSimIds": ["heating", "thermal_motion"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-06.json",
+          "formulas": ["Q = Lm", "L = \\frac{\\mathcal{P}\\,\\Delta t}{m}"]
+        },
+        {
+          "id": "12-07",
+          "number": 7,
+          "title": "Bài tập về vật lí nhiệt",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["heating", "thermo_scales"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-07.json",
+          "formulas": ["Q_{\\text{toả}} = Q_{\\text{thu}}", "\\Delta U = A + Q"]
+        }
+      ]
+    },
+    {
+      "id": "12-c2",
+      "number": 2,
+      "title": "Chương II. Khí lí tưởng",
+      "lessons": [
+        {
+          "id": "12-08",
+          "number": 8,
+          "title": "Mô hình động học phân tử chất khí",
+          "tier": "visual",
+          "simId": "maxwell_speed",
+          "relatedSimIds": ["thermal_motion", "gas"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-08.json",
+          "formulas": []
+        },
+        {
+          "id": "12-09",
+          "number": 9,
+          "title": "Định luật Boyle",
+          "tier": "core",
+          "simId": "gas",
+          "relatedSimIds": ["piston_eq"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-09.json",
+          "formulas": ["pV = \\text{const}", "p_1 V_1 = p_2 V_2"]
+        },
+        {
+          "id": "12-10",
+          "number": 10,
+          "title": "Định luật Charles",
+          "tier": "visual",
+          "simId": "gas",
+          "relatedSimIds": ["piston_eq", "hot_air_balloon"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-10.json",
+          "formulas": ["\\frac{V}{T} = \\text{const}", "\\frac{V_1}{T_1} = \\frac{V_2}{T_2}"]
+        },
+        {
+          "id": "12-11",
+          "number": 11,
+          "title": "Phương trình trạng thái của khí lí tưởng",
+          "tier": "core",
+          "simId": "piston_eq",
+          "relatedSimIds": ["gas", "adiabatic"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-11.json",
+          "formulas": ["\\frac{pV}{T} = \\text{const}", "pV = nRT"]
+        },
+        {
+          "id": "12-12",
+          "number": 12,
+          "title": "Áp suất khí theo mô hình động học phân tử. Quan hệ giữa động năng phân tử và nhiệt độ",
+          "tier": "visual",
+          "simId": "maxwell_speed",
+          "relatedSimIds": ["gas", "thermal_motion"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-12.json",
+          "formulas": ["p = \\frac{1}{3}\\mu m \\overline{v^2}", "\\overline{E_đ} = \\frac{3}{2}kT"]
+        },
+        {
+          "id": "12-13",
+          "number": 13,
+          "title": "Bài tập về khí lí tưởng",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["gas", "piston_eq", "maxwell_speed"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-13.json",
+          "formulas": ["pV = nRT", "\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}"]
+        }
+      ]
+    },
+    {
+      "id": "12-c3",
+      "number": 3,
+      "title": "Chương III. Từ trường",
+      "lessons": [
+        {
+          "id": "12-14",
+          "number": 14,
+          "title": "Từ trường",
+          "tier": "visual",
+          "simId": "bfield",
+          "relatedSimIds": ["lorentz_wire"],
+          "has3dPlanned": true,
+          "theoryFile": "data/theory/g12/bai-14.json",
+          "formulas": ["\\vec{B}"]
+        },
+        {
+          "id": "12-15",
+          "number": 15,
+          "title": "Lực từ tác dụng lên dây dẫn mang dòng điện. Cảm ứng từ",
+          "tier": "core",
+          "simId": "lorentz_wire",
+          "relatedSimIds": ["bfield"],
+          "has3dPlanned": true,
+          "theoryFile": "data/theory/g12/bai-15.json",
+          "formulas": ["F = BIL\\sin\\alpha", "B = \\frac{F}{IL\\sin\\alpha}"]
+        },
+        {
+          "id": "12-16",
+          "number": 16,
+          "title": "Từ thông. Hiện tượng cảm ứng điện từ",
+          "tier": "core",
+          "simId": "flux",
+          "relatedSimIds": ["faraday", "bfield"],
+          "has3dPlanned": true,
+          "theoryFile": "data/theory/g12/bai-16.json",
+          "formulas": ["\\Phi = NBS\\cos\\alpha", "e_c = -N\\frac{\\Delta\\Phi}{\\Delta t}"]
+        },
+        {
+          "id": "12-17",
+          "number": 17,
+          "title": "Máy phát điện xoay chiều",
+          "tier": "visual",
+          "simId": "ac_gen",
+          "relatedSimIds": ["flux", "ac_effects"],
+          "has3dPlanned": true,
+          "theoryFile": "data/theory/g12/bai-17.json",
+          "formulas": ["e = E_0\\cos(\\omega t + \\varphi_0)", "I = \\frac{I_0}{\\sqrt{2}}", "U = \\frac{U_0}{\\sqrt{2}}"]
+        },
+        {
+          "id": "12-18",
+          "number": 18,
+          "title": "Ứng dụng hiện tượng cảm ứng điện từ",
+          "tier": "visual",
+          "simId": "transformer",
+          "relatedSimIds": ["faraday", "ac_gen"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-18.json",
+          "formulas": ["\\frac{U_1}{U_2} = \\frac{N_1}{N_2}"]
+        },
+        {
+          "id": "12-19",
+          "number": 19,
+          "title": "Điện từ trường. Mô hình sóng điện từ",
+          "tier": "visual",
+          "simId": "em_wave",
+          "relatedSimIds": ["flux", "faraday"],
+          "has3dPlanned": true,
+          "theoryFile": "data/theory/g12/bai-19.json",
+          "formulas": ["\\vec{E} \\perp \\vec{B} \\perp \\vec{v}", "\\lambda = cT = \\frac{c}{f}"]
+        },
+        {
+          "id": "12-20",
+          "number": 20,
+          "title": "Bài tập về từ trường",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["lorentz_wire", "flux", "faraday", "ac_gen"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-20.json",
+          "formulas": ["F = BIL\\sin\\alpha", "e_c = -N\\frac{\\Delta\\Phi}{\\Delta t}"]
+        }
+      ]
+    },
+    {
+      "id": "12-c4",
+      "number": 4,
+      "title": "Chương IV. Vật lí hạt nhân",
+      "lessons": [
+        {
+          "id": "12-21",
+          "number": 21,
+          "title": "Cấu trúc hạt nhân",
+          "tier": "visual",
+          "simId": "rutherford",
+          "relatedSimIds": ["isotopes"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-21.json",
+          "formulas": ["{}^{A}_{Z}\\mathrm{X}", "N = A - Z", "R \\approx 1{,}2\\times 10^{-15}A^{1/3}\\,\\text{m}"]
+        },
+        {
+          "id": "12-22",
+          "number": 22,
+          "title": "Phản ứng hạt nhân và năng lượng liên kết",
+          "tier": "core",
+          "simId": "fission",
+          "relatedSimIds": ["binding_energy", "isotopes"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-22.json",
+          "formulas": ["\\Delta m = Zm_p + (A-Z)m_n - m_{\\text{hn}}", "W_{\\text{lk}} = \\Delta m\\,c^2", "W_{\\text{lkr}} = \\frac{W_{\\text{lk}}}{A}"]
+        },
+        {
+          "id": "12-23",
+          "number": 23,
+          "title": "Hiện tượng phóng xạ",
+          "tier": "visual",
+          "simId": "decay",
+          "relatedSimIds": ["isotopes", "binding_energy"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-23.json",
+          "formulas": ["N(t) = N_0\\,2^{-t/T} = N_0\\,e^{-\\lambda t}", "H(t) = \\lambda N(t)", "\\lambda = \\frac{\\ln 2}{T}"]
+        },
+        {
+          "id": "12-24",
+          "number": 24,
+          "title": "Công nghiệp hạt nhân",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["fission", "decay"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-24.json",
+          "formulas": ["E = \\Delta m\\,c^2"]
+        },
+        {
+          "id": "12-25",
+          "number": 25,
+          "title": "Bài tập về vật lí hạt nhân",
+          "tier": "theory",
+          "simId": null,
+          "relatedSimIds": ["fission", "decay", "binding_energy"],
+          "has3dPlanned": false,
+          "theoryFile": "data/theory/g12/bai-25.json",
+          "formulas": ["N(t) = N_0\\,2^{-t/T}", "\\Delta E = (m_{\\text{tr}} - m_{\\text{s}})c^2"]
+        }
+      ]
+    }
+  ]
+}

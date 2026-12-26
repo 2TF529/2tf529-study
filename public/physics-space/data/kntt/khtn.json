@@ -1,0 +1,344 @@
+{
+  "grade": "KHTN",
+  "textbook": "KNTT-2018",
+  "title": "Nền tảng KHTN (THCS lớp 6–9) — Kết nối tri thức",
+  "chapters": [
+    {
+      "id": "khtn6-c1",
+      "number": 1,
+      "title": "KHTN 6 · Chương I. Mở đầu về khoa học tự nhiên",
+      "lessons": [
+        { "id": "khtn6-03", "number": 3, "title": "Sử dụng kính lúp", "tier": "theory", "simId": "magnifier", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-04", "number": 4, "title": "Sử dụng kính hiển vi quang học", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-05", "number": 5, "title": "Đo chiều dài", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-06", "number": 6, "title": "Đo khối lượng", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-07", "number": 7, "title": "Đo thời gian", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-08", "number": 8, "title": "Đo nhiệt độ", "tier": "theory", "simId": "thermo_scales", "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn6-c8",
+      "number": 2,
+      "title": "KHTN 6 · Chương VIII. Lực trong đời sống",
+      "lessons": [
+        {
+          "id": "khtn6-40",
+          "number": 40,
+          "title": "Lực là gì?",
+          "tier": "visual",
+          "simId": "pull_angle",
+          "relatedSimIds": ["force_comp"],
+          "status": "ready",
+          "formulas": ["\\vec{F} = \\vec{F}_x + \\vec{F}_y"],
+          "summary": "Lực có thể làm biến đổi chuyển động hoặc làm biến dạng vật. Khi kéo xiên góc $\\alpha$, lực được phân tích thành thành phần kéo ngang $F\\cos\\alpha$ và thành phần nâng $F\\sin\\alpha$."
+        },
+        { "id": "khtn6-41", "number": 41, "title": "Biểu diễn lực", "tier": "theory", "simId": "force_comp", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-42", "number": 42, "title": "Biến dạng của lò xo", "tier": "theory", "simId": "hooke", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-43", "number": 43, "title": "Trọng lực, lực hấp dẫn", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-44", "number": 44, "title": "Lực ma sát", "tier": "theory", "simId": "incline", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-45", "number": 45, "title": "Lực cản của nước", "tier": "theory", "simId": "drag", "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn6-c9",
+      "number": 3,
+      "title": "KHTN 6 · Chương IX. Năng lượng",
+      "lessons": [
+        { "id": "khtn6-46", "number": 46, "title": "Năng lượng và sự truyền năng lượng", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-47", "number": 47, "title": "Một số dạng năng lượng", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        {
+          "id": "khtn6-48",
+          "number": 48,
+          "title": "Sự chuyển hóa năng lượng",
+          "tier": "visual",
+          "simId": "energy_cycle",
+          "relatedSimIds": ["energy"],
+          "status": "ready",
+          "formulas": ["W_{\\text{tổng}} = W_{\\text{đ}} + W_{\\text{t}} + Q"],
+          "summary": "Năng lượng không tự sinh ra và không tự mất đi, chỉ chuyển hoá từ dạng này sang dạng khác hoặc truyền từ vật này sang vật khác."
+        },
+        { "id": "khtn6-49", "number": 49, "title": "Năng lượng hao phí", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        {
+          "id": "khtn6-50",
+          "number": 50,
+          "title": "Năng lượng tái tạo",
+          "tier": "visual",
+          "simId": "renewables",
+          "relatedSimIds": ["energy_cycle"],
+          "status": "ready",
+          "formulas": ["H = \\frac{W_{\\text{có ích}}}{W_{\\text{toàn phần}}} \\cdot 100\\%"],
+          "summary": "Năng lượng Mặt Trời, gió, thuỷ triều và sinh khối là các nguồn năng lượng sạch, có khả năng tái tạo liên tục trong tự nhiên."
+        },
+        { "id": "khtn6-51", "number": 51, "title": "Tiết kiệm năng lượng", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn6-c10",
+      "number": 4,
+      "title": "KHTN 6 · Chương X. Trái Đất và bầu trời",
+      "lessons": [
+        { "id": "khtn6-52", "number": 52, "title": "Chuyển động nhìn thấy của Mặt Trời. Thiên thể", "tier": "theory", "simId": "earth_moon", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-53", "number": 53, "title": "Mặt Trăng", "tier": "theory", "simId": "earth_moon", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-54", "number": 54, "title": "Hệ Mặt Trời", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn6-55", "number": 55, "title": "Ngân hà", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn7-c3",
+      "number": 5,
+      "title": "KHTN 7 · Chương III. Tốc độ",
+      "lessons": [
+        { "id": "khtn7-08", "number": 8, "title": "Tốc độ chuyển động", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-09", "number": 9, "title": "Đo tốc độ", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-10", "number": 10, "title": "Đồ thị quãng đường - thời gian", "tier": "theory", "simId": "graphs", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-11", "number": 11, "title": "Thảo luận về ảnh hưởng của tốc độ trong an toàn giao thông", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn7-c4",
+      "number": 6,
+      "title": "KHTN 7 · Chương IV. Âm thanh",
+      "lessons": [
+        { "id": "khtn7-12", "number": 12, "title": "Sóng âm", "tier": "theory", "simId": "wave_type", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-13", "number": 13, "title": "Độ to và độ cao của âm", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-14", "number": 14, "title": "Phản xạ âm, chống ô nhiễm tiếng ồn", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn7-c5",
+      "number": 7,
+      "title": "KHTN 7 · Chương V. Ánh sáng",
+      "lessons": [
+        { "id": "khtn7-15", "number": 15, "title": "Năng lượng ánh sáng. Tia sáng, vùng tối", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        {
+          "id": "khtn7-16",
+          "number": 16,
+          "title": "Sự phản xạ ánh sáng",
+          "tier": "core",
+          "simId": "reflection",
+          "relatedSimIds": ["refraction"],
+          "status": "ready",
+          "formulas": ["i' = i"],
+          "summary": "Tia phản xạ nằm trong mặt phẳng tới và góc phản xạ bằng góc tới."
+        },
+        {
+          "id": "khtn7-17",
+          "number": 17,
+          "title": "Ảnh của vật qua gương phẳng",
+          "tier": "core",
+          "simId": "reflection",
+          "relatedSimIds": [],
+          "status": "ready",
+          "formulas": [],
+          "summary": "Ảnh tạo bởi gương phẳng là ảnh ảo, cùng kích thước và đối xứng với vật qua gương."
+        }
+      ]
+    },
+    {
+      "id": "khtn7-c6",
+      "number": 8,
+      "title": "KHTN 7 · Chương VI. Từ",
+      "lessons": [
+        { "id": "khtn7-18", "number": 18, "title": "Nam châm", "tier": "theory", "simId": "bfield", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-19", "number": 19, "title": "Từ trường", "tier": "theory", "simId": "bfield", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn7-20", "number": 20, "title": "Chế tạo nam châm điện", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn8-c3",
+      "number": 9,
+      "title": "KHTN 8 · Chương III. Khối lượng riêng và áp suất",
+      "lessons": [
+        { "id": "khtn8-13", "number": 13, "title": "Khối lượng riêng", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-14", "number": 14, "title": "Thực hành xác định khối lượng riêng", "tier": "theory", "simId": "archimedes_crown", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-15", "number": 15, "title": "Áp suất trên một bề mặt", "tier": "theory", "simId": "pressure", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        {
+          "id": "khtn8-16",
+          "number": 16,
+          "title": "Áp suất chất lỏng. Áp suất khí quyển",
+          "tier": "visual",
+          "simId": "hydraulic_car",
+          "relatedSimIds": ["pressure"],
+          "status": "ready",
+          "formulas": ["p = \\frac{F_1}{S_1} = \\frac{F_2}{S_2}"],
+          "summary": "Áp suất tác dụng lên chất lỏng kín được truyền nguyên vẹn theo mọi hướng (nguyên lí Pascal), cho phép khuếch đại lực nâng ở máy nén thuỷ lực."
+        },
+        {
+          "id": "khtn8-17",
+          "number": 17,
+          "title": "Lực đẩy Archimedes",
+          "tier": "core",
+          "simId": "archimedes",
+          "relatedSimIds": ["archimedes_crown", "ship_buoyancy"],
+          "status": "ready",
+          "formulas": ["F_A = d\\,V = \\rho g V"],
+          "summary": "Mọi vật nhúng vào chất lỏng đều chịu lực đẩy thẳng đứng hướng lên có độ lớn bằng trọng lượng phần chất lỏng bị vật chiếm chỗ."
+        }
+      ]
+    },
+    {
+      "id": "khtn8-c4",
+      "number": 10,
+      "title": "KHTN 8 · Chương IV. Tác dụng làm quay của lực",
+      "lessons": [
+        { "id": "khtn8-18", "number": 18, "title": "Tác dụng làm quay của lực. Moment lực", "tier": "theory", "simId": "lever", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-19", "number": 19, "title": "Đòn bẩy và ứng dụng", "tier": "theory", "simId": "lever", "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn8-c5",
+      "number": 11,
+      "title": "KHTN 8 · Chương V. Điện",
+      "lessons": [
+        { "id": "khtn8-20", "number": 20, "title": "Hiện tượng nhiễm điện do cọ xát", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-21", "number": 21, "title": "Dòng điện, nguồn điện", "tier": "theory", "simId": "dc_circuit", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-22", "number": 22, "title": "Mạch điện đơn giản", "tier": "theory", "simId": "dc_circuit", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-23", "number": 23, "title": "Tác dụng của dòng điện", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-24", "number": 24, "title": "Cường độ dòng điện và hiệu điện thế", "tier": "theory", "simId": "ohm", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-25", "number": 25, "title": "Thực hành đo cường độ dòng điện và hiệu điện thế", "tier": "theory", "simId": "dc_circuit", "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn8-c6",
+      "number": 12,
+      "title": "KHTN 8 · Chương VI. Nhiệt",
+      "lessons": [
+        { "id": "khtn8-26", "number": 26, "title": "Năng lượng nhiệt và nội năng", "tier": "theory", "simId": "first_law", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-27", "number": 27, "title": "Thực hành đo năng lượng nhiệt bằng joulemeter", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-28", "number": 28, "title": "Sự truyền nhiệt", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn8-29", "number": 29, "title": "Sự nở vì nhiệt", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn9-c1",
+      "number": 13,
+      "title": "KHTN 9 · Chương I. Năng lượng cơ học",
+      "lessons": [
+        { "id": "khtn9-02", "number": 2, "title": "Động năng. Thế năng", "tier": "theory", "simId": "energy", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn9-03", "number": 3, "title": "Cơ năng", "tier": "theory", "simId": "energy", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn9-04", "number": 4, "title": "Công và công suất", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn9-c2",
+      "number": 14,
+      "title": "KHTN 9 · Chương II. Ánh sáng",
+      "lessons": [
+        {
+          "id": "khtn9-05",
+          "number": 5,
+          "title": "Khúc xạ ánh sáng",
+          "tier": "core",
+          "simId": "refraction",
+          "relatedSimIds": ["fiber", "prism"],
+          "status": "ready",
+          "formulas": ["n_1 \\sin i = n_2 \\sin r"],
+          "summary": "Tia sáng bị gãy khúc tại mặt phân cách giữa hai môi trường trong suốt có chiết suất khác nhau theo định luật Snell–Descartes."
+        },
+        {
+          "id": "khtn9-06",
+          "number": 6,
+          "title": "Phản xạ toàn phần",
+          "tier": "visual",
+          "simId": "fiber",
+          "relatedSimIds": ["refraction"],
+          "status": "ready",
+          "formulas": ["\\sin i_{\\text{th}} = \\frac{n_2}{n_1}\\;(n_1 > n_2)"],
+          "summary": "Khi ánh sáng đi từ môi trường chiết quang hơn sang kém chiết quang hơn với góc tới $i \\ge i_{\\text{th}}$, toàn bộ tia sáng bị phản xạ trở lại."
+        },
+        {
+          "id": "khtn9-07",
+          "number": 7,
+          "title": "Lăng kính",
+          "tier": "visual",
+          "simId": "prism",
+          "relatedSimIds": ["refraction"],
+          "status": "ready",
+          "formulas": ["D = i_1 + i_2 - A"],
+          "summary": "Chiết suất của thuỷ tinh phụ thuộc bước sóng ánh sáng nên chùm ánh sáng trắng qua lăng kính bị tách thành dải quang phổ liên tục từ đỏ đến tím."
+        },
+        {
+          "id": "khtn9-08",
+          "number": 8,
+          "title": "Thấu kính",
+          "tier": "core",
+          "simId": "lens",
+          "relatedSimIds": ["focal_lab", "magnifier"],
+          "status": "ready",
+          "formulas": ["\\frac{1}{f} = \\frac{1}{d} + \\frac{1}{d'}", "k = -\\frac{d'}{d}"],
+          "summary": "Vẽ ba tia sáng đặc biệt qua thấu kính mỏng (hội tụ, phân kì) và xác định tính chất ảnh thật hay ảnh ảo theo vị trí vật."
+        },
+        {
+          "id": "khtn9-09",
+          "number": 9,
+          "title": "Thực hành đo tiêu cự của thấu kính hội tụ",
+          "tier": "core",
+          "simId": "focal_lab",
+          "relatedSimIds": ["lens"],
+          "status": "ready",
+          "formulas": ["f = \\frac{d\\,d'}{d + d'}"],
+          "summary": "Sử dụng giá quang học, vật sáng và màn hứng để đo khoảng cách vật – ảnh và tính tiêu cự thấu kính hội tụ."
+        },
+        {
+          "id": "khtn9-10",
+          "number": 10,
+          "title": "Kính lúp. Bài tập thấu kính",
+          "tier": "visual",
+          "simId": "magnifier",
+          "relatedSimIds": ["lens"],
+          "status": "ready",
+          "formulas": ["G = \\frac{25}{f\\,(\\text{cm})}"],
+          "summary": "Vật đặt trong khoảng tiêu cự của thấu kính hội tụ cho ảnh ảo cùng chiều, lớn hơn vật giúp quan sát rõ chi tiết nhỏ."
+        }
+      ]
+    },
+    {
+      "id": "khtn9-c3",
+      "number": 15,
+      "title": "KHTN 9 · Chương III. Điện",
+      "lessons": [
+        {
+          "id": "khtn9-11",
+          "number": 11,
+          "title": "Điện trở. Định luật Ohm",
+          "tier": "core",
+          "simId": "ohm",
+          "relatedSimIds": ["dc_circuit"],
+          "status": "ready",
+          "formulas": ["I = \\frac{U}{R}", "Q = I^2 R t"],
+          "summary": "Cường độ dòng điện qua dây dẫn tỉ lệ thuận với hiệu điện thế hai đầu dây và tỉ lệ nghịch với điện trở."
+        },
+        { "id": "khtn9-12", "number": 12, "title": "Đoạn mạch nối tiếp, song song", "tier": "theory", "simId": "dc_circuit", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn9-13", "number": 13, "title": "Năng lượng của dòng điện và công suất điện", "tier": "theory", "simId": null, "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    },
+    {
+      "id": "khtn9-c4",
+      "number": 16,
+      "title": "KHTN 9 · Chương IV. Điện từ",
+      "lessons": [
+        { "id": "khtn9-14", "number": 14, "title": "Cảm ứng điện từ. Nguyên tắc tạo ra dòng điện xoay chiều", "tier": "theory", "simId": "ac_gen", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        {
+          "id": "khtn9-15",
+          "number": 15,
+          "title": "Tác dụng của dòng điện xoay chiều",
+          "tier": "visual",
+          "simId": "ac_effects",
+          "relatedSimIds": ["ohm", "ac_gen"],
+          "status": "ready",
+          "formulas": ["Q = I^2 R t"],
+          "summary": "Dòng điện xoay chiều gây ra các tác dụng nhiệt, phát sáng, từ và sinh lí tương tự dòng điện một chiều trong đời sống."
+        }
+      ]
+    },
+    {
+      "id": "khtn9-c5",
+      "number": 17,
+      "title": "KHTN 9 · Chương V. Năng lượng với cuộc sống",
+      "lessons": [
+        { "id": "khtn9-16", "number": 16, "title": "Vòng năng lượng trên Trái Đất. Năng lượng hóa thạch", "tier": "theory", "simId": "energy_cycle", "relatedSimIds": [], "status": "planned", "formulas": [] },
+        { "id": "khtn9-17", "number": 17, "title": "Một số dạng năng lượng tái tạo", "tier": "theory", "simId": "renewables", "relatedSimIds": [], "status": "planned", "formulas": [] }
+      ]
+    }
+  ]
+}

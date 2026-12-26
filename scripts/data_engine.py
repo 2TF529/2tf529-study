@@ -339,10 +339,12 @@ def export_web(destination, exams, taxonomy, legacy):
     imported = {"version": digest(rows), "exams": len(rows), "questions": sum(row[8] for row in rows),
                 "subjects": sorted({row[2] for row in rows})}
     write_json(destination / "imported/manifest.json", imported)
+    secondary = destination / "hts/manifest.json"
+    hts = json.loads(secondary.read_text(encoding="utf8")) if secondary.is_file() else {}
     write_json(destination / "stats.json", {
-        "examCount": len(legacy) + imported["exams"],
-        "questionCount": sum(row["questionCount"] for row in legacy) + imported["questions"],
-        "subjectCount": len({row["subjectSlug"] for row in legacy} | set(imported["subjects"])),
+        "examCount": len(legacy) + imported["exams"] + hts.get("exams", 0),
+        "questionCount": sum(row["questionCount"] for row in legacy) + imported["questions"] + hts.get("questions", 0),
+        "subjectCount": len({row["subjectSlug"] for row in legacy} | set(imported["subjects"]) | set(hts.get("subjects", []))),
     })
 
 
