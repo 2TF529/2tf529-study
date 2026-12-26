@@ -1,13 +1,13 @@
 ---
+import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 import BaseLayout from '../layouts/BaseLayout.astro';
-const v = '20261225-1';
 ---
 
 <BaseLayout
   title="Lịch sử làm bài — 2TF529"
   description="Xem lại lịch sử các bài thi đã làm, điểm số, số câu đúng/sai."
   noindex={true}
-  pageScripts={[`/js/study-learning.js?v=${v}`, `/js/history.js?v=${v}`]}
+  pageScripts={[studySyncAsset("study-learning"), studySyncAsset("history")]}
   activeNav="lich-su"
 >
   <slot slot="header-title"><h1>Giao diện thi trên máy tính</h1></slot>
@@ -25,5 +25,8 @@ const v = '20261225-1';
     </div>
 
     <div class="exam-list" id="history-list"></div>
+    <div id="history-sync-status" role="status"></div>
+    <button class="btn secondary" id="history-retry" type="button" hidden>Thử đồng bộ lại</button>
+    <button class="btn secondary" id="history-more" type="button" hidden>Tải thêm</button>
   </div>
 </BaseLayout>

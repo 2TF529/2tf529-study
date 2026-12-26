@@ -5,13 +5,23 @@
   const list = value => Object.values(value || {});
   let pinQueue = Promise.resolve();
 
-  function read() {
+  function readDevice() {
     try { return JSON.parse(localStorage.getItem(key)) || {}; }
     catch { return {}; }
   }
+  const owner = () => window.supabase?.getUser()?.id || null;
+  const progressKey = userId => key + ':progress:' + userId;
+  function readProgress(userId) {
+    try { return JSON.parse(localStorage.getItem(progressKey(userId))) || {}; }
+    catch { return {}; }
+  }
+  function read() {
+    const state = readDevice(), userId = owner();
+    return userId ? { ...state, progress: readProgress(userId) } : state;
+  }
 
   function update(callback) {
-    const state = read();
+    const state = readDevice();
     callback(state);
     localStorage.setItem(key, JSON.stringify(state));
   }
@@ -70,7 +80,9 @@
   }
 
   function drafts() {
-    return Object.keys(localStorage).filter(k => k.startsWith("2tf529:exam-draft:")).flatMap(k => {
+    const uid = owner();
+    const prefix = uid ? `2tf529:owned-draft:${uid}:` : "2tf529:exam-draft:";
+    return Object.keys(localStorage).filter(k => k.startsWith(prefix)).flatMap(k => {
       try {
         const draft = JSON.parse(localStorage.getItem(k));
         return draft.item ? [draft.item] : [];
@@ -78,9 +90,9 @@
     });
   }
 
-  function record(items) {
-    update(state => {
-      const recent = new Map(Object.entries(state.progress || {}));
+  function record(items, userId = owner()) {
+    const build = progress => {
+      const recent = new Map(Object.entries(progress || {}));
       for (const item of items) {
         if (!item.answered) continue;
         const key = `${item.examId}:${item.questionId}`;
@@ -92,8 +104,10 @@
           lastIncorrect: item.score === null ? Boolean(previous?.lastIncorrect) : item.score < 1
         });
       }
-      state.progress = Object.fromEntries([...recent].slice(-2500));
-    });
+      return Object.fromEntries([...recent].slice(-2500));
+    };
+    if (userId) localStorage.setItem(progressKey(userId), JSON.stringify(build(readProgress(userId))));
+    else update(state => { state.progress = build(state.progress); });
   }
 
   function renderLibrary(container) {

@@ -1,0 +1,57 @@
+{
+  "id": "nnn-jlpt-doc-mau-01",
+  "grade": "l12",
+  "subjectSlug": "tieng-nhat",
+  "examType": "luyen-de",
+  "title": "JLPT · Tự luyện đọc mở đầu (3 câu)",
+  "duration": 8,
+  "durationSeconds": 480,
+  "source": "2TF529",
+  "answerSource": "source",
+  "passages": {
+    "r1": "<p>私は駅の前で友だちと会う約束をしました。</p><p>駅に着いたら、友だちに電話します。</p>",
+    "r2": "<p>おはようございます。わたしはミンです。</p><p>今日は日本語の授業です。ゆきさんも教室にいます。</p>",
+    "r3": "<p>わたしは六時に起きます。</p><p>七時に学校へ行きます。</p>"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "content": "Người kể sẽ làm gì khi đến ga?",
+      "options": [
+        "A. Đổi tàu",
+        "B. Mua vé",
+        "C. Gọi điện"
+      ],
+      "answer": "C",
+      "explanation": "Tôi hẹn gặp bạn trước nhà ga. Khi đến ga, tôi sẽ gọi điện cho bạn.",
+      "passageId": "r1"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "content": "Ai còn có mặt trong lớp?",
+      "options": [
+        "A. An",
+        "B. Yuki",
+        "C. Yamada"
+      ],
+      "answer": "B",
+      "explanation": "Mình chào buổi sáng. Mình là Minh. Hôm nay có giờ tiếng Nhật. Bạn Yuki cũng ở trong lớp.",
+      "passageId": "r2"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "content": "Mấy giờ người kể đến trường?",
+      "options": [
+        "A. Bảy giờ",
+        "B. Sáu giờ",
+        "C. Tám giờ"
+      ],
+      "answer": "A",
+      "explanation": "Tôi thức dậy lúc sáu giờ. Tôi đến trường lúc bảy giờ.",
+      "passageId": "r3"
+    }
+  ]
+}

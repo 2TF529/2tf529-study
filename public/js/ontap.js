@@ -292,6 +292,7 @@ async function startPractice() {
     const gradeLabel = taxonomy.grades[qs('f-grade').value] || qs('f-grade').value;
     const allOfficial = Object.values(byFile).every(f => f.answerSource === 'official');
     const practiceExam = {
+      ownerId: window.supabase?.getUser()?.id || null,
       id: `ontap-${Date.now()}`,
       title: `Ôn tập: ${selectedChuong}`,
       subjectSlug: qs('f-subject').value,

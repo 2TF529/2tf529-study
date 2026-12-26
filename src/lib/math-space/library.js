@@ -31,7 +31,7 @@ async function data(name, signal) {
   return result.json();
 }
 
-export async function mountLibrary(root, signal, notify) {
+export async function mountLibrary(root, signal, notify, openWorkspace) {
   const {items,tags,competitions={}}=await data("catalog",signal);
   if(signal.aborted)return;
   root.innerHTML=`
@@ -86,18 +86,29 @@ export async function mountLibrary(root, signal, notify) {
       const details=document.createElement("p");
       const appearances=exercise.appearances.map(a=>[a.competitionId&&competitionName(a.competitionId),a.year,a.round,a.number].filter(Boolean).join(" · "));
       details.textContent=[exercise.author?"Tác giả: "+exercise.author:"",...appearances,tagNames(item[3])].filter(Boolean).join(" | ");
-      const statement=document.createElement("div");
+      const statement=document.createElement("div"),button=document.createElement("button");
       statement.className="ms-statement";
       statement.lang=exercise.statementLanguage||"en";
       statement.textContent=exercise.statement;
-      slot.replaceChildren(header,details,statement);
+      button.type="button";
+      button.textContent="Mở đề cạnh canvas";
+      button.disabled=true;
+      button.addEventListener("click",()=>{
+        const copy=document.createElement("article");
+        copy.className="ms-exercise";
+        copy.dataset.exerciseId=exercise.id;
+        copy.append(header,details,statement);
+        openWorkspace(copy);
+      },{signal});
+      slot.replaceChildren(header,details,button,statement);
       if (/\$|\\[([]/.test(exercise.statement)) {
         const engine=await mathEngine();
         if(!local.aborted) await engine.typesetPromise([statement]);
       }
+      button.disabled=false;
     } catch(error) {
       if(local.aborted)return;
-      if(slot.children.length) notify(error.message);
+      if(slot.children.length){notify(error.message);const button=slot.querySelector("button");if(button)button.disabled=false;}
       else slot.textContent=error.message;
     }
   }

@@ -25,3 +25,94 @@
 .ms-page-status{margin-inline:.4rem}
 .ms-input-wide{width:min(100%,24rem)}
 @media(max-width:760px){.ms-editor{grid-template-columns:1fr}.ms-sidebar{padding:.65rem}.ms-actions>label{max-width:100%}}
+/* Math Space runs as a workbench within its own route. */
+body:has(#math-space){padding-inline:0}
+body:has(#math-space) > :is(.site-header,.top-nav,.member-sidebar,footer){display:none}
+#math-space{
+  --mw-paper:#fff;--mw-shell:#edf1ef;--mw-panel:#f8faf9;--mw-ink:#172a25;--mw-muted:#52625c;
+  --mw-accent:#23665b;--mw-soft:#deece6;--mw-line:#d1dcd7;--mw-grid:#e7efeb;--mw-axis:#819e95;
+  color:var(--mw-ink);background:var(--mw-shell);padding:0;max-width:none;min-height:100dvh;
+  --surface:var(--mw-panel);--surface2:var(--mw-paper);--line:var(--mw-line);--blue-500:var(--mw-accent);
+}
+#math-space[data-paper="dark"]{
+  color-scheme:dark;--mw-paper:#111b19;--mw-shell:#101714;--mw-panel:#182521;--mw-ink:#edf6f1;--mw-muted:#a6b9b0;
+  --mw-accent:#85d8bc;--mw-soft:#293e36;--mw-line:#364c43;--mw-grid:#23332e;--mw-axis:#698b7f;
+}
+#math-space:fullscreen,#math-space.mw-expanded{overflow:auto}
+#math-space.mw-expanded{position:fixed;inset:0;z-index:9999}
+#math-space [hidden]{display:none!important}
+.mw-header,.mw-tools,.mw-status{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--mw-line);background:var(--mw-panel)}
+.mw-header{min-height:55px;gap:16px;border-top:3px solid var(--mw-accent)}
+.mw-header h1{font-size:1.18rem;margin:0;white-space:nowrap;letter-spacing:-.045em}
+.mw-header .math-back{font-size:.85rem;white-space:nowrap;padding-right:12px;border-right:1px solid var(--mw-line)}
+.math-modes{gap:3px;margin:0}
+.mw-header-actions{display:flex;gap:4px;margin-left:auto}
+#math-space button,#math-space input,#math-space select{border-radius:5px;padding:4px 7px;min-height:30px;font-size:.85rem}
+#math-space button:hover{background:var(--mw-soft)}
+#math-space button[aria-pressed="true"]{border-color:var(--mw-accent);background:var(--mw-soft);box-shadow:none;color:var(--mw-ink)}
+.mw-tools button{min-width:32px}
+.mw-favorites{display:flex;align-items:center;gap:4px}
+.mw-favorites button,.mw-tools>[data-tool]{font-size:1.08rem!important;line-height:1}
+.mw-divider{height:20px;border-right:1px solid var(--mw-line)}
+.mw-file{position:relative;margin-left:auto}
+.mw-file summary{cursor:pointer;padding:5px 9px;font-size:.85rem}
+.mw-file>div{position:absolute;top:100%;right:0;z-index:4;width:175px;border:1px solid var(--mw-line);background:var(--mw-panel);box-shadow:0 6px 14px #0002;padding:6px;display:grid;gap:4px}
+.mw-import{position:relative;border:1px solid var(--mw-line);border-radius:5px;text-align:center;padding:5px;overflow:hidden;font-size:.85rem;cursor:pointer}
+.mw-import input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.mw-workbench{display:flex;min-width:0;height:calc(100dvh - 131px);min-height:470px}
+.mw-rail,.mw-properties{background:var(--mw-panel);overflow:auto;padding:9px 10px;flex:none}
+.mw-rail{width:202px;min-width:150px;max-width:350px;resize:horizontal;border-right:1px solid var(--mw-line)}
+.mw-rail.is-collapsed{width:43px;min-width:43px;resize:none}
+.mw-rail.is-collapsed strong{display:none}
+.mw-properties{width:226px;border-left:1px solid var(--mw-line)}
+.mw-rail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.86rem}
+.mw-rail h2,.mw-properties h2{font-size:.83rem;margin:9px 0 5px;letter-spacing:.015em}
+.mw-rail input,.mw-properties select{width:100%;min-width:0}
+.mw-tool-row{display:grid;grid-template-columns:1fr 29px;gap:2px;margin:2px 0}
+#math-space .mw-tool-row button{border-color:transparent;text-align:left;background:transparent;min-height:29px;padding:2px 5px}
+#math-space .mw-tool-row button:is(:hover,[aria-pressed="true"]){background:var(--mw-soft);border-color:var(--mw-line)}
+.mw-tool-row [data-tool]{display:flex;gap:7px;align-items:center}
+.mw-tool-row [data-tool] span:first-child{font-size:1.13rem;color:var(--mw-accent);width:19px;flex:none;text-align:center}
+.mw-shortcuts,.mw-properties p,.mw-properties label{font-size:.78rem;color:var(--mw-muted);line-height:1.55}
+.mw-properties label{display:flex;gap:6px;align-items:center;margin:5px 0}
+.mw-properties :is(input:not([type="checkbox"]),select){width:100%!important;min-width:0}
+.mw-properties form{margin-top:9px;border-top:1px solid var(--mw-line);padding-top:7px}
+.mw-properties [data-bary]>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mw-properties [data-bary]>div>label{display:grid;gap:2px;min-width:0}
+.mw-properties [data-exercise-dock] .ms-exercise{padding:0;border:0;margin-bottom:10px;font-size:.88rem}
+.mw-stage{position:relative;flex:1;min-width:0;min-height:0;background:var(--mw-paper)}
+.mw-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.mw-zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px}
+.mw-status{min-height:34px;font-size:.8rem;border-top:1px solid var(--mw-line);border-bottom:0}
+.mw-status [data-cursor]{margin-left:auto;color:var(--mw-muted);white-space:nowrap}
+#math-status:empty{display:none}
+#math-status:not(:empty){padding-inline:12px;margin:0}
+#math-space:is([data-view="algebra"],[data-view="library"]) #math-panel{padding:12px max(12px,calc((100vw - 1120px)/2))}
+#math-space[data-view="library"] [data-results]{padding-inline-start:1.6rem}
+#math-space[data-view="library"] [data-results] li{border-bottom:1px solid var(--mw-line);padding:6px 0}
+#math-space[data-view="library"] [data-results] button{border:0;font-weight:650;text-align:left}
+@media(max-width:880px){
+  .mw-header{flex-wrap:wrap;gap:8px}.math-modes{order:3;flex:1 0 100%}
+  .mw-workbench{height:auto;min-height:0;flex-wrap:wrap}
+  .mw-stage{order:-1;flex:1 0 100%;height:clamp(305px,56dvh,520px)}
+  .mw-rail,.mw-properties{flex:1 1 50%;max-width:none;max-height:320px;border-top:1px solid var(--mw-line)}
+  .mw-rail{resize:none;min-width:0}.mw-rail.is-collapsed{flex:0 0 43px}
+  .mw-status{position:sticky;bottom:0;z-index:2}
+}
+@media(max-width:480px){
+  .mw-header,.mw-tools,.mw-status{padding-inline:6px;gap:4px}
+  .mw-favorites{max-width:43vw;overflow:auto}
+  .mw-rail,.mw-properties{padding-inline:6px}
+}
+#math-space[data-view="solid"] #math-panel>.ms-toolbar,
+#math-space[data-view="solid"] #math-panel>.ms-actions{margin:0;padding:6px 10px;border-bottom:1px solid var(--mw-line);background:var(--mw-panel);gap:4px}
+#math-space[data-view="solid"] .ms-editor{gap:0;grid-template-columns:minmax(0,1fr) minmax(210px,250px)}
+#math-space[data-view="solid"] .ms-drawing,#math-space[data-view="solid"] .ms-sidebar{border-radius:0;border-top:0;padding:8px}
+#math-space[data-view="solid"] .ms-drawing canvas{height:clamp(370px,65dvh,850px);border-radius:0;background:var(--mw-paper)}
+#math-space[data-view="solid"] .ms-actions{margin-block:5px}
+#math-space [data-values]{border-collapse:collapse;margin:8px 0}
+#math-space [data-values] :is(td,th){padding:3px 12px;border:1px solid var(--mw-line);text-align:right}
+@media(max-width:760px){
+  #math-space[data-view="solid"] .ms-editor{grid-template-columns:1fr}
+  #math-space[data-view="solid"] .ms-drawing canvas{height:clamp(285px,55dvh,550px)}
+}

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { courses } from '../lib/language/courses.mjs';
+---
+<BaseLayout title="Nuốt ngoại ngữ · 2TF529" description="Học tiếng Nhật, tiếng Trung và tiếng Hàn cùng 2TF529." activeNav="language">
+  <slot slot="header-title"><h1>Nuốt ngoại ngữ</h1></slot>
+  <main class="nx nx-hub container">
+    <p class="nx-eyebrow">2TF529 / Ngoại ngữ</p>
+    <h2>Chọn ngôn ngữ bạn muốn học</h2>
+    <p class="nx-intro">Bắt đầu với một bài ngắn. Luyện từ, nghe, viết và ôn lại theo lịch của bạn.</p>
+    <div class="nx-courses">
+      {Object.entries(courses).map(([key,c])=>(
+        <a class="nx-card" data-course={key} href={`/nuot-ngoai-ngu/${key}.html`}>
+          <span class="nx-glyph" lang={c.lang} aria-hidden="true">{c.glyph}</span>
+          <div class="nx-card-text">
+            <span class="nx-language">{c.language} · {c.tag}</span>
+            <h3>{c.name}</h3>
+            <p>{c.lessons} bài mở đầu · {c.words} từ và cụm từ</p>
+          </div>
+          <span class="nx-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+    <p class="nx-muted">Bạn có thể học ngay. Tiến độ được lưu trên trình duyệt này.</p>
+  </main>
+</BaseLayout>
+<script>import '../lib/language/language.css';</script>

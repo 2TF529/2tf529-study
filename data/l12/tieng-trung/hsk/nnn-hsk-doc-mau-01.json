@@ -1,0 +1,57 @@
+{
+  "id": "nnn-hsk-doc-mau-01",
+  "grade": "l12",
+  "subjectSlug": "tieng-trung",
+  "examType": "luyen-de",
+  "title": "HSK · Tự luyện đọc mở đầu (3 câu)",
+  "duration": 8,
+  "durationSeconds": 480,
+  "source": "2TF529",
+  "answerSource": "source",
+  "passages": {
+    "r1": "<p>你好，我叫安。</p><p>我是新学生。李老师在教室里。</p>",
+    "r2": "<p>今天是星期天。我和妈妈在家。</p><p>爸爸去买水果了。</p>",
+    "r3": "<p>这个杯子十块钱，那个杯子二十块钱。</p><p>我买便宜的这个。</p>"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "content": "Ai đang ở trong lớp?",
+      "options": [
+        "A. Bạn An nói không có ai",
+        "B. Bạn Lan",
+        "C. Thầy/cô Lý"
+      ],
+      "answer": "C",
+      "explanation": "Chào bạn, tôi tên An. Tôi là học sinh mới. Thầy/cô Lý đang ở trong lớp.",
+      "passageId": "r1"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "content": "Bố đi mua gì?",
+      "options": [
+        "A. Trà",
+        "B. Trái cây",
+        "C. Sách"
+      ],
+      "answer": "B",
+      "explanation": "Hôm nay là Chủ nhật. Tôi và mẹ đang ở nhà. Bố đã đi mua trái cây.",
+      "passageId": "r2"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "content": "Người kể trả bao nhiêu?",
+      "options": [
+        "A. Mười tệ",
+        "B. Hai mươi tệ",
+        "C. Ba mươi tệ"
+      ],
+      "answer": "A",
+      "explanation": "Cốc này mười tệ, cốc kia hai mươi tệ. Tôi mua chiếc rẻ hơn này.",
+      "passageId": "r3"
+    }
+  ]
+}

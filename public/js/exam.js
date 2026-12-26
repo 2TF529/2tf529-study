@@ -17,6 +17,7 @@ let submitted = false;
 let deadline = 0;
 let draftKey;
 let questionIds;
+let attemptId, attemptOwner, startedAt;
 const LANGUAGE_EXAM_TYPES = ["ielts", "toeic", "hsk", "topik", "jlpt", "vstep", "aptis"];
 
 // typesetMath — Dùng KaTeX (nhanh hơn MathJax 10x, chỉ ~150KB)
@@ -125,7 +126,11 @@ function questionMarkup(value) {
 
 function restoreDraft() {
   const examId = examMeta?.id || examData.id;
-  draftKey = `2tf529:exam-draft:${examId}`;
+  attemptOwner = window.supabase?.getUser()?.id || null;
+  const legacyKey = `2tf529:exam-draft:${examId}`;
+  draftKey = attemptOwner ? `2tf529:owned-draft:${attemptOwner}:${examId}` : legacyKey;
+  attemptId = crypto.randomUUID();
+  startedAt = Date.now();
   questionIds = JSON.stringify(examData.questions.map(q => q.id));
   const duration = Number(examData.duration ?? examMeta?.duration);
   deadline = examData.source && !examData.durationSeconds && !isPractice
@@ -135,6 +140,8 @@ function restoreDraft() {
     const draft = JSON.parse(localStorage.getItem(draftKey));
     if (draft?.questionIds === questionIds && (Number.isFinite(draft.deadline) || draft.deadline === null)) {
       deadline = draft.deadline;
+      if (/^[0-9a-f-]{36}$/i.test(draft.attemptId || '')) attemptId = draft.attemptId;
+      if (Number.isFinite(draft.startedAt) && draft.startedAt > 0 && draft.startedAt <= Date.now()) startedAt = draft.startedAt;
       answers = Object.assign(Object.create(null), draft.answers);
       flagged = new Set(draft.flagged);
       currentIndex = Math.max(0, Math.min(examData.questions.length - 1, draft.currentIndex | 0));
@@ -147,7 +154,7 @@ function saveDraft() {
   if (submitted) return;
   try {
     localStorage.setItem(draftKey, JSON.stringify({
-      questionIds, deadline, answers, flagged: [...flagged], currentIndex,
+      attemptId, startedAt, questionIds, deadline, answers, flagged: [...flagged], currentIndex,
       item: isPractice ? null : { id: examData.id, file: examData.file, title: examData.title }
     }));
   } catch { /* The attempt remains usable when storage is unavailable. */ }
@@ -158,6 +165,7 @@ async function init() {
   isPractice = params.get("practice") === "1";
 
   try {
+    await window.supabase?.initSupabase();
     taxonomy = await StudyData.taxonomy();
 
     let gradeLabel, subjectLabel, typeLabel;
@@ -170,6 +178,10 @@ async function init() {
         return;
       }
       examData = JSON.parse(raw);
+      if ((examData.ownerId || null) !== (window.supabase?.getUser()?.id || null)) {
+        document.getElementById("exam-loading").textContent = "Phiên ôn tập thuộc một tài khoản khác. Hãy mở phiên mới ở trang Ôn theo dạng.";
+        return;
+      }
       examMeta = { grade: examData.grade, subjectSlug: examData.subjectSlug, examType: "ontap", id: examData.id };
       gradeLabel = LANGUAGE_EXAM_TYPES.includes(examMeta.examType)
         ? "Mọi lớp"
@@ -548,83 +560,118 @@ function doSubmit(auto) {
   const scoreOn10 = missingAnswer || !gradableTotal ? null : (sumScore / gradableTotal) * 10;
   const answeredCount = examData.questions.filter(isAnswered).length;
 
-  try {
-    StudyLearning.record(details.map(d => ({
-      examId: d.q.originExamId || examData.id, questionId: d.q.originQuestionId ?? d.q.id,
-      score: d.score, answered: d.answered
-    })));
-  } catch { /* Progress storage must not prevent submission. */ }
+  const completedAt = new Date();
+  const entry = {
+    attemptId, examId: (examMeta && examMeta.id) || examData.id, title: examData.title,
+    grade: (examMeta && examMeta.grade) || examData.grade,
+    subjectSlug: (examMeta && examMeta.subjectSlug) || examData.subjectSlug,
+    isPractice, score: scoreOn10 === null ? null : Math.round(scoreOn10 * 100) / 100,
+    correctCount: scoreOn10 === null ? null : details.filter(d => d.correct).length,
+    totalQuestions: total, answeredCount, answerSource: getAnswerAvailability(),
+    durationSeconds: Math.max(0, Math.min(2678400, Math.floor((completedAt.getTime() - startedAt) / 1000))),
+    date: completedAt.toISOString(),
+  };
+  function persistResult() {
+    let state = 'local';
+    if (attemptOwner) {
+      if (!window.supabase) throw new Error('Không tải được bộ đồng bộ.');
+      state = window.supabase.saveExamResult(entry, attemptOwner);
+    } else {
+      const history = JSON.parse(localStorage.getItem("examHistory") || "[]");
+      if (history.some(item => item.attemptId === attemptId)) {
+        localStorage.removeItem(draftKey);
+        return state;
+      }
+      let stats;
+      try { stats = JSON.parse(localStorage.getItem("examStats") || "null"); } catch { stats = null; }
+      if (!stats || stats.version !== 1) {
+        const previousScores = history.filter(item => typeof item.score === "number");
+        const previousDays = history.map(item => {
+          const d = new Date(item.date);
+          return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }).filter(Boolean);
+        stats = {
+          version: 1,
+          totalCompleted: history.length,
+          scoredCount: previousScores.length,
+          scoreSum: previousScores.reduce((sum, item) => sum + item.score, 0),
+          activityDates: [...new Set(previousDays)]
+        };
+      }
 
-  try {
-    const history = JSON.parse(localStorage.getItem("examHistory") || "[]");
-    const completedAt = new Date();
-    const entry = {
-      examId: (examMeta && examMeta.id) || examData.id,
-      title: examData.title,
-      grade: (examMeta && examMeta.grade) || examData.grade,
-      subjectSlug: (examMeta && examMeta.subjectSlug) || examData.subjectSlug,
-      isPractice: isPractice,
-      score: missingAnswer ? null : Math.round(scoreOn10 * 100) / 100,
-      correctCount: missingAnswer ? null : details.filter(d => d.correct).length,
-      totalQuestions: total,
-      answeredCount: answeredCount,
-      answerSource: getAnswerAvailability(),
-      date: completedAt.toISOString()
+      stats.totalCompleted = Math.max(Number(stats.totalCompleted) || 0, history.length) + 1;
+      if (typeof entry.score === "number") {
+        stats.scoredCount = (Number(stats.scoredCount) || 0) + 1;
+        stats.scoreSum = (Number(stats.scoreSum) || 0) + entry.score;
+      }
+      const activityDate = `${completedAt.getFullYear()}-${String(completedAt.getMonth() + 1).padStart(2, "0")}-${String(completedAt.getDate()).padStart(2, "0")}`;
+      stats.activityDates = Array.isArray(stats.activityDates) ? stats.activityDates : [];
+      if (!stats.activityDates.includes(activityDate)) stats.activityDates.push(activityDate);
+
+      history.unshift(entry);
+      if (history.length > 200) history.length = 200;
+      localStorage.setItem("examHistory", JSON.stringify(history));
+      localStorage.setItem("examStats", JSON.stringify(stats));
+    }
+    try {
+      localStorage.removeItem(draftKey);
+      StudyLearning.record(details.map(d => ({
+        examId: d.q.originExamId || examData.id, questionId: d.q.originQuestionId ?? d.q.id,
+        score: d.score, answered: d.answered
+      })), attemptOwner);
+    } catch { /* Learning progress is separate from the persisted result. */ }
+    return state;
+  }
+
+  let syncState;
+  function saveResult() {
+    try { syncState = persistResult(); } catch { syncState = 'storage-error'; }
+  }
+  saveResult();
+
+  function showSyncStatus(container) {
+    const line = document.createElement('div');
+    line.className = 'result-sub';
+    const label = document.createElement('span');
+    label.setAttribute('role', 'status');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn secondary';
+    retry.textContent = 'Thử lưu lại';
+    line.append(label, ' ', retry);
+    container.querySelector('h2').after(line);
+    const render = () => {
+      const status = window.supabase?.resultStatus(attemptId);
+      if (syncState === 'pending' && status === 'error') syncState = 'error';
+      label.textContent = ({
+        local: 'Đã lưu trên thiết bị · Kết quả luyện tập',
+        pending: 'Đang chờ đồng bộ · Điểm luyện tập chưa xác minh',
+        synced: 'Đã đồng bộ · Điểm luyện tập chưa xác minh',
+        held: 'Đã lưu trên thiết bị. Đăng nhập lại tài khoản bắt đầu bài để đồng bộ.',
+        error: 'Đồng bộ thất bại. Kết quả vẫn được giữ trên thiết bị.',
+        'storage-error': 'Chưa lưu được kết quả. Giữ trang mở và thử lưu lại.',
+      })[syncState];
+      retry.hidden = !['error', 'storage-error'].includes(syncState);
     };
-
-    let stats;
-    try { stats = JSON.parse(localStorage.getItem("examStats") || "null"); } catch { stats = null; }
-    if (!stats || stats.version !== 1) {
-      const previousScores = history.filter(item => typeof item.score === "number");
-      const previousDays = history.map(item => {
-        const d = new Date(item.date);
-        return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }).filter(Boolean);
-      stats = {
-        version: 1,
-        totalCompleted: history.length,
-        scoredCount: previousScores.length,
-        scoreSum: previousScores.reduce((sum, item) => sum + item.score, 0),
-        activityDates: [...new Set(previousDays)]
-      };
-    }
-
-    stats.totalCompleted = Math.max(Number(stats.totalCompleted) || 0, history.length) + 1;
-    if (typeof entry.score === "number") {
-      stats.scoredCount = (Number(stats.scoredCount) || 0) + 1;
-      stats.scoreSum = (Number(stats.scoreSum) || 0) + entry.score;
-    }
-    const activityDate = `${completedAt.getFullYear()}-${String(completedAt.getMonth() + 1).padStart(2, "0")}-${String(completedAt.getDate()).padStart(2, "0")}`;
-    stats.activityDates = Array.isArray(stats.activityDates) ? stats.activityDates : [];
-    if (!stats.activityDates.includes(activityDate)) stats.activityDates.push(activityDate);
-
-    history.unshift(entry);
-    if (history.length > 200) history.length = 200;
-    localStorage.setItem("examHistory", JSON.stringify(history));
-    localStorage.removeItem(draftKey);
-    localStorage.setItem("examStats", JSON.stringify(stats));
-
-    if (window.supabase && typeof window.supabase.saveExamResult === 'function') {
-      window.supabase.saveExamResult({
-        examId: (examMeta && examMeta.id) || examData.id,
-        examName: examData.title,
-        subjectSlug: (examMeta && examMeta.subjectSlug) || examData.subjectSlug,
-        grade: (examMeta && examMeta.grade) || examData.grade,
-        score: missingAnswer ? null : Math.round(scoreOn10 * 100) / 100,
-        total: total,
-        correct: missingAnswer ? null : details.filter(d => d.correct).length,
-        durationSeconds: examData.duration ? (examData.duration * 60 - timeLeft) : 0,
-        isPractice: isPractice,
-      });
-    }
-  } catch (e) {
-    console.warn("Lỗi khi lưu lịch sử làm bài:", e);
+    retry.onclick = () => {
+      if (syncState === 'error') { window.supabase.retrySync(attemptId); syncState = 'pending'; }
+      else saveResult();
+      render();
+    };
+    window.addEventListener('study-sync-change', event => {
+      if (event.detail?.attemptId !== attemptId && event.detail?.attemptId != null) return;
+      if (event.detail?.userId !== attemptOwner || !['pending', 'error', 'held'].includes(syncState)) return;
+      if (event.detail.outcome === 'synced') syncState = 'synced';
+      else syncState = window.supabase.resultStatus(attemptId) || syncState;
+      render();
+    });
+    render();
   }
 
   document.getElementById("exam-body").style.display = "none";
 
   const resultSlot = document.getElementById("result-slot");
-  if (missingAnswer) {
+  if (scoreOn10 === null) {
     resultSlot.innerHTML = `
       <div class="result-card">
         <h2>${auto ? "Hết giờ - Đã tự động nộp bài" : "Nộp bài thành công!"}</h2>
@@ -637,6 +684,7 @@ function doSubmit(auto) {
       </div>
     `;
 
+    showSyncStatus(resultSlot);
     const listEl = document.getElementById("result-list");
     details.forEach(d => {
       const div = document.createElement("div");
@@ -664,6 +712,7 @@ function doSubmit(auto) {
     </div>
   `;
 
+  showSyncStatus(resultSlot);
   const listEl = document.getElementById("result-list");
   details.forEach(d => {
     const div = document.createElement("div");
