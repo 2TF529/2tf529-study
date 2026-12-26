@@ -2,11 +2,13 @@
 
 Điểm vào là `/nuot-ngoai-ngu.html`. Ba khóa là `/nuot-ngoai-ngu/kanji.html`, `/nuot-ngoai-ngu/hsk.html` và `/nuot-ngoai-ngu/topik.html`. Nội dung của ba ZIP và bốn CSV tham khảo không nằm trong build. Các bài tiếng Việt trong thư mục bài học do 2TF529 biên soạn cho bản này.
 
-| Khóa | Bài mở đầu | Từ và cụm từ | Ngữ pháp | Đoạn đọc | Từ điển mở |
+| Khóa | Bài học | Từ và cụm từ | Ngữ pháp | Đoạn đọc | Từ điển mở |
 |---|---:|---:|---:|---:|---:|
-| Kanji | 6 | 24 | 6 | 3 | 2.408 Kanji |
-| HSK | 8 | 32 | 8 | 3 | 3.004 Hán tự |
-| TOPIK | 7 | 28 | 7 | 3 | 11.111 Hanja có dữ liệu đọc Hàn và/hoặc Hán Việt |
+| Kanji | 10 | 84 | 10 | 7 | 2.408 Kanji |
+| HSK | 12 | 100 | 12 | 7 | 3.004 Hán tự |
+| TOPIK | 11 | 92 | 11 | 7 | 11.111 Hanja có dữ liệu đọc Hàn và/hoặc Hán Việt |
+
+Các cấp nhập môn N5, HSK 1 và TOPIK 1 có 6 chủ đề và 52 mục từ mỗi khóa. Học liệu mở rộng do 2TF529 biên soạn, giữ ID của mọi mục cũ. Ba bìa vector là minh họa gốc của 2TF529.
 
 Mỗi khóa có một bài tự luyện đọc ba câu mở bằng engine đề thi hiện có. Các cấp học là lộ trình gợi ý cho nội dung mở đầu. Các nhãn JLPT trong KANJIDIC2 thuộc hệ cấp cũ, không phải danh sách Kanji N5–N1 chính thức. Từ điển chữ có thể có chú giải tiếng Anh hoặc âm Hán Việt, tùy trường có trong nguồn. Liên kết liên ngôn ngữ tra cùng ký tự, không suy diễn âm đọc hay nghĩa giống nhau.
 

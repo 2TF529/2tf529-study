@@ -54,6 +54,7 @@ const v = '20261225-1';
     <div class="timer-box">
       <span class="timer-label">Thời gian còn lại</span>
       <span class="timer" id="timer">--:--</span>
+      <button type="button" class="exam-focus-btn" id="exam-focus-btn" aria-pressed="false" title="Bật/tắt chế độ tập trung">Tập trung</button>
     </div>
   </div>
   <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
@@ -96,4 +97,15 @@ const v = '20261225-1';
   </div>
 
   <div id="result-slot"></div>
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('exam-focus-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var on = document.body.classList.toggle('exam-focus');
+        btn.setAttribute('aria-pressed', String(on));
+        btn.textContent = on ? 'Thoát tập trung' : 'Tập trung';
+      });
+    })();
+  </script>
 </BaseLayout>

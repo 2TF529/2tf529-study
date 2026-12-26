@@ -1,7 +1,7 @@
 ---
 import { studySyncAsset } from "../lib/study-sync-assets.mjs";
 // tai-khoan.astro — Trang đăng nhập / tạo tài khoản (standalone, không dùng BaseLayout)
-const v = '20260825-24';
+const v = '20261226-1';
 ---
 <!DOCTYPE html>
 <html lang="vi">
@@ -29,20 +29,23 @@ const v = '20260825-24';
     [hidden] { display: none !important; }
 
     /* ── Page shell ── */
-    body { margin: 0; font-family: 'Inter', sans-serif; background: #0e0a05; }
+    body { margin: 0; font-family: var(--font-body, 'Inter', sans-serif); background: var(--paper, #0e0a05); color: var(--ink-900); }
 
     .account-page {
       min-height: 100vh;
       display: flex; align-items: center; justify-content: center;
       padding: 24px 16px;
       background:
-        radial-gradient(ellipse 70% 60% at 20% 50%, rgba(60,35,10,.55) 0%, transparent 100%),
-        radial-gradient(ellipse 60% 50% at 80% 20%, rgba(15,40,90,.5) 0%, transparent 100%),
-        #0e0a05;
+        radial-gradient(ellipse 70% 60% at 20% 50%, color-mix(in srgb, var(--gold-500) 14%, transparent) 0%, transparent 100%),
+        radial-gradient(ellipse 60% 50% at 80% 20%, color-mix(in srgb, var(--blue-500) 16%, transparent) 0%, transparent 100%),
+        var(--paper, #0e0a05);
     }
-    html[data-theme="light"] body { background:#edf2f8; }
+    html[data-theme="light"] body { background: var(--paper, #edf2f8); }
     html[data-theme="light"] .account-page {
-      background:radial-gradient(ellipse 65% 55% at 18% 30%,rgba(96,165,250,.18),transparent 100%),radial-gradient(ellipse 55% 45% at 82% 18%,rgba(251,191,36,.12),transparent 100%),#edf2f8;
+      background:
+        radial-gradient(ellipse 65% 55% at 18% 30%, color-mix(in srgb, var(--blue-500) 12%, transparent), transparent 100%),
+        radial-gradient(ellipse 55% 45% at 82% 18%, color-mix(in srgb, var(--gold-500) 10%, transparent), transparent 100%),
+        var(--paper, #edf2f8);
     }
 
     /* ── Toast ── */

@@ -2,22 +2,75 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Phòng thí nghiệm · 2TF529" description="Mở phòng thí nghiệm Vật lý hoặc Không gian Toán học của 2TF529." activeNav="labs">
+<BaseLayout
+  title="Phòng thí nghiệm · 2TF529"
+  description="Thư viện công cụ mô phỏng Vật lý và Không gian hình học Toán học tương tác của 2TF529."
+  activeNav="labs"
+>
   <slot slot="header-title"><h1>Phòng thí nghiệm</h1></slot>
-  <main class="container lab-list" aria-label="Các phòng thí nghiệm">
-    <a class="lab-link" href="/physics-space/index.html">
-      <strong>PhysicsSpace</strong>
-      <span>Mô phỏng, công thức và lý thuyết Vật lý</span>
-    </a>
-    <a class="lab-link" href="/math-space.html">
-      <strong>Không gian Toán học (Math Space)</strong>
-      <span>Dựng hình 2D, khảo sát khối 3D, tính toán và luyện tập</span>
-    </a>
+  <slot slot="header-badge"><div class="badge">PHÒNG THÍ NGHIỆM</div></slot>
+
+  <main class="labs-wrap" aria-label="Các phòng thí nghiệm">
+    <div class="labs-hero">
+      <span class="ds-eyebrow">Thư viện công cụ khoa học</span>
+      <h2>Quan sát trực quan. Thực hành ngay trên trình duyệt.</h2>
+      <p>Hai không gian mô phỏng tương tác dành cho học sinh và giáo viên — giữ nguyên toàn bộ công cụ vẽ, mô phỏng, tính toán và chế độ toàn màn hình.</p>
+    </div>
+
+    <div class="labs-grid">
+      <a class="lab-card" href="/physics-space/index.html" style="--lab-bg:var(--ds-primary-soft);--lab-ink:var(--ds-primary);">
+        <div class="lab-cover" aria-hidden="true">
+          <svg viewBox="0 0 320 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="24" y1="80" x2="296" y2="80" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M24 80 C52 24, 80 24, 108 80 S164 136, 192 80 S248 24, 296 80" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="160" cy="80" r="34" stroke="var(--ds-accent)" stroke-opacity=".6" stroke-width="1.4"/>
+            <ellipse cx="160" cy="80" rx="58" ry="20" transform="rotate(-24 160 80)" stroke="currentColor" stroke-opacity=".45" stroke-width="1.4"/>
+            <circle cx="160" cy="80" r="6" fill="currentColor"/>
+            <circle cx="192" cy="80" r="5" fill="var(--ds-accent)"/>
+            <circle cx="108" cy="80" r="4" fill="currentColor" fill-opacity=".65"/>
+          </svg>
+        </div>
+        <div class="lab-body">
+          <span class="ds-eyebrow">Vật lý mô phỏng</span>
+          <h3>PhysicsSpace</h3>
+          <p>Hơn 190 tài nguyên mô phỏng, dao động, sóng, quang học, điện từ, chất khí lý tưởng cùng bảng công thức và lý thuyết trực quan.</p>
+          <div class="lab-tags">
+            <span class="ds-pill">Cơ &amp; Nhiệt</span>
+            <span class="ds-pill">Điện &amp; Quang</span>
+            <span class="ds-pill">Đa ngôn ngữ</span>
+          </div>
+          <span class="lab-cta">Mở PhysicsSpace →</span>
+        </div>
+      </a>
+
+      <a class="lab-card" href="/math-space.html" style="--lab-bg:var(--ds-accent-soft);--lab-ink:var(--gold-600);">
+        <div class="lab-cover" aria-hidden="true">
+          <svg viewBox="0 0 320 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M56 128H264M104 140V22" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>
+            <polygon points="150,42 222,42 222,114 150,114" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity=".06"/>
+            <polygon points="178,24 250,24 250,96 178,96" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <line x1="150" y1="42" x2="178" y2="24" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="222" y1="42" x2="250" y2="24" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="222" y1="114" x2="250" y2="96" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="150" y1="114" x2="178" y2="96" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <circle cx="104" cy="80" r="28" stroke="var(--ds-primary)" stroke-width="1.8" stroke-opacity=".75"/>
+            <circle cx="104" cy="52" r="4" fill="var(--ds-primary)"/>
+            <circle cx="150" cy="42" r="4" fill="currentColor"/>
+            <circle cx="250" cy="24" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="lab-body">
+          <span class="ds-eyebrow">Toán học tương tác</span>
+          <h3>Không gian Toán học (Math Space)</h3>
+          <p>Dựng hình phẳng 2D, xoay và khảo sát khối không gian 3D, nhập biểu thức đại số, thư viện bài toán và xuất hình sắc nét.</p>
+          <div class="lab-tags">
+            <span class="ds-pill">Hình học 2D</span>
+            <span class="ds-pill">Khối 3D</span>
+            <span class="ds-pill">Đại số &amp; Xuất file</span>
+          </div>
+          <span class="lab-cta">Mở Math Space →</span>
+        </div>
+      </a>
+    </div>
   </main>
 </BaseLayout>
-
-<style>
-  .lab-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 275px),1fr)); gap: 1rem; padding-block: 1.5rem; }
-  .lab-link { display: grid; gap: .4rem; padding: 1.25rem; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 1rem; text-decoration: none; }
-  .lab-link:hover, .lab-link:focus-visible { border-color: var(--blue-500); }
-</style>
