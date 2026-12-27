@@ -21,7 +21,7 @@ let activeGroupData = null;
 let viewMode = "table";
 try { if (localStorage.getItem("2tf529:courses:view") === "card") viewMode = "card"; } catch {}
 let loadCtrl = null;
-const collapsed = new Set();
+const folderState = new Map();
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -51,7 +51,7 @@ viewCardBtn.addEventListener("click", () => {
 
 function populateFilters(courses) {
   const subjects = [...new Set(courses.map(c => c.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
-  const teachers = [...new Set(courses.map(c => c.teacher).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+  const teachers = [...new Set(courses.map(teacherLabel))].sort((a, b) => a.localeCompare(b, "vi"));
   const years = [...new Set(courses.map(c => String(c.year || "")).filter(Boolean))].sort().reverse();
   subjectEl.replaceChildren(new Option("Tất cả môn học", ""), ...subjects.map(s => new Option(s, s)));
   teacherEl.replaceChildren(new Option("Tất cả giáo viên", ""), ...teachers.map(t => new Option(t, t)));
@@ -91,9 +91,16 @@ async function selectGroup(groupId) {
   try {
     const data = await loadGroup(groupId, manifest, req.signal);
     if (req !== loadCtrl || req.signal.aborted || groupId !== activeGroupId) return;
-    activeGroupData = data;
-    collapsed.clear();
-    populateFilters(data.courses || []);
+    activeGroupData = {
+      ...data,
+      courses: data.courses.map(course => ({
+        ...course,
+        subject: course.subject?.trim() || "Chưa rõ môn",
+        teacher: course.teacher?.trim() || "",
+      })),
+    };
+    folderState.clear();
+    populateFilters(activeGroupData.courses);
     renderGroup();
   } catch (err) {
     if (req !== loadCtrl || req.signal.aborted) return;
@@ -118,22 +125,95 @@ function renderProgressCell(ready, total) {
   return wrap;
 }
 
+function teacherLabel(course) {
+  if (course.teacher) return course.teacher;
+  return course.subject === "EBOOK SÁCH KHOÁ HỌC HS12 2027 2K9"
+    ? "Sách/Tài liệu chung"
+    : "Chưa phân nhóm";
+}
+
+function groupBy(rows, keyFor) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = keyFor(row);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  return groups;
+}
+
+function folder(className, label, count, key, openByDefault, mount) {
+  const details = el("details", className);
+  const summary = el("summary", "kc-subject-head");
+  summary.append(el("span", "", label), el("small", "", count + " khóa"));
+  details.append(summary);
+  details.open = folderState.get(key) ?? openByDefault;
+  let mounted = false;
+  function mountOnce() {
+    if (mounted || !details.open) return;
+    details.append(mount());
+    mounted = true;
+  }
+  mountOnce();
+  details.addEventListener("toggle", () => {
+    if (!details.isConnected) return;
+    folderState.set(key, details.open);
+    mountOnce();
+  });
+  return details;
+}
+
+function courseLink(course, label) {
+  const link = el("a", "btn secondary", label);
+  link.href = "/khoa-hoc/xem.html?" + new URLSearchParams({g: activeGroupId, c: course.id});
+  return link;
+}
+
+function renderCourses(rows) {
+  if (viewMode === "card") {
+    const grid = el("div", "kc-card-grid");
+    for (const course of rows) {
+      const card = el("article", "kc-card");
+      card.append(el("h4", "", course.title),
+        renderProgressCell(course.ready_count || 0, course.file_count || 0),
+        courseLink(course, "Mở khóa học →"));
+      grid.append(card);
+    }
+    return grid;
+  }
+
+  const scroll = el("div", "kc-table-scroll");
+  const table = el("table", "kc-table");
+  const head = table.createTHead().insertRow();
+  for (const label of ["Khóa học", "Tiến độ cập nhật", "Thao tác"]) {
+    head.append(el("th", "", label));
+  }
+  const body = table.createTBody();
+  for (const course of rows) {
+    const row = body.insertRow();
+    row.insertCell().append(el("div", "kc-course-title", course.title));
+    row.insertCell().append(renderProgressCell(course.ready_count || 0, course.file_count || 0));
+    row.insertCell().append(courseLink(course, "Mở khóa học"));
+  }
+  scroll.append(table);
+  return scroll;
+}
+
 function renderGroup() {
   if (!activeGroupData) return;
   const q = normVi(searchEl.value);
   const fSubj = subjectEl.value;
   const fTeach = teacherEl.value;
   const fYear = yearEl.value;
-
-  const filtered = (activeGroupData.courses || []).filter(c => {
-    if (fSubj && c.subject !== fSubj) return false;
-    if (fTeach && c.teacher !== fTeach) return false;
-    if (fYear && String(c.year || "") !== fYear) return false;
-    if (q && !normVi(`${c.title} ${c.teacher} ${c.subject} ${c.year || ""}`).includes(q)) return false;
-    return true;
+  const courses = activeGroupData.courses;
+  const filtered = courses.filter(course => {
+    const teacher = teacherLabel(course);
+    if (fSubj && course.subject !== fSubj) return false;
+    if (fTeach && teacher !== fTeach) return false;
+    if (fYear && String(course.year || "") !== fYear) return false;
+    return !q || normVi([course.title, teacher, course.subject, course.year].join(" ")).includes(q);
   });
-
-  statusEl.textContent = `${activeGroupData.name}: hiển thị ${filtered.length}/${(activeGroupData.courses || []).length} khóa · v${manifest.version.slice(0, 8)}`;
+  statusEl.textContent = activeGroupData.name + " · " + filtered.length + "/" + courses.length + " khóa";
 
   if (!filtered.length) {
     const empty = el("div", "kc-subject-block", "Không có khóa học khớp bộ lọc.");
@@ -144,77 +224,19 @@ function renderGroup() {
     return;
   }
 
-  const bySubject = new Map();
-  for (const c of filtered) {
-    const key = c.subject || "Khác";
-    if (!bySubject.has(key)) bySubject.set(key, []);
-    bySubject.get(key).push(c);
-  }
-
+  const searching = Boolean(q || fSubj || fTeach || fYear);
   const frag = document.createDocumentFragment();
-  for (const [subj, rows] of bySubject.entries()) {
-    const block = el("section", "kc-subject-block");
-    const isOpen = !collapsed.has(subj);
-    const head = el("button", "kc-subject-head");
-    head.type = "button";
-    head.setAttribute("aria-expanded", String(isOpen));
-    head.append(el("span", "", `${isOpen ? "▾" : "▸"} ${subj}`), el("small", "", `${rows.length} khóa`));
-    head.addEventListener("click", () => {
-      if (collapsed.has(subj)) collapsed.delete(subj);
-      else collapsed.add(subj);
-      renderGroup();
-    });
-    block.append(head);
-
-    if (isOpen) {
-      if (viewMode === "table") {
-        const scroll = el("div", "kc-table-scroll");
-        const tbl = el("table", "kc-table");
-        const thead = el("thead");
-        const hrow = el("tr");
-        for (const h of ["Môn học", "Giáo viên / Khóa học", "Tiến độ cập nhật", "Thao tác"]) hrow.append(el("th", "", h));
-        thead.append(hrow);
-        tbl.append(thead);
-
-        const tbody = el("tbody");
-        for (const c of rows) {
-          const tr = el("tr");
-          const tdS = el("td", "", c.subject);
-          const tdT = el("td");
-          tdT.append(
-            el("div", "kc-course-title", c.title),
-            el("div", "kc-course-sub", [c.teacher, c.year ? `Năm ${c.year}` : ""].filter(Boolean).join(" · "))
-          );
-          const tdP = el("td");
-          tdP.append(renderProgressCell(c.ready_count || 0, c.file_count || 0));
-          const tdA = el("td");
-          const link = el("a", "btn secondary", "Mở khóa học");
-          link.href = `/khoa-hoc/xem.html?g=${encodeURIComponent(activeGroupId)}&c=${encodeURIComponent(c.id)}`;
-          tdA.append(link);
-          tr.append(tdS, tdT, tdP, tdA);
-          tbody.append(tr);
-        }
-        tbl.append(tbody);
-        scroll.append(tbl);
-        block.append(scroll);
-      } else {
-        const grid = el("div", "kc-card-grid");
-        for (const c of rows) {
-          const card = el("article", "kc-card");
-          const link = el("a", "btn secondary", "Mở khóa học →");
-          link.href = `/khoa-hoc/xem.html?g=${encodeURIComponent(activeGroupId)}&c=${encodeURIComponent(c.id)}`;
-          card.append(
-            el("h4", "", c.title),
-            el("p", "", [c.subject, c.teacher, c.year ? `Năm ${c.year}` : ""].filter(Boolean).join(" · ")),
-            renderProgressCell(c.ready_count || 0, c.file_count || 0),
-            link
-          );
-          grid.append(card);
-        }
-        block.append(grid);
+  for (const [subject, rows] of groupBy(filtered, course => course.subject)) {
+    const key = JSON.stringify([searching, subject]);
+    frag.append(folder("kc-subject-block", subject, rows.length, key, searching, () => {
+      const branches = el("div", "kc-teachers");
+      for (const [teacher, teacherRows] of groupBy(rows, teacherLabel)) {
+        const teacherKey = JSON.stringify([searching, subject, teacher]);
+        branches.append(folder("kc-teacher-block", teacher, teacherRows.length, teacherKey, searching,
+          () => renderCourses(teacherRows)));
       }
-    }
-    frag.append(block);
+      return branches;
+    }));
   }
   contentEl.replaceChildren(frag);
 }

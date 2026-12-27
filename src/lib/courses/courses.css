@@ -128,8 +128,8 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
+  list-style: none;
   padding: 10px 14px;
   border: 0;
   border-bottom: 1px solid var(--ds-border, var(--line));
@@ -139,8 +139,22 @@
   cursor: pointer;
   text-align: left;
 }
-.kc-subject-head[aria-expanded="false"] { border-bottom: 0; }
+.kc-subject-head::-webkit-details-marker { display: none; }
+.kc-subject-head::before { content: "▸" / ""; flex: none; }
+details[open] > .kc-subject-head::before { content: "▾" / ""; }
+details:not([open]) > .kc-subject-head { border-bottom: 0; }
+.kc-subject-head span { min-width: 0; overflow-wrap: anywhere; }
+.kc-teachers {
+  margin-inline-start: clamp(10px, 3vw, 30px);
+  border-inline-start: 1px solid var(--ds-border, var(--line));
+}
+.kc-teacher-block + .kc-teacher-block { border-top: 1px solid var(--ds-border, var(--line)); }
+.kc-teacher-block > .kc-subject-head { font-weight: 600; background: transparent; }
+.kc-table td:first-child { overflow-wrap: anywhere; }
 .kc-subject-head small {
+  margin-inline-start: auto;
+  flex: none;
+  white-space: nowrap;
   font-weight: 600;
   font-size: 12px;
   color: var(--ds-muted, var(--ink-500));
