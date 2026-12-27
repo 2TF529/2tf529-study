@@ -54,7 +54,7 @@ function populateFilters(courses) {
   const teachers = [...new Set(courses.map(teacherLabel))].sort((a, b) => a.localeCompare(b, "vi"));
   const years = [...new Set(courses.map(c => String(c.year || "")).filter(Boolean))].sort().reverse();
   subjectEl.replaceChildren(new Option("Tất cả môn học", ""), ...subjects.map(s => new Option(s, s)));
-  teacherEl.replaceChildren(new Option("Tất cả giáo viên", ""), ...teachers.map(t => new Option(t, t)));
+  teacherEl.replaceChildren(new Option("Tất cả giáo viên / nhóm", ""), ...teachers.map(t => new Option(t, t)));
   yearEl.replaceChildren(new Option("Tất cả năm", ""), ...years.map(y => new Option(y, y)));
 }
 
@@ -126,6 +126,7 @@ function renderProgressCell(ready, total) {
 }
 
 function teacherLabel(course) {
+  if (course.catalog_path?.length) return course.catalog_path[0].label;
   if (course.teacher) return course.teacher;
   return course.subject === "EBOOK SÁCH KHOÁ HỌC HS12 2027 2K9"
     ? "Sách/Tài liệu chung"
@@ -199,6 +200,58 @@ function renderCourses(rows) {
   return scroll;
 }
 
+// Keep variable-depth exam/provider/course branches intact. A node can be both
+// a folder and an existing course; its own viewer remains available, exactly once.
+function renderCatalogTree(rows, subject, searching) {
+  const tree = { children: new Map(), course: null, count: 0 };
+  const fallback = [];
+  for (const course of rows) {
+    const path = course.catalog_path;
+    if (!Array.isArray(path) || !path.length || path.at(-1).id !== course.id) {
+      fallback.push(course);
+      continue;
+    }
+    let node = tree;
+    node.count++;
+    for (const item of path) {
+      if (!node.children.has(item.id)) node.children.set(item.id, {
+        id: item.id, label: item.label, order: item.order ?? 0,
+        count: 0, children: new Map(), course: null
+      });
+      node = node.children.get(item.id);
+      node.count++;
+    }
+    node.course = course;
+  }
+
+  function mountChildren(node, trail) {
+    const wrap = el("div", "kc-teachers");
+    if (node.course) wrap.append(renderCourses([node.course]));
+    const children = [...node.children.values()].sort((a, b) =>
+      a.order - b.order || a.label.localeCompare(b.label, "vi") || a.id.localeCompare(b.id));
+    let leaves = [];
+    function flush() {
+      if (leaves.length) { wrap.append(renderCourses(leaves)); leaves = []; }
+    }
+    for (const child of children) {
+      if (!child.children.size && child.course) {
+        leaves.push(child.course);
+        continue;
+      }
+      flush();
+      const key = JSON.stringify([searching, subject, ...trail, child.id]);
+      // Alternate labels identify category folders with actual catalog entry counts.
+      wrap.append(folder("kc-teacher-block", child.label, child.count, key, searching,
+        () => mountChildren(child, [...trail, child.id])));
+    }
+    flush();
+    return wrap;
+  }
+  const result = mountChildren(tree, []);
+  if (fallback.length) result.append(renderCourses(fallback));
+  return result;
+}
+
 function renderGroup() {
   if (!activeGroupData) return;
   const q = normVi(searchEl.value);
@@ -211,7 +264,7 @@ function renderGroup() {
     if (fSubj && course.subject !== fSubj) return false;
     if (fTeach && teacher !== fTeach) return false;
     if (fYear && String(course.year || "") !== fYear) return false;
-    return !q || normVi([course.title, teacher, course.subject, course.year].join(" ")).includes(q);
+    return !q || normVi([course.title, teacher, course.subject, course.year, ...(course.catalog_path || []).map(n => n.label)].join(" ")).includes(q);
   });
   statusEl.textContent = activeGroupData.name + " · " + filtered.length + "/" + courses.length + " khóa";
 
@@ -229,6 +282,7 @@ function renderGroup() {
   for (const [subject, rows] of groupBy(filtered, course => course.subject)) {
     const key = JSON.stringify([searching, subject]);
     frag.append(folder("kc-subject-block", subject, rows.length, key, searching, () => {
+      if (rows.some(course => course.catalog_path?.length)) return renderCatalogTree(rows, subject, searching);
       const branches = el("div", "kc-teachers");
       for (const [teacher, teacherRows] of groupBy(rows, teacherLabel)) {
         const teacherKey = JSON.stringify([searching, subject, teacher]);
