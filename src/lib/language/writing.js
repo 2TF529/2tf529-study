@@ -186,12 +186,46 @@ export function mountWriting(ctx){
   for(const [label,el] of [["Chữ mẫu",sample],["Ô viết của bạn",canvas]]){
     const item=node("figure",null,{class:"nx-write-panel"});item.append(node("figcaption",label),el);visual.append(item);
   }
+  const wongojiParts=[];
+  if(code==="ko"){
+    const wInput=node("textarea",null,{rows:4,placeholder:"Nhập đoạn văn tiếng Hàn để tự động xếp vào giấy 원고지 20 ô/dòng…",style:"width:100%"});
+    const wWrap=node("div");
+    const wGrid=node("div",null,{class:"nx-wongoji-grid","aria-label":"Giấy kẻ ô 원고지"});
+    const wCount=node("p","0 ô · 0 dòng",{class:"nx-muted"});
+    const renderW=()=>{
+      const chars=[...wInput.value.replace(/\r/g,"")];
+      const cells=[];
+      for(const ch of chars){
+        if(ch==="\n"){while(cells.length%20!==0)cells.push("");continue;}
+        // Punctuation stays at end of previous line when it would start a new line
+        if(/[.,!?;:]/.test(ch)&&cells.length>0&&cells.length%20===0){cells[cells.length-1]+=ch;continue;}
+        cells.push(ch);
+      }
+      const usedLines=Math.max(1,Math.ceil(cells.length/20));
+      const total=Math.max(60,usedLines*20);
+      while(cells.length<total)cells.push("");
+      wGrid.replaceChildren(...cells.map(ch=>node("span",ch,{lang:"ko"})));
+      wCount.textContent=`${chars.filter(c=>c!=="\n").length} ký tự · ${cells.filter(c=>c!=="").length} ô đã dùng · ${usedLines} dòng`;
+    };
+    wInput.addEventListener("input",renderW,{signal});renderW();
+    wWrap.append(wInput,wCount,wGrid,bar(
+      button("Xóa nội dung",()=>{wInput.value="";renderW();},signal),
+      button("In giấy 원고지 (A4)",()=>{
+        sheet.classList.remove("nx-print-active");
+        wGrid.classList.add("nx-print-active");
+        window.print();
+        setTimeout(()=>wGrid.classList.remove("nx-print-active"),500);
+      },signal)
+    ));
+    wongojiParts.push(node("h3","Giấy viết 원고지 tương tác (TOPIK II · 20 ô/dòng)"),section(wWrap));
+  }
   panel.replaceChildren(node("h3","Luyện viết"),section(
     bar(field("Mẫu ký tự",options),field("Tra nét",other)),
     bar(action("close","Xóa nét",()=>{strokes=[];draw();afterStroke();},signal),action("undo","Hoàn tác nét",()=>{strokes.pop();draw();afterStroke();},signal),
       ...(code==="ko"?[]:[action("play","Xem thứ tự nét",animate,signal),action("grid","Số nét",event=>{guide=!guide;event.currentTarget.setAttribute("aria-pressed",String(guide));afterStroke();},signal,{"aria-pressed":true}),
         action("check","Kiểm tra cả chữ",verify,signal,{class:"nx-primary"}),
         action("search","Nhận diện trong bài",()=>find().catch(e=>{if(!signal.aborted)notice(e.message);}),signal)])),message,visual),
+    ...wongojiParts,
     node("h3","Phiếu in A4"),section(bar(field("Từ / cụm từ",sheetWord),field("Số hàng",rows),field("Cỡ ô",size),field("Bố cục",form),action("pen","In hoặc lưu PDF",()=>printSheet().catch(e=>notice(e.message)),signal)),sheet));
   if(code==="ko")form.querySelector('[value="order"]').remove();
   const [requested]=[...String(new URL(location.href).searchParams.get("glyph")||glyph)];

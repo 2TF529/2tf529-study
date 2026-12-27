@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import unittest
 
 from data_engine import SCHEMA, catalog_page, digest, question_adapter, search_text
@@ -36,7 +37,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(question_adapter(q, 1, {})[1], "ambiguous_true_false")
 
     def test_cursor_and_accent_folded_search(self):
-        with sqlite3.connect(":memory:") as db:
+        with closing(sqlite3.connect(":memory:")) as db:
             db.executescript(SCHEMA)
             rows = [(f"a-{i:02}", "Động học") for i in range(42)]
             db.executemany("""

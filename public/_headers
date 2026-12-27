@@ -65,14 +65,31 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; frame-src https://www.desmos.com; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; object-src 'none'; img-src 'self' data: blob: https:; frame-src https://www.desmos.com; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   X-DNS-Prefetch-Control: on
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
 
-# Only the three language workspaces can request the learner's microphone.
+# Only the language workspaces can request the learner's microphone.
 /nuot-ngoai-ngu/:course
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(self), geolocation=()
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.desmos.com; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.desmos.com; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+# External media is only loaded in the course viewer.
+/khoa-hoc/xem
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; object-src 'none'; img-src 'self' data: blob: https:; frame-src https://www.desmos.com https://archive.org https://*.archive.org https://2tf529.id.vn; media-src 'self' https://archive.org https://*.archive.org https://2tf529.id.vn; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+/khoa-hoc/xem/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; object-src 'none'; img-src 'self' data: blob: https:; frame-src https://www.desmos.com https://archive.org https://*.archive.org https://2tf529.id.vn; media-src 'self' https://archive.org https://*.archive.org https://2tf529.id.vn; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+/khoa-hoc/xem.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; object-src 'none'; img-src 'self' data: blob: https:; frame-src https://www.desmos.com https://archive.org https://*.archive.org https://2tf529.id.vn; media-src 'self' https://archive.org https://*.archive.org https://2tf529.id.vn; connect-src 'self' https://translate.googleapis.com https://eeufhhlokhymbbprbfqe.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+/courses/data/current.json
+  Cache-Control: no-store, must-revalidate
+
+/courses/data/versions/*
+  Cache-Control: public, max-age=31536000, immutable

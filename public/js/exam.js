@@ -77,7 +77,12 @@ function _decode(val) {
 
 function hasQuestionAnswer(q) {
   const ans = q.answer !== undefined ? q.answer : _decode(q._secAns);
-  if (q.type === "true_false") return Array.isArray(ans) && ans.length === (q.statements || []).length;
+  if (q.type === "true_false") return Array.isArray(ans) && ans.length > 0 &&
+    ans.length === q.statements?.length && ans.every(value => value === "D" || value === "S");
+  if (q.type === "single") {
+    const labels = (q.options || []).map(option => option.trim().charAt(0));
+    return labels.includes(ans) && new Set(labels).size === labels.length;
+  }
   return ans !== undefined && ans !== null && String(ans).trim() !== "";
 }
 
@@ -86,6 +91,21 @@ function renderAnswerNotice() {}
 
 const QUESTION_TAGS = new Set("A ABBR B BLOCKQUOTE BR CAPTION CODE COL COLGROUP DD DEL DIV DL DT EM FIGCAPTION FIGURE H1 H2 H3 H4 H5 H6 HR I IMG INS KBD LI MARK OL P PRE Q S SMALL SPAN STRONG SUB SUP TABLE TBODY TD TFOOT TH THEAD TR U UL".split(" "));
 const QUESTION_ATTRIBUTES = new Set("alt title colspan rowspan width height start dir lang".split(" "));
+
+// jsDelivr rejects this repository above 50 MB. Pin the audited assets snapshot.
+function examImageSource(src) {
+  const cdn = "https://cdn.jsdelivr.net/gh/2TF529/2tf529-assets@main/";
+  const r2 = "https://pub-47d6bd29d854f68a5a2e6e53e966f2.r2.dev/";
+  const hsa = "l12/tong-hop/hsa/assets/";
+  const url = new URL(src, document.baseURI);
+  if (url.href.startsWith(cdn + hsa) || url.href.startsWith(r2 + hsa)) {
+    return "/assets/hsa/" + url.href.split(hsa)[1];
+  }
+  if (url.href.startsWith(cdn)) {
+    return "https://raw.githubusercontent.com/2TF529/2tf529-assets/8f102808a74e55234fbfa975d868a078bb857b91/" + url.href.slice(cdn.length);
+  }
+  return src;
+}
 
 function questionMarkup(value) {
   const template = document.createElement("template");
@@ -112,13 +132,21 @@ function questionMarkup(value) {
       element.removeAttribute(name);
     }
     if (element.tagName === "IMG") {
+      const original = element.getAttribute("src");
+      const source = original && examImageSource(original);
+      if (source && source !== original) element.setAttribute("src", source);
       element.loading = "lazy";
       element.decoding = "async";
-      element.addEventListener("error", () => {
+      element.addEventListener("error", function onLoadError() {
+        if (original && element.getAttribute("src") !== original) {
+          element.setAttribute("src", original);
+          return;
+        }
+        element.removeEventListener("error", onLoadError);
         const note = document.createElement("span");
         note.textContent = element.alt ? `Ảnh chưa tải được (${element.alt}).` : "Ảnh chưa tải được.";
         element.replaceWith(note);
-      }, { once: true });
+      });
     }
   }
   return template.content;
@@ -195,7 +223,11 @@ async function init() {
         return;
       }
 
-      examData = await StudyData.exam(examId, params.get("file"));
+      // History stores only the ID. Reading drills are outside the general catalog.
+      const drill = /^nnn-(jlpt|topik|hsk)-doc-mau-01$/.exec(examId)?.[1];
+      const subject = {jlpt: "tieng-nhat", topik: "tieng-han", hsk: "tieng-trung"}[drill];
+      const file = drill ? "data/l12/" + subject + "/" + drill + "/" + examId + ".json" : params.get("file");
+      examData = await StudyData.exam(examId, file);
       if (!examData) {
         document.getElementById("exam-loading").innerHTML = "<p>Không tìm thấy đề thi này trong hệ thống.</p>";
         return;
@@ -679,7 +711,7 @@ function doSubmit(auto) {
         <div class="result-list" id="result-list"></div>
         <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;">
           <a class="btn secondary" href="index.html">Về trang chủ</a>
-          <a class="btn" href="${isPractice ? 'on-tap.html' : `explore.html?grade=${examMeta.grade}&subject=${examMeta.subjectSlug}`}">${isPractice ? 'Ôn tập tiếp' : 'Thi đề khác cùng môn'}</a>
+          <a class="btn" href="${isPractice ? 'on-tap.html' : `explore.html?grade=${encodeURIComponent(examMeta.grade)}&subject=${encodeURIComponent(examMeta.subjectSlug)}`}">${isPractice ? 'Ôn tập tiếp' : 'Thi đề khác cùng môn'}</a>
         </div>
       </div>
     `;
@@ -707,7 +739,7 @@ function doSubmit(auto) {
       <div class="result-list" id="result-list"></div>
       <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;">
         <a class="btn secondary" href="index.html">Về trang chủ</a>
-        <a class="btn" href="${isPractice ? 'on-tap.html' : `explore.html?grade=${examMeta.grade}&subject=${examMeta.subjectSlug}`}">${isPractice ? 'Ôn tập tiếp' : 'Thi đề khác cùng môn'}</a>
+        <a class="btn" href="${isPractice ? 'on-tap.html' : `explore.html?grade=${encodeURIComponent(examMeta.grade)}&subject=${encodeURIComponent(examMeta.subjectSlug)}`}">${isPractice ? 'Ôn tập tiếp' : 'Thi đề khác cùng môn'}</a>
       </div>
     </div>
   `;

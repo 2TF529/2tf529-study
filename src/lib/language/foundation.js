@@ -128,9 +128,47 @@ export async function mountFoundation(ctx){
         ["Đầu d-/gi-/tr-","Thường là j-/ch-/t-","字 (TỰ) → ジ · 中 (TRUNG) → チュウ"]
       ]
     ));
+    const keigo=section(node("h3","Bảng kính ngữ (Keigo) thường gặp"),makeTable(
+      ["Ý nghĩa","Thường (普通)","Tôn kính (尊敬語)","Khiêm nhường (謙譲語)"],
+      [
+        ["Làm","する","なさる","いたす"],
+        ["Đi / Đến","行く / 来る","いらっしゃる","まいる"],
+        ["Ăn / Uống","食べる / 飲む","召し上がる","いただく"],
+        ["Nói","言う","おっしゃる","申す"],
+        ["Xem / Biết","見る / 知る","ご覧になる / ご存知だ","拝見する / 存じている"],
+        ["Đưa / Nhận","あげる / もらう","くださる (cho tôi)","差し上げる / いただく"]
+      ]
+    ));
+    const accentSamples=[
+      {w:"はし (0 · 平板)",pat:[0,1,1],note:"Mép / cạnh (端 — は↑し→ は↑しが)"},
+      {w:"はし (1 · 頭高)",pat:[1,0,0],note:"Đầu cao (đũa ăn — は↑し↓)"},
+      {w:"はし (2 · 尾高)",pat:[0,1,0],note:"Cuối cao (cây cầu — は↑し↓ が)"},
+      {w:"あめ (1 · 頭高)",pat:[1,0],note:"Mưa (あ↑め↓)"},
+      {w:"あめ (0 · 平板)",pat:[0,1,1],note:"Kẹo (あ↑め→)"}
+    ];
+    const pitchBox=node("div",null,{class:"nx-pitch-list"});
+    for(const item of accentSamples){
+      const row=node("div",null,{class:"nx-pitch-row"});
+      const ns="http://www.w3.org/2000/svg";
+      const svg=document.createElementNS(ns,"svg");
+      svg.setAttribute("viewBox",`0 0 ${item.pat.length*30} 36`);svg.setAttribute("width",String(item.pat.length*30));svg.setAttribute("height","36");
+      svg.setAttribute("aria-hidden","true");
+      const pts=item.pat.map((h,i)=>`${i*30+15},${h?8:28}`).join(" ");
+      const poly=document.createElementNS(ns,"polyline");
+      poly.setAttribute("points",pts);poly.setAttribute("fill","none");poly.setAttribute("stroke","currentColor");poly.setAttribute("stroke-width","2.2");
+      svg.append(poly);
+      item.pat.forEach((h,i)=>{
+        const dot=document.createElementNS(ns,"circle");
+        dot.setAttribute("cx",String(i*30+15));dot.setAttribute("cy",String(h?8:28));dot.setAttribute("r","3.5");dot.setAttribute("fill","currentColor");
+        svg.append(dot);
+      });
+      const txt=node("div");txt.append(node("strong",item.w,{lang:"ja"}),node("p",item.note,{class:"nx-muted"}));
+      row.append(svg,txt);pitchBox.append(row);
+    }
+    const pitch=section(node("h3","Từ điển trọng âm (Pitch Accent) minh họa"),pitchBox);
     const radSection=await makeRadicalsSection();
     panel.replaceChildren(title,section(field("Bảng chữ",toggle),group,detail,
-      node("p","っ/ッ làm phụ âm tiếp theo kéo dài, chẳng hạn きって. Trường âm có thể phân biệt nghĩa, như おばさん và おばあさん. Trong Katakana, ー kéo dài nguyên âm đứng trước.")),conj,hv,...(radSection?[radSection]:[]));
+      node("p","っ/ッ làm phụ âm tiếp theo kéo dài, chẳng hạn きって. Trường âm có thể phân biệt nghĩa, như おばさん và おばあさん. Trong Katakana, ー kéo dài nguyên âm đứng trước.")),conj,keigo,pitch,hv,...(radSection?[radSection]:[]));
   }else if(code==="ko"){
     const ini=select(hangulInitial.map(x=>[x,x]),"ㄱ","Phụ âm đầu");
     const vow=select(hangulVowel.map(x=>[x,x]),"ㅏ","Nguyên âm");

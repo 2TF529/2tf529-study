@@ -105,12 +105,15 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
 
   const path = url.pathname;
+  // Let course data obey its HTTP cache policy. Do not intercept media or PDF ranges.
+  if (path.startsWith('/courses/') || request.headers?.has('Range') ||
+      /^(audio|video|iframe|embed|object)$/.test(request.destination)) return;
   if (request.mode === 'navigate') {
     // The static page reads its own query parameters, including the exam ID.
     url.search = '';
     if (path === '/') url.pathname = '/index.html';
-    else if (/^\/(explore|on-tap|thi|lich-su|tai-khoan|dashboard|ung-ho)$/.test(path)) url.pathname += '.html';
-    else if (/^\/nuot-ngoai-ngu(?:\/(?:kanji|hsk|topik))?$/.test(path)) url.pathname += '.html';
+    else if (/^\/(explore|on-tap|thi|lich-su|tai-khoan|dashboard|ung-ho|labs|math-space|may-tinh)$/.test(path)) url.pathname += '.html';
+    else if (/^\/nuot-ngoai-ngu(?:\/(?:kanji|hsk|topik|toeic))?$/.test(path)) url.pathname += '.html';
     event.respondWith(respond(request, url.href, SHELL, 'page', false));
   } else if (path.startsWith('/data/') && path.endsWith('.json')) {
     const cache = path === '/data/taxonomy.json' ? SHELL : DATA;

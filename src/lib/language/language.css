@@ -277,3 +277,20 @@ body:has(main.nx) .nx.container{max-width:1320px;width:min(100% - 2rem,1320px);m
 .nx-toeic-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.5rem}
 .nx-toeic-stat{display:flex;justify-content:space-between;align-items:center;padding:.55rem .75rem;border:1px solid var(--nx-border,var(--line));border-radius:8px;font-size:.84rem;background:var(--nx-surface,var(--surface))}
 .nx-toeic-timer{font-family:var(--font-mono,monospace);font-weight:700;color:var(--nx-accent)}
+
+/* ===== 7 Ecosystem Upgrade Features Styles ===== */
+.nx-battle-hud{display:grid;grid-template-columns:1fr auto 1fr;gap:.75rem;align-items:center}
+.nx-hp{height:10px;border-radius:999px;background:color-mix(in srgb,var(--nx-border) 60%,transparent);overflow:hidden;margin-top:4px}
+.nx-hp>span{display:block;height:100%;background:#16a34a;transition:width .2s ease}
+.nx-hp.is-bot>span{background:#dc2626}
+.nx-dance-lane{position:relative;height:210px;border:1.5px solid var(--nx-border);border-radius:12px;background:var(--nx-surface-alt,var(--paper));overflow:hidden}
+.nx-dance-card{position:absolute;left:50%;transform:translateX(-50%);padding:.45rem 1.1rem;border-radius:10px;background:var(--nx-accent);color:#fff;font-size:1.35rem;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.nx-wongoji-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));border-top:1px solid var(--nx-border);border-left:1px solid var(--nx-border);max-width:100%;overflow-x:auto}
+.nx-wongoji-grid span{aspect-ratio:1;display:grid;place-items:center;border-right:1px solid var(--nx-border);border-bottom:1px solid var(--nx-border);font-size:.82rem;background:var(--nx-surface)}
+.nx-pitch-list{display:grid;gap:.55rem}
+.nx-pitch-row{display:flex;align-items:center;gap:.85rem;padding:.55rem .8rem;border:1px solid var(--nx-border);border-radius:9px;background:var(--nx-surface);color:var(--nx-accent)}
+.nx-pitch-row strong{color:var(--nx-text,var(--ink-900))}
+.nx-draw-pad{width:220px;height:220px;border:1.5px solid var(--nx-border);border-radius:10px;background:var(--nx-surface);touch-action:none;cursor:crosshair;background-image:linear-gradient(to right,transparent calc(50% - .5px),var(--nx-border) 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),var(--nx-border) 50%,transparent calc(50% + .5px))}
+.nx-badges{display:flex;flex-wrap:wrap;gap:.45rem}
+.nx-badge{padding:.32rem .68rem;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid var(--nx-border);color:var(--nx-muted);opacity:.55}
+.nx-badge.is-on{opacity:1;border-color:var(--nx-accent);background:color-mix(in srgb,var(--nx-accent) 12%,var(--nx-surface));color:var(--nx-accent)}

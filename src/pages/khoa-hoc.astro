@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Khóa học · 2TF529"
+  description="Danh mục khóa học phân nhóm theo chương trình lớp 10, 11 và combo luyện thi THPTQG 2026–2027. Tải theo nhu cầu từ manifest công khai."
+  activeNav="courses"
+>
+  <slot slot="header-title"><h1>Khóa học 2TF529</h1></slot>
+  <slot slot="header-badge"><div class="badge">KHÓA HỌC</div></slot>
+
+  <main class="kc-wrap" id="kc-app">
+    <div class="kc-head">
+      <div>
+        <span class="ds-eyebrow">Thư viện khóa học</span>
+        <h2>Chọn chương trình &amp; tra cứu nhanh theo môn</h2>
+        <p>Hiển thị dạng bảng kiểu Google Sheets để tra nhanh hàng trăm khóa học. Chọn nhóm bên dưới để tải dữ liệu tương ứng — không tải toàn bộ kho học liệu cùng lúc.</p>
+      </div>
+      <span class="kc-demo-badge" id="kc-mode-badge" hidden>Dữ liệu mẫu nội bộ · Chưa công bố kho thật</span>
+    </div>
+
+    <div class="kc-groups" id="kc-groups" role="group" aria-label="4 nhóm khóa học"></div>
+
+    <div class="kc-toolbar">
+      <input type="search" id="kc-search" placeholder="Tìm khóa học, giáo viên hoặc môn (có dấu / không dấu)…" aria-label="Tìm khóa học">
+      <select id="kc-subject" aria-label="Lọc môn học"><option value="">Tất cả môn học</option></select>
+      <select id="kc-teacher" aria-label="Lọc giáo viên"><option value="">Tất cả giáo viên</option></select>
+      <select id="kc-year" aria-label="Lọc năm"><option value="">Tất cả năm</option></select>
+      <div class="view-toggle" role="group" aria-label="Chế độ xem">
+        <button type="button" id="kc-view-table" aria-pressed="true">Bảng</button>
+        <button type="button" id="kc-view-card" aria-pressed="false">Thẻ</button>
+      </div>
+    </div>
+
+    <p class="kc-status" id="kc-status" role="status">Đang tải chỉ mục khóa học…</p>
+    <div id="kc-content"></div>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../lib/courses/courses.css';
+  import '../lib/courses/catalog-ui.js';
+</script>

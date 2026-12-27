@@ -1,7 +1,8 @@
 ---
 import { studySyncAsset } from "../lib/study-sync-assets.mjs";
+import StudyToolsMenu from "../components/StudyToolsMenu.astro";
 // dashboard.astro — Trang dashboard sau khi đăng nhập
-const v = '20260825-27';
+const v = '20261226-2';
 ---
 <!DOCTYPE html>
 <html lang="vi">
@@ -317,6 +318,7 @@ const v = '20260825-27';
     <a href="/dashboard.html" class="sb-link active"><span class="ni">🏠</span> Trang chủ</a>
     <a href="/explore.html" class="sb-link"><span class="ni">📚</span> Tìm đề thi</a>
     <a href="/on-tap.html" class="sb-link"><span class="ni">✏️</span> Ôn theo dạng</a>
+    <a href="/khoa-hoc.html" class="sb-link"><span class="ni">▶</span> Khóa học</a>
     <a href="/nuot-ngoai-ngu.html" class="sb-link"><span class="ni">文</span> Nuốt ngoại ngữ</a>
     <a href="/labs.html" class="sb-link"><span class="ni">🔬</span> Phòng thí nghiệm</a>
     <a href="/lich-su.html" class="sb-link"><span class="ni">📋</span> Lịch sử làm bài</a>
@@ -342,6 +344,7 @@ const v = '20260825-27';
       </div>
     </div>
     <div class="topbar-r">
+      <StudyToolsMenu variant="dashboard" />
       <div class="palette-picker" id="palette-picker">
         <button type="button" class="palette-trigger" id="palette-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn bảng màu">
           <span class="palette-swatch-pair" id="palette-trigger-swatches" aria-hidden="true"><span style="background:#333"></span><span style="background:#8c8c8c"></span></span>
@@ -574,9 +577,7 @@ const v = '20260825-27';
 <script is:inline src={`/js/shield.js?v=${v}`}></script>
 <script is:inline src={studySyncAsset("supabase")} defer></script>
 <script is:inline src={`/js/sw-register.js?v=${v}`} defer></script>
-<script is:inline src={`/js/calculator.js?v=${v}`} defer></script>
-<script is:inline src={`/js/whiteboard.js?v=${v}`} defer></script>
-<script is:inline src={`/js/periodic-table.js?v=${v}`} defer></script>
+<script is:inline src={`/js/study-data.js?v=${v}`} defer></script>
 <script is:inline>
 (function () {
   const $ = id => document.getElementById(id);
@@ -1019,5 +1020,6 @@ const v = '20260825-27';
 })();
 </script>
 <script is:inline src="/js/theme.js?v=20261226-2" defer></script>
+<script is:inline src={`/js/study-tools.js?v=${v}`} defer></script>
 </body>
 </html>

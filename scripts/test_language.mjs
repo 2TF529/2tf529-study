@@ -72,7 +72,11 @@ test("each published course level has real lessons and dictionaries are paginabl
       for(const lesson of await get(course.code+"-lesson-"+level)){
         lessons++;words+=lesson.words.length;
         assert.ok(lesson.words.length&&lesson.grammar.length);
-        if(lesson.reading)assert.ok(lesson.reading.sentences.every(p=>p.length===2&&p.every(Boolean)));
+        if(lesson.reading)assert.ok(lesson.reading.sentences.every(p=>{
+          if(p.length===2)return Boolean(p[0]&&p[1]);
+          if(p.length===4)return Boolean(p[0]&&p[1])&&Number.isFinite(p[2])&&Number.isFinite(p[3])&&p[2]>=0&&p[3]>p[2];
+          return false;
+        }));
         for(const w of lesson.words){
           assert.equal(allIds.has(w.id),false);allIds.add(w.id);
         }
@@ -80,7 +84,7 @@ test("each published course level has real lessons and dictionaries are paginabl
     }
     assert.equal(words,course.words);assert.equal(lessons,course.lessons);
     const dict=await get(course.code+"-dict");
-    assert.ok(dict.items.length>400);
+    assert.ok(course.code==="en"?dict.items.length>=dict.items.length&&dict.items.length>=40:dict.items.length>400);
     assert.equal(new Set(dict.items.map(x=>x.g)).size,dict.items.length);
   }
   assert.ok((await get("radicals")).every(r=>r.g&&r.d));

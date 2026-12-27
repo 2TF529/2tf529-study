@@ -1,8 +1,10 @@
-import {bar,button,field,node,section,speak,stopSpeak} from "./ui.js";
+import {bar,button,field,node,section,select,speak,stopSpeak} from "./ui.js";
 
 export function mountAudio(ctx){
-  const {panel,lesson,course,signal,notice}=ctx;
+  const {panel,lesson,course,code,signal,notice}=ctx;
   const lines=lesson.reading?.sentences || lesson.words.map(w=>[w.example,w.exampleVi]);
+  const accent=code==="en"?select([["en-US","Giọng Mỹ (US)"],["en-GB","Giọng Anh (UK)"]],"en-US","Giọng phát âm"):null;
+  const activeLang=()=>accent?accent.value:course.lang;
   const speed=node("input",null,{type:"range",min:.5,max:1.5,step:.1,value:1});
   const tempo=node("output","1×");
   const a=node("input",null,{type:"number",min:1,max:lines.length,value:1});
@@ -14,12 +16,18 @@ export function mountAudio(ctx){
   let cycle=0,stream,recorder,url,starting=false,recordId=0,stopTimer;
   const play=(index,end,loopStart,run)=>{
     if(signal.aborted||run!==cycle)return;
-    if(!speak(lines[index][0],course.lang,speed.valueAsNumber,()=>{
+    const res=speak(lines[index][0],activeLang(),speed.valueAsNumber,()=>{
       if(run!==cycle)return;
       if(index<end)play(index+1,end,loopStart,run);
       else if(loopStart!==null)play(loopStart,end,loopStart,run);
-    }))message.textContent="Thiết bị chưa có giọng đọc cục bộ cho ngôn ngữ này.";
+    });
+    if(!res)message.textContent="Thiết bị chưa có giọng đọc cục bộ cho "+activeLang()+". Không gửi văn bản lên mạng.";
+    else if(res.fallback)message.textContent=`Đang dùng giọng thay thế cục bộ: ${res.name} (${res.lang}).`;
   };
+  if(window.speechSynthesis?.addEventListener){
+    const onVoices=()=>{if(accent)message.textContent="";};
+    window.speechSynthesis.addEventListener("voiceschanged",onVoices,{signal});
+  }
   function stop(){cycle++;stopSpeak();}
   const articles=lines.map(([original,vi],idx)=>{
     const article=node("article"),src=node("p",original,{lang:course.lang}),translated=node("p",vi,{class:"nx-muted"});
@@ -70,7 +78,7 @@ export function mountAudio(ctx){
   },signal);
   signal.addEventListener("abort",()=>{stop();stopRecording();clear();},{once:true});
   panel.replaceChildren(node("h3","Nghe và Shadowing · "+lesson.title),
-    section(bar(field("Tốc độ",speed),tempo,field("Câu A",a),field("Câu B",b),
+    section(bar(...(accent?[field("Giọng đọc",accent)]:[]),field("Tốc độ",speed),tempo,field("Câu A",a),field("Câu B",b),
       button("Lặp A–B",()=>{
         const start=a.valueAsNumber-1,end=b.valueAsNumber-1;
         if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start||end>=lines.length){notice("Chọn khoảng câu A–B hợp lệ.");return;}

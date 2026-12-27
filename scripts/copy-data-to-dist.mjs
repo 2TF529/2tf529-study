@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, rm, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 
 const source = resolve('data');
@@ -9,7 +9,7 @@ const destination = resolve('dist', 'data');
 await rm(destination, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
 
-// Bỏ qua thư mục assets/ chứa ảnh WebP — ảnh đã được lưu trên Cloudflare R2.
+// Exclude bulk image directories. The small, tracked HSA set is copied separately.
 // Chỉ copy JSON và các file index để giữ số lượng static asset < 20,000.
 const assetsSegment = `${sep}assets${sep}`;
 await cp(source, destination, {
@@ -22,4 +22,8 @@ await cp(source, destination, {
   },
 });
 
-console.log(`Copied exam data to ${destination} (WebP assets excluded — served from R2)`);
+await cp(resolve(source, 'l12/tong-hop/hsa/assets'), resolve('dist/assets/hsa'), {
+  recursive: true,
+  filter: async path => path.endsWith('.webp') || (await stat(path)).isDirectory(),
+});
+console.log('Copied exam data and HSA images');

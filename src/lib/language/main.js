@@ -1,7 +1,7 @@
 import {courses,levelName} from "./courses.mjs";
 import {displayDate,newState,schedule,validateBackup,validateWord,wordKey} from "./engine.mjs";
 import {loader,progressStore} from "./storage.mjs";
-import {action,bar,button,field,icon,meter,node,section,select,saveFile,speak,stopSpeak} from "./ui.js";
+import {action,bar,button,field,getXP,icon,meter,node,section,select,saveFile,speak,stopSpeak,xpTier} from "./ui.js";
 
 const root=document.getElementById("language-course");
 const code=root.dataset.code,route=root.dataset.route,course=courses[route];
@@ -219,7 +219,19 @@ function openProgress(ctx){
       notice("Đã khôi phục tiến độ.");
     }catch(error){notice(error.message);}
   },{signal:ctx.signal});
-  panel.replaceChildren(node("h3","Tiến độ học"),section(stats,chart,
+  const xpInfo=getXP(code),tier=xpTier(xpInfo.xp);
+  const badges=[
+    ["🌱 Khởi động",xpInfo.xp>=10],
+    ["🔥 Nhai đều",streak>=3],
+    ["⚔️ Chiến binh",xpInfo.wins>=1],
+    ["🧠 Ngấm sâu",remembered>=5],
+    ["⚡ Nhuyễn tay",xpInfo.xp>=250],
+    ["🏆 Bậc thầy",xpInfo.xp>=1500]
+  ];
+  const badgeRow=node("div",null,{class:"nx-badges"});
+  badges.forEach(([label,ok])=>badgeRow.append(node("span",label,{class:"nx-badge"+(ok?" is-on":"")})));
+  const xpCard=section(node("h3",`Cấp độ: ${tier} · ${xpInfo.xp} XP`),badgeRow);
+  panel.replaceChildren(node("h3","Tiến độ học"),xpCard,section(stats,chart,
     bar(field("Mục tiêu mỗi ngày",target),field("Lộ trình",path),button("Lưu mục tiêu",async()=>{
       await quiet(s=>{s.settings.goal=Math.max(1,Math.min(100,Math.trunc(target.valueAsNumber||8)));s.settings.path=path.value;});
       if(!ctx.signal.aborted)draw();

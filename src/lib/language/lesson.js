@@ -1,6 +1,16 @@
+import {minAssignment,orderedScore,recognize} from "./strokes.mjs";
 import {displayDate,fold,searchText,reviewList,shuffled,parseWords,wordKey,validateWord,encodeWords} from "./engine.mjs";
-import {action,bar,button,field,icon,node,section,select,saveFile,stopSpeak} from "./ui.js";
+import {action,addXP,bar,button,field,icon,node,section,select,saveFile,stopSpeak} from "./ui.js";
 import {romaji} from "./foundation.js";
+
+const gameMounts=new WeakMap();
+function mountGame(ctx,root){
+  gameMounts.get(root)?.abort();
+  const abort=new AbortController();
+  gameMounts.set(root,abort);
+  ctx.signal.addEventListener("abort",()=>abort.abort(),{once:true,signal:abort.signal});
+  return abort.signal;
+}
 
 export function checkQuestion(ctx,question,kind){
   const {signal}=ctx;
@@ -68,9 +78,12 @@ export function words(ctx){
   }
   labels();
   panel.replaceChildren(node("h3","Từ vựng"),
-    bar(action("cards","Flashcard",()=>cards(ctx,pick()),signal,{class:"nx-primary"}),
-      action("pen","Luyện tập",()=>quiz(ctx,pick(),out),signal),action("grid","Ghép cặp",()=>pairGame(ctx,pick(),out),signal),
-      action("play","Tốc độ 60s",()=>speedRun(ctx,pick(),out),signal)),
+    bar(action("cards","Flashcard",()=>{mountGame(ctx,out);out.replaceChildren();cards(ctx,pick());},signal,{class:"nx-primary"}),
+      action("pen","Luyện tập",()=>quiz(ctx,pick(),out),signal),
+      action("grid","Ghép cặp",()=>pairGame(ctx,pick(),out),signal),
+      action("play","Tốc độ 60s",()=>speedRun(ctx,pick(),out),signal),
+      action("star","Đấu trí Bot",()=>battleMode(ctx,pick(),out),signal),
+      action("shuffle","Rơi chữ",()=>hanziDance(ctx,pick(),out),signal)),
     out,bar(quantity,toggleAll),items);
 }
 
@@ -187,8 +200,8 @@ function cards(ctx,words){
 }
 
 function quiz(ctx,words,root){
+  const signal=mountGame(ctx,root);
   if(!words.length){root.replaceChildren(node("p","Chọn ít nhất một từ."));return;}
-  const {signal}=ctx;
   const mode=select([["choice","Trắc nghiệm nghĩa"],["type","Gõ từ hoặc phiên âm"],["listen","Nghe chọn đáp án"],
     ["dictation","Nghe chép chính tả"],["arrange","Sắp xếp câu"]],"choice","Kiểu luyện");
   const run=button("Bắt đầu",start,signal),body=section();
@@ -240,7 +253,7 @@ function quiz(ctx,words,root){
 }
 
 function pairGame(ctx,words,root){
-  const list=shuffled(words).slice(0,6),signal=ctx.signal;
+  const list=shuffled(words).slice(0,6),signal=mountGame(ctx,root);
   const feedback=node("p",null,{role:"status"});
   if(list.length<2){root.replaceChildren(node("p","Chọn ít nhất hai từ để ghép cặp."));return;}
   let selected=null,paired=0;
@@ -257,17 +270,14 @@ function pairGame(ctx,words,root){
 }
 
 function speedRun(ctx,words,root){
-  const runAbort=new AbortController(),own=runAbort.signal;
-  ctx.signal.addEventListener("abort",()=>runAbort.abort(),{once:true});
-  cardMounts.get(root)?.abort();
-  cardMounts.set(root,runAbort);
+  const own=mountGame(ctx,root);
   const {code}=ctx;
   const distinct=[...new Map(words.map(w=>[fold(w.vi),w])).values()];
   if(distinct.length<2){root.replaceChildren(node("p","Chọn ít nhất hai từ khác nghĩa để chơi tốc độ."));return;}
   const bestKey=`2tf529:speed:${code}`;
   let best=0;
   try{best=Number(localStorage.getItem(bestKey)||0)||0;}catch(_){}
-  let score=0,combo=0,timeLeft=60,timerId=0,running=true;
+  let score=0,combo=0,timeLeft=60,timerId=0,running=true,locked=false;
   const hud=node("div",null,{class:"nx-speed-hud"});
   const timerEl=node("b","60s"),scoreEl=node("b","0"),comboEl=node("b","x1"),bestEl=node("b",String(best));
   const stat=(label,el)=>{const d=node("div");d.append(el,node("span",label));return d;};
@@ -279,6 +289,7 @@ function speedRun(ctx,words,root){
     running=false;clearInterval(timerId);timerId=0;
     if(score>best){best=score;try{localStorage.setItem(bestKey,String(best));}catch(_){}}
     bestEl.textContent=String(best);
+    if(score>0)addXP(code,Math.min(25,5+Math.floor(score/20)),{session:true,key:"speed"});
     if(own.aborted)return;
     arena.replaceChildren(
       node("h3",`Hết giờ! Bạn đạt ${score} điểm`),
@@ -289,6 +300,7 @@ function speedRun(ctx,words,root){
 
   const next=()=>{
     if(!running||own.aborted)return;
+    locked=false;
     const word=distinct[Math.floor(Math.random()*distinct.length)];
     const distractors=[...new Set(shuffled(distinct.filter(w=>fold(w.vi)!==fold(word.vi))).map(w=>w.vi))].slice(0,3);
     const options=shuffled([word.vi,...distractors]);
@@ -297,7 +309,8 @@ function speedRun(ctx,words,root){
     const grid=node("div",null,{class:"nx-speed-options"});
     for(const opt of options){
       grid.append(button(opt,()=>{
-        if(!running)return;
+        if(!running||locked)return;
+        locked=true;
         if(opt===word.vi){
           combo++;const pts=10*Math.min(combo,5);score+=pts;
           feedback.textContent=`+${pts} điểm (chuỗi ${combo})`;
@@ -321,6 +334,128 @@ function speedRun(ctx,words,root){
   own.addEventListener("abort",()=>{running=false;clearInterval(timerId);timerId=0;},{once:true});
   root.replaceChildren(section(node("h3","Luyện tốc độ · 60 giây"),hud,arena,button("Dừng sớm",finish,own)));
   next();
+}
+
+// ===== Feature 1: Đấu trí offline VS Bot (20 câu) =====
+function battleMode(ctx,words,root){
+  const own=mountGame(ctx,root);
+  const distinct=[...new Map(words.map(w=>[fold(w.vi),w])).values()];
+  if(distinct.length<2){root.replaceChildren(node("p","Chọn ít nhất hai từ khác nghĩa để đấu trí."));return;}
+  let playerHP=100,botHP=100,round=0,combo=0,done=false,locked=false,qStart=0,timerId=0;
+  const maxRounds=20;
+  const hud=node("div",null,{class:"nx-battle-hud"});
+  const pBar=node("span"),bBar=node("span"),pTxt=node("b","Bạn: 100"),bTxt=node("b","Bot: 100"),rTxt=node("span","Câu 1/20");
+  const pWrap=node("div",null,{class:"nx-hp"}),bWrap=node("div",null,{class:"nx-hp is-bot"});
+  pWrap.append(pBar);bWrap.append(bBar);
+  const left=node("div"),right=node("div");left.append(pTxt,pWrap);right.append(bTxt,bWrap);
+  hud.append(left,rTxt,right);
+  const arena=section(),status=node("p",null,{role:"status"});
+
+  const paint=()=>{
+    pBar.style.width=Math.max(0,playerHP)+"%";bBar.style.width=Math.max(0,botHP)+"%";
+    pTxt.textContent=`Bạn: ${Math.max(0,playerHP)} HP`;bTxt.textContent=`Bot: ${Math.max(0,botHP)} HP`;
+    rTxt.textContent=`Câu ${Math.min(round+1,maxRounds)}/${maxRounds}`;
+  };
+  const end=(won)=>{
+    if(done)return;done=true;clearInterval(timerId);timerId=0;
+    const xp=won?40:15;addXP(ctx.code,xp,{session:true,win:won,key:"battle"});
+    arena.replaceChildren(
+      node("h3",won?"Chiến thắng! +40 XP":"Kết thúc trận! +15 XP"),
+      node("p",`HP của bạn: ${Math.max(0,playerHP)} · Bot: ${Math.max(0,botHP)}`),
+      button("Đấu lại",()=>battleMode(ctx,words,root),own)
+    );
+  };
+  const next=()=>{
+    if(done||own.aborted)return;
+    if(botHP<=0)return end(true);
+    if(playerHP<=0||round>=maxRounds)return end(botHP<playerHP);
+    locked=false;paint();clearInterval(timerId);qStart=performance.now();
+    const word=distinct[round%distinct.length];
+    const opts=shuffled([word.vi,...new Set(shuffled(distinct.filter(w=>fold(w.vi)!==fold(word.vi))).map(w=>w.vi))].slice(0,4));
+    const grid=node("div",null,{class:"nx-speed-options"});
+    let timeLeft=10;const cd=node("span","10s",{class:"nx-muted"});
+    timerId=setInterval(()=>{
+      if(done||own.aborted){clearInterval(timerId);timerId=0;return;}
+      timeLeft--;cd.textContent=timeLeft+"s";
+      if(timeLeft<=0){clearInterval(timerId);timerId=0;playerHP-=15;combo=0;status.textContent="Hết giờ! Bot gây 15 sát thương.";round++;paint();next();}
+    },1000);
+    for(const opt of opts){
+      grid.append(button(opt,()=>{
+        if(done||locked)return;
+        locked=true;clearInterval(timerId);timerId=0;
+        if(opt===word.vi){
+          combo++;const secs=(performance.now()-qStart)/1000;
+          const dmg=Math.min(28,Math.round((secs<3?18:secs<6?14:10)+(combo-1)*2));
+          botHP-=dmg;status.textContent=`Trúng! Gây ${dmg} sát thương (combo x${combo})`;ctx.skill("vocab");
+        }else{
+          combo=0;playerHP-=15;status.textContent=`Sai (${word.term} = ${word.vi})! Bạn mất 15 HP.`;ctx.hard(word);
+        }
+        round++;paint();next();
+      },own));
+    }
+    arena.replaceChildren(bar(node("h3",word.term,{class:"nx-term",lang:ctx.course.lang}),cd),grid,status);
+  };
+  own.addEventListener("abort",()=>{done=true;clearInterval(timerId);timerId=0;},{once:true});
+  root.replaceChildren(section(node("h3","Đấu trí VS Bot (20 câu)"),hud,arena));
+  next();
+}
+
+// ===== Feature 7: Hanzi Dance / Game rơi chữ =====
+function hanziDance(ctx,words,root){
+  const own=mountGame(ctx,root);
+  const distinct=[...new Map(words.map(w=>[fold(w.vi),w])).values()];
+  if(distinct.length<2){root.replaceChildren(node("p","Chọn ít nhất hai từ khác nghĩa để chơi Rơi chữ."));return;}
+  const bestKey=`2tf529:dance:${ctx.code}`;
+  let best=0;try{best=Number(localStorage.getItem(bestKey)||0)||0;}catch{}
+  let lives=3,score=0,pos=0,speed=0.7,current=null,raf=0,last=0,done=false,locked=false;
+  const hud=node("div",null,{class:"nx-speed-hud"});
+  const lEl=node("b","❤️❤️❤️"),sEl=node("b","0"),bEl=node("b",String(best)),spEl=node("b","1.0×");
+  const box=(l,el)=>{const d=node("div");d.append(el,node("span",l));return d;};
+  hud.append(box("Mạng",lEl),box("Điểm",sEl),box("Tốc độ",spEl),box("Kỷ lục",bEl));
+  const lane=node("div",null,{class:"nx-dance-lane"});
+  const card=node("div",null,{class:"nx-dance-card",lang:ctx.course.lang});
+  lane.append(card);
+  const optsEl=node("div",null,{class:"nx-speed-options"});
+  const msg=node("p",null,{role:"status"});
+
+  const finish=()=>{
+    if(done)return;done=true;cancelAnimationFrame(raf);raf=0;
+    if(score>best){best=score;try{localStorage.setItem(bestKey,String(best));}catch{}}
+    bEl.textContent=String(best);
+    if(score>0)addXP(ctx.code,Math.min(35,10+Math.floor(score/2)),{session:true,key:"dance"});
+    optsEl.replaceChildren(button("Chơi lại",()=>hanziDance(ctx,words,root),own));
+    msg.textContent=`Kết thúc! Điểm: ${score} · Kỷ lục: ${best}`;
+  };
+  const spawn=()=>{
+    if(done||own.aborted)return;
+    locked=false;
+    current=distinct[Math.floor(Math.random()*distinct.length)];
+    pos=0;card.textContent=current.term;card.style.top="0px";
+    const opts=shuffled([current.vi,...new Set(shuffled(distinct.filter(w=>fold(w.vi)!==fold(current.vi))).map(w=>w.vi))].slice(0,4));
+    optsEl.replaceChildren(...opts.map(opt=>button(opt,()=>{
+      if(done||locked)return;
+      locked=true;
+      if(opt===current.vi){score+=10;speed=Math.min(2.6,speed+0.08);sEl.textContent=String(score);spEl.textContent=speed.toFixed(1)+"×";msg.textContent="Chuẩn! +10";ctx.skill("vocab");spawn();}
+      else{lives--;lEl.textContent="❤️".repeat(Math.max(0,lives))||"0";msg.textContent=`Sai! ${current.term} = ${current.vi}`;ctx.hard(current);if(lives<=0)finish();else spawn();}
+    },own)));
+  };
+  const tick=(ts)=>{
+    if(done||own.aborted)return;
+    const dt=last?(ts-last)/1000:0.016;last=ts;
+    pos+=dt*38*speed;
+    const maxY=Math.max(120,lane.clientHeight-46);
+    card.style.top=Math.min(pos,maxY)+"px";
+    if(pos>=maxY){
+      lives--;lEl.textContent="❤️".repeat(Math.max(0,lives))||"0";
+      msg.textContent=`Chạm đáy! ${current.term} = ${current.vi}`;
+      if(lives<=0)return finish();
+      spawn();
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  own.addEventListener("abort",()=>{done=true;cancelAnimationFrame(raf);raf=0;},{once:true});
+  root.replaceChildren(section(node("h3","Hanzi Dance · Rơi chữ phản xạ"),hud,lane,optsEl,msg,button("Dừng",finish,own)));
+  spawn();raf=requestAnimationFrame(tick);
 }
  
 export async function dictionary(ctx){
@@ -434,7 +569,54 @@ export async function dictionary(ctx){
   signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});
   query.addEventListener("input",update,{signal});
   for(const s of [scope,pos,radical])s.addEventListener("change",update,{signal});
-  panel.replaceChildren(heading,filters,body,source);
+  if(code==="ja"||code==="zh"){
+    const drawBox=node("div",null,{class:"nx-box",hidden:true});
+    const pad=node("canvas",null,{width:220,height:220,class:"nx-draw-pad","aria-label":"Vẽ chữ để tra"});
+    const pctx=pad.getContext("2d");let strokes=[],drawing=false;
+    const paint=()=>{pctx.clearRect(0,0,220,220);pctx.strokeStyle=getComputedStyle(pad).color;pctx.lineWidth=5;pctx.lineCap="round";for(const s of strokes){pctx.beginPath();s.forEach(([x,y],i)=>i?pctx.lineTo(x,y):pctx.moveTo(x,y));pctx.stroke();}};
+    const pt=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*220/r.width,(e.clientY-r.top)*220/r.height];};
+    pad.addEventListener("pointerdown",e=>{drawing=true;strokes.push([pt(e)]);paint();},{signal});
+    pad.addEventListener("pointermove",e=>{if(!drawing)return;strokes.at(-1).push(pt(e));paint();},{signal});
+    window.addEventListener("pointerup",()=>{drawing=false;},{signal});
+    const hits=node("div",null,{class:"nx-bar"});
+    drawBox.append(node("p","Vẽ nét chữ trên ô lưới rồi bấm Gợi ý chữ trong bài hoặc sang Luyện viết:",{class:"nx-muted"}),pad,
+      bar(button("Xóa nét",()=>{strokes=[];paint();hits.replaceChildren();},signal),
+        button("Hoàn tác",()=>{strokes.pop();paint();},signal),
+        button("Nhận diện nét",async()=>{
+          if(!strokes.length){hits.textContent="Hãy vẽ ít nhất 1 nét trước.";return;}
+          const chars=[...new Set(lesson.words.map(w=>w.term).join("").match(/[\u3400-\u9fff]/g)||[])];
+          if(!chars.length){hits.textContent="Chưa có Hán tự/Kanji trong bài này để so nét.";return;}
+          hits.textContent="Đang so khớp nét…";
+          const ns="http://www.w3.org/2000/svg",memo=new Map(),candidates=[];
+          try{
+            for(const ch of chars){
+              const bucket=ch.codePointAt(0)%(code==="zh"?8:5);
+              if(!memo.has(bucket))memo.set(bucket,await load.get(code+"-strokes-"+bucket,signal));
+              const raw=memo.get(bucket)[ch];
+              if(!raw||Math.abs(raw[0].length-strokes.length)>2)continue;
+              let samples;
+              if(code==="zh")samples=raw[1].map(s=>s.map(([x,y])=>[x,900-y]));
+              else{
+                const svg=document.createElementNS(ns,"svg");panel.append(svg);
+                try{
+                  samples=raw[0].map(d=>{
+                    const p=document.createElementNS(ns,"path");p.setAttribute("d",d);svg.append(p);
+                    const len=p.getTotalLength();
+                    return Array.from({length:24},(_,i)=>{const pt2=p.getPointAtLength(len*i/23);return [pt2.x,pt2.y];});
+                  });
+                }finally{svg.remove();}
+              }
+              candidates.push({glyph:ch,strokes:samples});
+            }
+            const ranked=recognize(strokes,candidates).filter(x=>x.loss<.45).slice(0,8);
+            hits.replaceChildren(...(ranked.length?ranked.map(r=>button(r.glyph,()=>{query.value=r.glyph;page=0;render();},signal,{lang:ctx.course.lang})):[node("span","Không khớp chữ nào trong bài (lọc lệch ≤ 2 nét). Giới hạn: chỉ nhận diện tập chữ thuộc bài đang mở.",{class:"nx-muted"})]));
+          }catch(e){hits.textContent="Chưa tải được dữ liệu nét: "+e.message;}
+        },signal)),hits);
+    const toggleDraw=button("Vẽ tay tra chữ",()=>{drawBox.hidden=!drawBox.hidden;},signal);
+    panel.replaceChildren(heading,bar(toggleDraw),drawBox,filters,body,source);
+  }else{
+    panel.replaceChildren(heading,filters,body,source);
+  }
   empty();
   try{
     const [dict,rad]=await Promise.all([load.get(code+"-dict",signal),code==="ko"?[]:load.get("radicals",signal)]);

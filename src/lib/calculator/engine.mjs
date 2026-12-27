@@ -51,7 +51,10 @@ export function nPr(n, r) {
     throw new Error("nPr yêu cầu số nguyên 0 ≤ r ≤ n.");
   }
   let res = 1;
-  for (let i = 0; i < r; i++) res *= (n - i);
+  for (let i = 0; i < r; i++) {
+    res *= n - i;
+    if (!Number.isFinite(res)) throw new Error("Tràn số chỉnh hợp.");
+  }
   return res;
 }
 
@@ -61,7 +64,11 @@ export function nCr(n, r) {
   }
   r = Math.min(r, n - r);
   let res = 1;
-  for (let i = 1; i <= r; i++) res = res * (n - r + i) / i;
+  for (let i = 1; i <= r; i++) {
+    const factor = n - r + i;
+    res = res > Number.MAX_VALUE / factor ? (res / i) * factor : res * factor / i;
+    if (!Number.isFinite(res)) throw new Error("Tràn số tổ hợp.");
+  }
   return Math.round(res);
 }
 
@@ -132,6 +139,9 @@ export function evaluate(expr, opts = {}) {
     A: Number(opts.memory?.A ?? 0),
     B: Number(opts.memory?.B ?? 0),
     C: Number(opts.memory?.C ?? 0),
+    D: Number(opts.memory?.D ?? 0),
+    E: Number(opts.memory?.E ?? 0),
+    F: Number(opts.memory?.F ?? 0),
     x: Number(opts.vars?.x ?? opts.memory?.X ?? 0),
     X: Number(opts.vars?.x ?? opts.memory?.X ?? 0),
     y: Number(opts.vars?.y ?? opts.memory?.Y ?? 0),
@@ -280,13 +290,19 @@ export function evaluate(expr, opts = {}) {
           }
         }
         if (consume()?.v !== ")") throw new Error(`Thiếu ')' cho hàm ${tok.v}.`);
-        const fn = funcs[tok.v] || funcs[tok.v.toLowerCase()];
-        if (!fn) throw new Error(`Hàm không hỗ trợ: ${tok.v}`);
-        return fn(args);
+        const name = Object.hasOwn(funcs, tok.v) ? tok.v : tok.v.toLowerCase();
+        if (!Object.hasOwn(funcs, name)) throw new Error(`Hàm không hỗ trợ: ${tok.v}`);
+        const binary = ["gcd", "lcm", "nPr", "nCr"].includes(name);
+        const variable = name === "min" || name === "max";
+        if (!args.length || (!variable && args.length !== (binary ? 2 : 1) && !(name === "log" && args.length === 2))) {
+          throw new Error("Sai số lượng đối số cho " + name);
+        }
+        return funcs[name](args);
       }
+      // Check uppercase variable keys FIRST so ALPHA 'E' never collides with Euler's 'e'
+      if (Object.hasOwn(vars, tok.v)) return vars[tok.v];
       if (Object.hasOwn(CONSTANTS, tok.v)) return CONSTANTS[tok.v];
       if (Object.hasOwn(CONSTANTS, tok.v.toLowerCase())) return CONSTANTS[tok.v.toLowerCase()];
-      if (Object.hasOwn(vars, tok.v)) return vars[tok.v];
       throw new Error(`Không rõ biến hoặc hằng số: ${tok.v}`);
     }
     throw new Error(`Cú pháp không hợp lệ gần '${tok.v}'.`);
@@ -514,3 +530,125 @@ export function loanPMT(principal, annualRatePct, months) {
   if (r === 0) return principal / months;
   return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
 }
+
+// ===== Base-N (DEC / HEX / BIN / OCT, supports signed integers) =====
+export function convertBase(input, fromBase, toBase) {
+  const cleaned = String(input ?? "").trim().toUpperCase();
+  if (!cleaned) throw new Error("Nhập giá trị cần đổi.");
+  const valid = { 2: /^-?[01]+$/, 8: /^-?[0-7]+$/, 10: /^-?\d+$/, 16: /^-?[0-9A-F]+$/ };
+  if (!valid[fromBase]?.test(cleaned)) throw new Error(`Giá trị không hợp lệ cho cơ số ${fromBase}.`);
+  const n = parseInt(cleaned, fromBase);
+  if (!Number.isSafeInteger(n)) throw new Error("Số vượt giới hạn an toàn.");
+  return n.toString(toBase).toUpperCase();
+}
+
+// ===== Ratio (a : b = c : x) =====
+export function solveRatio(a, b, c) {
+  if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) throw new Error("Hệ số tỉ lệ không hợp lệ.");
+  if (a === 0) throw new Error("a phải khác 0.");
+  return (b * c) / a;
+}
+
+// ===== Quadratic Inequality (ax^2 + bx + c <op> 0) =====
+export function solveQuadraticInequality(a, b, c, op = ">") {
+  if (Math.abs(a) < 1e-14) throw new Error("a phải khác 0 cho bất phương trình bậc 2.");
+  const d = b * b - 4 * a * c;
+  const f = (x) => a * x * x + b * x + c;
+  const check = (v) => op === ">" ? v > 0 : op === ">=" ? v >= 0 : op === "<" ? v < 0 : v <= 0;
+  if (d < 0) return check(f(0)) ? "Tập nghiệm: ℝ (mọi số thực)" : "Vô nghiệm (∅)";
+  const s = Math.sqrt(d);
+  let r1 = (-b - s) / (2 * a), r2 = (-b + s) / (2 * a);
+  if (r1 > r2) [r1, r2] = [r2, r1];
+  const brL = op.includes("=") ? "[" : "(", brR = op.includes("=") ? "]" : ")";
+  const fmt = (x) => formatNumber(x);
+  if (Math.abs(r1 - r2) < 1e-12) {
+    if (check(f(r1 + 1))) return op.includes("=") ? "ℝ" : `ℝ \\ {${fmt(r1)}}`;
+    return op.includes("=") ? `{${fmt(r1)}}` : "∅";
+  }
+  if (check(f((r1 + r2) / 2))) return `${brL}${fmt(r1)}, ${fmt(r2)}${brR}`;
+  return `(-∞, ${fmt(r1)}${brR} ∪ ${brL}${fmt(r2)}, +∞)`;
+}
+
+// ===== Normal Distribution (PDF & CDF) =====
+function erf(x) {
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * ax);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+  return sign * y;
+}
+export const normalPDF = (x, mu = 0, sigma = 1) => {
+  if (sigma <= 0) throw new Error("σ phải > 0.");
+  return Math.exp(-0.5 * ((x - mu) / sigma) ** 2) / (sigma * Math.sqrt(2 * Math.PI));
+};
+export const normalCDF = (x, mu = 0, sigma = 1) => {
+  if (sigma <= 0) throw new Error("σ phải > 0.");
+  return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+};
+
+// ===== Linear Regression (y = ax + b) =====
+export function linearRegression(xs, ys) {
+  if (xs.length < 2 || xs.length !== ys.length) throw new Error("Cần ít nhất 2 cặp (x, y) cùng số lượng.");
+  const n = xs.length;
+  const mx = xs.reduce((s, v) => s + v, 0) / n;
+  const my = ys.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) {
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    sxx += (xs[i] - mx) ** 2;
+    syy += (ys[i] - my) ** 2;
+  }
+  if (sxx === 0) throw new Error("Tất cả giá trị x giống nhau.");
+  const slope = sxy / sxx;
+  const intercept = my - slope * mx;
+  // When Y is constant (syy === 0), Pearson correlation r is undefined (not 1).
+  const r = syy === 0 ? null : sxy / Math.sqrt(sxx * syy);
+  return { slope, intercept, r };
+}
+
+// ===== Safe Mini Spreadsheet Evaluator (3x3: A1..C3) =====
+export function evalSheet(rawGrid) {
+  const cols = ["A", "B", "C"];
+  const cells = {};
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells[`${cols[c]}${r + 1}`] = String(rawGrid[r]?.[c] ?? "").trim();
+  const resolveCell = (ref, depth = 0) => {
+    if (depth > 8) throw new Error("Tham chiếu vòng.");
+    const raw = cells[ref] ?? "0";
+    if (!raw) return 0;
+    if (!raw.startsWith("=")) {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) throw new Error(`Ô ${ref} không phải số.`);
+      return n;
+    }
+    let f = raw.slice(1).toUpperCase();
+    f = f.replace(/SUM\(([A-C][1-3]):([A-C][1-3])\)/g, (_, a, b) => {
+      const c1 = cols.indexOf(a[0]), r1 = +a[1], c2 = cols.indexOf(b[0]), r2 = +b[1];
+      let sum = 0;
+      for (let rr = Math.min(r1, r2); rr <= Math.max(r1, r2); rr++)
+        for (let cc = Math.min(c1, c2); cc <= Math.max(c1, c2); cc++)
+          sum += resolveCell(`${cols[cc]}${rr}`, depth + 1);
+      return String(sum);
+    });
+    f = f.replace(/AVG\(([A-C][1-3]):([A-C][1-3])\)/g, (_, a, b) => {
+      const c1 = cols.indexOf(a[0]), r1 = +a[1], c2 = cols.indexOf(b[0]), r2 = +b[1];
+      let sum = 0, cnt = 0;
+      for (let rr = Math.min(r1, r2); rr <= Math.max(r1, r2); rr++)
+        for (let cc = Math.min(c1, c2); cc <= Math.max(c1, c2); cc++) {
+          sum += resolveCell(`${cols[cc]}${rr}`, depth + 1); cnt++;
+        }
+      return String(cnt ? sum / cnt : 0);
+    });
+    f = f.replace(/[A-C][1-3]/g, ref2 => `(${resolveCell(ref2, depth + 1)})`);
+    return evaluate(f);
+  };
+  return Array.from({ length: 3 }, (_, r) =>
+    Array.from({ length: 3 }, (_, c) => {
+      const ref = `${cols[c]}${r + 1}`;
+      try { return formatNumber(resolveCell(ref)); }
+      catch (e) { return "ERR"; }
+    })
+  );
+}
+
+// ===== Full 118-Element Offline Periodic Table (reused from public/js/periodic-table.js) =====
+export const PERIODIC_ELEMENTS = [[1, "H", "Hiđro", "nonmetal"], [2, "He", "Heli", "noble"], [3, "Li", "Liti", "alkali"], [4, "Be", "Beri", "alkaline"], [5, "B", "Bo", "metalloid"], [6, "C", "Carbon", "nonmetal"], [7, "N", "Nitơ", "nonmetal"], [8, "O", "Oxi", "nonmetal"], [9, "F", "Flo", "halogen"], [10, "Ne", "Neon", "noble"], [11, "Na", "Natri", "alkali"], [12, "Mg", "Magie", "alkaline"], [13, "Al", "Nhôm", "post"], [14, "Si", "Silic", "metalloid"], [15, "P", "Photpho", "nonmetal"], [16, "S", "Lưu huỳnh", "nonmetal"], [17, "Cl", "Clo", "halogen"], [18, "Ar", "Argon", "noble"], [19, "K", "Kali", "alkali"], [20, "Ca", "Canxi", "alkaline"], [21, "Sc", "Scandi", "transition"], [22, "Ti", "Titan", "transition"], [23, "V", "Vanadi", "transition"], [24, "Cr", "Crom", "transition"], [25, "Mn", "Mangan", "transition"], [26, "Fe", "Sắt", "transition"], [27, "Co", "Coban", "transition"], [28, "Ni", "Niken", "transition"], [29, "Cu", "Đồng", "transition"], [30, "Zn", "Kẽm", "transition"], [31, "Ga", "Gali", "post"], [32, "Ge", "Gecmani", "metalloid"], [33, "As", "Asen", "metalloid"], [34, "Se", "Selen", "nonmetal"], [35, "Br", "Brom", "halogen"], [36, "Kr", "Krypton", "noble"], [37, "Rb", "Rubidi", "alkali"], [38, "Sr", "Stronti", "alkaline"], [39, "Y", "Ytri", "transition"], [40, "Zr", "Zirconi", "transition"], [41, "Nb", "Niobi", "transition"], [42, "Mo", "Molypden", "transition"], [43, "Tc", "Tecneti", "transition"], [44, "Ru", "Ruteni", "transition"], [45, "Rh", "Rodi", "transition"], [46, "Pd", "Paladi", "transition"], [47, "Ag", "Bạc", "transition"], [48, "Cd", "Cadimi", "transition"], [49, "In", "Indi", "post"], [50, "Sn", "Thiếc", "post"], [51, "Sb", "Antimon", "metalloid"], [52, "Te", "Telua", "metalloid"], [53, "I", "Iot", "halogen"], [54, "Xe", "Xenon", "noble"], [55, "Cs", "Xesi", "alkali"], [56, "Ba", "Bari", "alkaline"], [57, "La", "Lantan", "lanthanide"], [58, "Ce", "Xeri", "lanthanide"], [59, "Pr", "Praseodymi", "lanthanide"], [60, "Nd", "Neodymi", "lanthanide"], [61, "Pm", "Prometi", "lanthanide"], [62, "Sm", "Samari", "lanthanide"], [63, "Eu", "Europi", "lanthanide"], [64, "Gd", "Gadolini", "lanthanide"], [65, "Tb", "Terbi", "lanthanide"], [66, "Dy", "Dysprosi", "lanthanide"], [67, "Ho", "Holmi", "lanthanide"], [68, "Er", "Erbi", "lanthanide"], [69, "Tm", "Tuli", "lanthanide"], [70, "Yb", "Ytterbi", "lanthanide"], [71, "Lu", "Luteti", "lanthanide"], [72, "Hf", "Hafni", "transition"], [73, "Ta", "Tantan", "transition"], [74, "W", "Vonfram", "transition"], [75, "Re", "Reni", "transition"], [76, "Os", "Osmi", "transition"], [77, "Ir", "Iridi", "transition"], [78, "Pt", "Platin", "transition"], [79, "Au", "Vàng", "transition"], [80, "Hg", "Thủy ngân", "transition"], [81, "Tl", "Tali", "post"], [82, "Pb", "Chì", "post"], [83, "Bi", "Bitmut", "post"], [84, "Po", "Poloni", "post"], [85, "At", "Astatin", "halogen"], [86, "Rn", "Radon", "noble"], [87, "Fr", "Franxi", "alkali"], [88, "Ra", "Radi", "alkaline"], [89, "Ac", "Actini", "actinide"], [90, "Th", "Thori", "actinide"], [91, "Pa", "Protactini", "actinide"], [92, "U", "Urani", "actinide"], [93, "Np", "Neptuni", "actinide"], [94, "Pu", "Plutoni", "actinide"], [95, "Am", "Americi", "actinide"], [96, "Cm", "Curi", "actinide"], [97, "Bk", "Berkeli", "actinide"], [98, "Cf", "Californi", "actinide"], [99, "Es", "Einsteini", "actinide"], [100, "Fm", "Fermi", "actinide"], [101, "Md", "Mendelevi", "actinide"], [102, "No", "Nobeli", "actinide"], [103, "Lr", "Lawrenci", "actinide"], [104, "Rf", "Rutherfordi", "transition"], [105, "Db", "Dubni", "transition"], [106, "Sg", "Seaborgi", "transition"], [107, "Bh", "Bohri", "transition"], [108, "Hs", "Hassi", "transition"], [109, "Mt", "Meitneri", "transition"], [110, "Ds", "Darmstadti", "transition"], [111, "Rg", "Roentgeni", "transition"], [112, "Cn", "Copernixi", "transition"], [113, "Nh", "Nihoni", "post"], [114, "Fl", "Flerovi", "post"], [115, "Mc", "Moscovi", "post"], [116, "Lv", "Livermori", "post"], [117, "Ts", "Tennessine", "halogen"], [118, "Og", "Oganesson", "noble"]];

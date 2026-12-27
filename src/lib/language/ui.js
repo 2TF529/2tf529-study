@@ -27,16 +27,50 @@ export function saveFile(text,name,type="application/json"){
   a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 export function localVoice(lang){
-  return window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().replace("_","-")===lang.toLowerCase())||null;
+  const target=lang.toLowerCase().replace("_","-");
+  const base=target.split("-")[0];
+  const voices=window.speechSynthesis?.getVoices()||[];
+  const exactLocal=voices.find(v=>v.localService&&v.lang.toLowerCase().replace("_","-")===target);
+  if(exactLocal)return {voice:exactLocal,fallback:false};
+  const baseLocal=voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith(base));
+  if(baseLocal)return {voice:baseLocal,fallback:true};
+  return {voice:null,fallback:false};
 }
 export function speak(text,lang,rate=1,end){
-  const voice=localVoice(lang);
-  if(!voice||!text)return false;
+  if(!text||!window.speechSynthesis)return false;
+  const pick=localVoice(lang);
+  if(!pick.voice)return false;
   const message=new SpeechSynthesisUtterance(text);
-  message.lang=lang;message.voice=voice;message.rate=rate;message.onend=end||null;
-  speechSynthesis.cancel();speechSynthesis.speak(message);return true;
+  message.lang=pick.voice.lang||lang;message.voice=pick.voice;message.rate=rate;message.onend=end||null;
+  speechSynthesis.cancel();speechSynthesis.speak(message);
+  return {ok:true,fallback:pick.fallback,name:pick.voice.name,lang:pick.voice.lang};
 }
 export const stopSpeak=()=>window.speechSynthesis?.cancel();
+
+// ===== Lightweight XP & Badge Helper (localStorage per course, cooldown anti-farm) =====
+const xpKey=code=>`2tf529:xp:${code}`;
+export function getXP(code){
+  try{const d=JSON.parse(localStorage.getItem(xpKey(code))||"{}");return {xp:Number(d.xp)||0,sessions:Number(d.sessions)||0,wins:Number(d.wins)||0,last:d.last||{}};}
+  catch{return {xp:0,sessions:0,wins:0,last:{}};}
+}
+export function addXP(code,points,opts={}){
+  const cur=getXP(code);
+  const now=Date.now(),key=opts.key||"generic",cooldown=opts.cooldownMs??45000;
+  if(key!=="generic"&&now-(Number(cur.last?.[key])||0)<cooldown)return cur;
+  cur.xp=Math.max(0,cur.xp+(Number(points)||0));
+  if(opts.session)cur.sessions++;
+  if(opts.win)cur.wins++;
+  cur.last={...(cur.last||{}),[key]:now};
+  try{localStorage.setItem(xpKey(code),JSON.stringify(cur));}catch{}
+  return cur;
+}
+export function xpTier(xp){
+  if(xp>=1500)return "Bậc thầy";
+  if(xp>=700)return "Nhuyễn";
+  if(xp>=250)return "Ngấm";
+  if(xp>=60)return "Nhai";
+  return "Khởi động";
+}
 const icons={
   arrow:"M4 12h15m-6-6 6 6-6 6",
   back:"M20 12H5m6 6-6-6 6-6",

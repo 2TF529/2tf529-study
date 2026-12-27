@@ -112,7 +112,7 @@ function render() {
           <span class="subject-tag">${escapeHtml(subjectLabel)}</span>
           <span class="sep">·</span>${escapeHtml(gradeLabel)}
           <span class="sep">·</span>${formatDate(h.date)}
-          <span class="sep">·</span><span class="mono">${hasScore ? `Đúng ${h.correctCount ?? "—"}/${h.totalQuestions ?? "—"}` : h.answeredCount != null ? `Đã làm ${Number(h.answeredCount)}/${Number(h.totalQuestions)} câu` : "Đã hoàn thành"}</span>
+          <span class="sep">·</span><span class="mono">${hasScore ? `Đúng ${escapeHtml(String(h.correctCount ?? "—"))}/${escapeHtml(String(h.totalQuestions ?? "—"))}` : h.answeredCount != null ? `Đã làm ${Number(h.answeredCount)}/${Number(h.totalQuestions)} câu` : "Đã hoàn thành"}</span>
           <span class="sep">·</span>${answerBadge}
           ${practiceTag}
         </div>

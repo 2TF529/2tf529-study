@@ -56,3 +56,12 @@ test('offline JSON is either the pinned exam or a JSON error', async () => {
   assert.equal(missing.status, 503);
   assert.deepEqual(await missing.json(), { error: 'offline' });
 });
+
+test('offline clean routes reuse the cached HTML even with query parameters', async () => {
+  const { entries, fetchEvent } = setup();
+  const shell = '2tf529-shell-' + worker.match(/const VERSION = '([^']+)'/)[1];
+  for (const route of ['/labs', '/math-space', '/may-tinh', '/nuot-ngoai-ngu/toeic']) {
+    entries.set(shell, new Map([[origin + route + '.html', new Response(route)]]));
+    assert.equal(await (await fetchEvent(route + '?tab=words', 'navigate')).text(), route);
+  }
+});

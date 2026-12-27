@@ -3,128 +3,129 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Máy tính Casio 2TF529 · Công cụ học tập"
-  description="Máy tính khoa học cầm tay ảo 2TF529 với màn LCD xanh nhạt, cụm phím khoa học, điều hướng 4 chiều, MENU tích hợp và 6 skin họa tiết nguyên bản."
+  title="Máy tính Casio 2TF529"
+  description="Máy tính khoa học cầm tay ảo 2TF529: màn LCD ~2.4:1 hiển thị phân số xếp tầng tự nhiên, MENU 3×2 trong LCD, 12 chế độ thực tế và 6 skin SVG nguyên bản."
   activeNav={undefined}
 >
   <slot slot="header-title"><h1>Máy tính Casio 2TF529</h1></slot>
   <slot slot="header-badge"><div class="badge">2TF529 · SCIENTIFIC</div></slot>
 
   <main class="casio-stage" id="calc-app">
-    <div class="casio-topbar">
-      <button type="button" class="casio-tool-btn" id="open-menu-btn">MENU chế độ</button>
-      <div class="casio-topbar-actions">
-        <button type="button" class="casio-tool-btn" id="open-skin-btn">Skin</button>
-        <button type="button" class="casio-tool-btn" id="open-help-btn">Hướng dẫn</button>
-      </div>
+    <div class="casio-fit">
+      <section class="calc-device" id="calc-device" data-skin="classic" aria-label="Máy tính khoa học 2TF529">
+        <div class="calc-brand-row">
+          <div>
+            <div class="calc-brand">2TF529</div>
+            <div class="calc-model">CLASS · NATURAL-V.P.A.M</div>
+          </div>
+          <div class="calc-solar" aria-hidden="true"></div>
+        </div>
+
+        <div class="calc-lcd-bezel">
+          <div class="calc-lcd" role="region" aria-label="Màn hình LCD">
+            <div class="calc-lcd-status">
+              <span class="lcd-box">√□</span>
+              <span class="lcd-box" id="calc-lcd-angle">D</span>
+              <span id="calc-lcd-shift"></span>
+              <span id="calc-lcd-alpha"></span>
+              <span id="calc-lcd-fmt"></span>
+              <span id="calc-lcd-mem"></span>
+              <span id="calc-lcd-hist" style="margin-left:auto;"></span>
+            </div>
+            <div class="calc-lcd-expr" id="calc-lcd-expr"></div>
+            <div class="calc-lcd-out" id="calc-lcd-out" aria-live="polite">0</div>
+
+            <div class="calc-lcd-menu" id="calc-lcd-menu" role="menu" aria-label="Menu chế độ" hidden>
+              <div class="lcd-menu-grid" id="lcd-menu-grid"></div>
+              <div class="lcd-menu-foot">
+                <span id="lcd-menu-page">Trang 1/2</span>
+                <span>▲▼◄► · 1–6</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Zone: SHIFT/ALPHA + OPTN/CALC | Sculpted 4-way D-Pad | MENU/ON + ∫/x -->
+        <div class="calc-top-zone">
+          <div class="calc-side-stack">
+            <div class="calc-ctrl-pair">
+              <div class="calc-ctrl-wrap">
+                <span class="calc-ctrl-lbl is-shift">SHIFT</span>
+                <button type="button" class="calc-round-btn" id="btn-shift" aria-pressed="false" aria-label="SHIFT"></button>
+              </div>
+              <div class="calc-ctrl-wrap">
+                <span class="calc-ctrl-lbl is-alpha">ALPHA</span>
+                <button type="button" class="calc-round-btn" id="btn-alpha" aria-pressed="false" aria-label="ALPHA"></button>
+              </div>
+            </div>
+            <div class="calc-ctrl-pair" id="calc-split-left"></div>
+          </div>
+
+          <div class="calc-dpad" role="group" aria-label="Điều hướng bốn chiều">
+            <button type="button" class="dp-up" id="dp-up" aria-label="Lên">▲</button>
+            <button type="button" class="dp-left" id="dp-left" aria-label="Trái">◄</button>
+            <button type="button" class="dp-right" id="dp-right" aria-label="Phải">►</button>
+            <button type="button" class="dp-down" id="dp-down" aria-label="Xuống">▼</button>
+          </div>
+
+          <div class="calc-side-stack">
+            <div class="calc-ctrl-pair">
+              <div class="calc-ctrl-wrap">
+                <span class="calc-ctrl-lbl">MENU</span>
+                <button type="button" class="calc-round-btn" id="btn-menu" aria-label="MENU"></button>
+              </div>
+              <div class="calc-ctrl-wrap">
+                <span class="calc-ctrl-lbl">ON</span>
+                <button type="button" class="calc-round-btn" id="btn-on" aria-label="ON / AC"></button>
+              </div>
+            </div>
+            <div class="calc-ctrl-pair" id="calc-split-right"></div>
+          </div>
+        </div>
+
+        <div class="calc-sci-grid" id="calc-sci-grid"></div>
+        <div class="calc-num-grid" id="calc-num-grid"></div>
+      </section>
     </div>
 
-    <!-- Single Centered Handheld Calculator -->
-    <section class="calc-device" id="calc-device" data-skin="classic" aria-label="Máy tính khoa học 2TF529">
-      <div class="calc-brand-row">
-        <div>
-          <div class="calc-brand">2TF529</div>
-          <div class="calc-model">CLASS · SCIENTIFIC</div>
-        </div>
-        <div class="calc-solar" aria-hidden="true"></div>
-      </div>
+    <!-- Floating compact pills tucked top-right off the calculator column -->
+    <div class="casio-corner-tools">
+      <button type="button" class="casio-chip-btn" id="open-skin-btn">Skin</button>
+      <button type="button" class="casio-chip-btn" id="snap-lcd-btn">Chụp LCD</button>
+      <button type="button" class="casio-chip-btn" id="open-help-btn">Hướng dẫn</button>
+      <button type="button" class="casio-chip-btn" id="open-full-btn">Toàn màn hình</button>
+    </div>
 
-      <div class="calc-lcd" role="region" aria-label="Màn hình LCD">
-        <div class="calc-lcd-status">
-          <span id="calc-lcd-shift"></span>
-          <span id="calc-lcd-alpha"></span>
-          <span id="calc-lcd-angle">DEG</span>
-          <span id="calc-lcd-fmt">DEC</span>
-          <span id="calc-lcd-mem"></span>
-        </div>
-        <div class="calc-lcd-expr" id="calc-lcd-expr">0</div>
-        <div class="calc-lcd-out" id="calc-lcd-out" aria-live="polite">0</div>
-
-        <!-- LCD MENU Overlay -->
-        <div class="calc-lcd-menu" id="calc-lcd-menu" role="menu" aria-label="Menu chế độ" hidden>
-          <button type="button" data-menu="calc">1: Tính toán</button>
-          <button type="button" data-menu="quad">2: PT bậc 2</button>
-          <button type="button" data-menu="sys">3: Hệ 2 ẩn</button>
-          <button type="button" data-menu="calculus">4: Đạo/Tích phân</button>
-          <button type="button" data-menu="matrix">5: Ma trận/Vec</button>
-          <button type="button" data-menu="stats">6: Thống kê/XS</button>
-          <button type="button" data-menu="extra">7: Đơn vị/TC</button>
-          <button type="button" data-menu="history">8: Lịch sử</button>
-        </div>
-      </div>
-
-      <!-- Control Row: SHIFT / ALPHA · 4-way D-Pad · MENU / ON -->
-      <div class="calc-control-row">
-        <div class="calc-ctrl-pair">
-          <div class="calc-ctrl-wrap">
-            <span class="calc-ctrl-lbl is-shift">SHIFT</span>
-            <button type="button" class="calc-pill-btn" id="btn-shift" aria-pressed="false" aria-label="SHIFT"></button>
-          </div>
-          <div class="calc-ctrl-wrap">
-            <span class="calc-ctrl-lbl is-alpha">ALPHA</span>
-            <button type="button" class="calc-pill-btn" id="btn-alpha" aria-pressed="false" aria-label="ALPHA"></button>
-          </div>
-        </div>
-
-        <div class="calc-dpad" role="group" aria-label="Điều hướng bốn chiều">
-          <button type="button" class="dp-up" id="dp-up" aria-label="Lên">▲</button>
-          <button type="button" class="dp-left" id="dp-left" aria-label="Trái">◄</button>
-          <button type="button" class="dp-right" id="dp-right" aria-label="Phải">►</button>
-          <button type="button" class="dp-down" id="dp-down" aria-label="Xuống">▼</button>
-        </div>
-
-        <div class="calc-ctrl-pair">
-          <div class="calc-ctrl-wrap">
-            <span class="calc-ctrl-lbl">MENU</span>
-            <button type="button" class="calc-pill-btn" id="btn-menu" aria-label="MENU"></button>
-          </div>
-          <div class="calc-ctrl-wrap">
-            <span class="calc-ctrl-lbl">ON</span>
-            <button type="button" class="calc-pill-btn" id="btn-on" aria-label="ON / Xóa hết"></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Scientific Keys (small dark keys with SHIFT/ALPHA labels) -->
-      <div class="calc-sci-grid" id="calc-sci-grid"></div>
-
-      <!-- Numeric Keys (white keys + blue DEL/AC) -->
-      <div class="calc-num-grid" id="calc-num-grid"></div>
-    </section>
-
-    <!-- Skin Modal -->
     <div class="casio-modal" id="skin-modal" role="dialog" aria-modal="true" aria-labelledby="skin-modal-title" hidden>
       <div class="casio-modal-card">
         <div class="casio-modal-head">
           <h3 id="skin-modal-title">Chọn skin máy tính (6 mẫu gốc miễn phí)</h3>
-          <button type="button" class="casio-tool-btn" data-close-modal="skin-modal">Đóng</button>
+          <button type="button" class="casio-chip-btn" data-close-modal="skin-modal">Đóng</button>
         </div>
         <div class="calc-skin-grid" id="calc-skin-grid"></div>
       </div>
     </div>
 
-    <!-- Mode Modal (opened from LCD MENU) -->
     <div class="casio-modal" id="mode-modal" role="dialog" aria-modal="true" aria-labelledby="mode-modal-title" hidden>
       <div class="casio-modal-card">
         <div class="casio-modal-head">
           <h3 id="mode-modal-title">Chế độ tính</h3>
-          <button type="button" class="casio-tool-btn" data-close-modal="mode-modal">Đóng</button>
+          <button type="button" class="casio-chip-btn" data-close-modal="mode-modal">Đóng</button>
         </div>
         <div id="mode-modal-body"></div>
       </div>
     </div>
 
-    <!-- Help Modal -->
     <div class="casio-modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
       <div class="casio-modal-card">
         <div class="casio-modal-head">
           <h3 id="help-modal-title">Hướng dẫn nhanh</h3>
-          <button type="button" class="casio-tool-btn" data-close-modal="help-modal">Đóng</button>
+          <button type="button" class="casio-chip-btn" data-close-modal="help-modal">Đóng</button>
         </div>
-        <p style="font-size:13.5px;line-height:1.6;margin:0 0 8px;">• Nhấn <strong>SHIFT</strong> (vàng) hoặc <strong>ALPHA</strong> (đỏ) để dùng chức năng phụ in phía trên mỗi phím.</p>
-        <p style="font-size:13.5px;line-height:1.6;margin:0 0 8px;">• Nhấn <strong>MENU</strong> (trên máy hoặc thanh trên) để mở giải PT bậc 2, hệ 2 ẩn, đạo hàm/tích phân, ma trận/vector, thống kê, đổi đơn vị và lịch sử.</p>
-        <p style="font-size:13.5px;line-height:1.6;margin:0 0 8px;">• Dùng <strong>▲ / ▼</strong> trên cụm điều hướng 4 chiều để xem lại phép tính trước. Hỗ trợ bàn phím máy tính (<code>Enter</code>, <code>Backspace</code>, <code>Esc</code>).</p>
-        <p style="font-size:13.5px;line-height:1.6;margin:0;">• Đổi <strong>Skin</strong> giữ nguyên biểu thức, biến nhớ và lịch sử. Không dùng <code>eval</code>, an toàn miền xác định.</p>
+        <p style="font-size:13px;line-height:1.55;margin:0 0 7px;">• Phím tắt nhanh: <code>s</code> = sin(, <code>c</code> = cos(, <code>t</code> = tan(, <code>r</code> = √(, <code>l</code> = ln(, <code>d</code> = <strong>S↔D</strong>, <code>m</code> = <strong>MENU</strong>, <code>Enter</code> = =.</p>
+        <p style="font-size:13px;line-height:1.55;margin:0 0 7px;">• Kết quả tự hiển thị dạng <strong>phân số xếp tầng</strong> (ví dụ <code>1/2</code>, <code>sin(30°) = 1/2</code>). Nhấn <strong>S↔D</strong> (hoặc phím <code>d</code>) để đổi sang <code>0.5</code> hoặc ký hiệu khoa học.</p>
+        <p style="font-size:13px;line-height:1.55;margin:0 0 7px;">• Bấm <strong>MENU</strong> trên thân máy để mở lưới <strong>3×2</strong> (2 trang = 12 chế độ thực tế). Bấm <strong>Chụp LCD</strong> để tải ảnh PNG màn hình.</p>
+        <p style="font-size:13px;line-height:1.55;margin:0;">• Đổi <strong>Skin</strong> giữ nguyên biểu thức, <code>Ans</code>, biến nhớ và lịch sử. Không dùng <code>eval</code>.</p>
       </div>
     </div>
   </main>

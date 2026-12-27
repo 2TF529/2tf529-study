@@ -1,0 +1,25 @@
+---
+// Shared single-source-of-truth Công cụ menu used by BaseLayout.astro and dashboard.astro
+export interface Props {
+  variant?: 'nav' | 'dashboard';
+}
+const { variant = 'nav' } = Astro.props;
+---
+<details class={`study-tools${variant === 'dashboard' ? ' study-tools-db' : ''}`} id="study-tools">
+  <summary>
+    <svg class="ds-ico ds-ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+    <span>Công cụ</span>
+  </summary>
+  <div class="study-tools-panel">
+    <button type="button" class="btn secondary" data-tool="calculator">Máy tính nhanh</button>
+    <a class="btn secondary" href="/may-tinh.html">Máy tính Casio</a>
+    <button type="button" class="btn secondary" data-tool="whiteboard">Bảng nháp</button>
+    <button type="button" class="btn secondary" data-tool="periodic-table">Bảng tuần hoàn</button>
+    <span id="study-tools-status" role="status"></span>
+  </div>
+</details>
